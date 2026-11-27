@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<title>Courses</title>
+<style>/* Courses — identité de la bible. Un seul espacement (12 px), une taille de texte (17 px), une taille d'aide (15 px). */
+:root {
+  color-scheme: light;
+  --fond: #FAFAF7;
+  --box: #FFFFFF;
+  --texte: #1F2933;
+  --aide: #5B6770;
+  --principal: #1F7A4D;
+  --hausse: #B42318;
+  --decision: #B25E09;
+  --info: #1D5FA8;
+  --trait: #D9DCD4;
+  --esp: 12px;
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--fond); color: var(--texte); font: 17px/1.3 var(--police); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+#appli { height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+
+.barre { flex: none; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 0 4px 0 16px; background: var(--box); border-bottom: 1px solid var(--trait); }
+.barre h1 { font-size: 17px; font-weight: 700; padding: 12px 0; min-width: 0; overflow-wrap: anywhere; }
+.barre .droite { flex: none; display: flex; align-items: center; gap: 4px; min-height: 48px; padding-right: 12px; }
+.barre .droite:has(.icone) { padding-right: 0; }
+.aide { color: var(--aide); font-size: 15px; }
+.centre { text-align: center; padding: 0 var(--esp); }
+.icone { width: 48px; height: 48px; display: grid; place-items: center; }
+
+.etat { flex: none; align-self: center; margin-top: var(--esp); padding: 4px 12px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #fff; }
+.etat.info { background: var(--info); }
+.etat.decision { background: var(--decision); }
+
+.corps { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp); display: flex; flex-direction: column; gap: var(--esp); }
+.pousse { flex: 1; }
+.box { flex: none; background: var(--box); border: 1px solid var(--trait); border-radius: 12px; overflow: hidden; }
+.box > * + * { border-top: 1px solid var(--trait); }
+
+.rubrique { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--esp); padding: 0 14px; }
+.rubrique[aria-expanded="true"] .nom { font-weight: 700; }
+.nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plus { flex: none; width: 20px; text-align: center; font-size: 24px; line-height: 1; }
+.pastille { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--principal); color: #fff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.pastille.zero { background: var(--box); color: var(--principal); box-shadow: inset 0 0 0 1.5px var(--principal); }
+
+.ligne { display: flex; align-items: stretch; min-height: 52px; background: var(--fond); }
+.case { flex: none; width: 52px; min-height: 52px; display: grid; place-items: center; }
+.case i { width: 28px; height: 28px; border: 2px solid var(--texte); border-radius: 8px; display: grid; place-items: center; background: var(--box); }
+.achete .case i { background: var(--principal); border-color: var(--principal); }
+.achete .case i::after { content: ""; width: 13px; height: 7px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.detail { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--esp); padding: 8px 14px 8px 0; }
+.achete .detail .nom { text-decoration: line-through; }
+.qte { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.vide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 0 24px; color: var(--aide); font-size: 15px; }
+.vide b { color: var(--texte); font-size: 17px; }
+
+.bas { flex: none; display: flex; gap: var(--esp); padding: var(--esp); background: var(--fond); }
+.btn { height: 52px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px; white-space: nowrap; }
+.btn.principal { flex: 1; background: var(--principal); color: #fff; }
+.btn.principal:disabled { opacity: 1; background: var(--aide); }
+.btn.secondaire { flex: none; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--texte); }
+.btn.large { width: 100%; }
+
+.bandeau { flex: none; margin: 0 var(--esp); min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 0 4px 0 14px; border-radius: 12px; background: var(--texte); color: #fff; }
+.bandeau span { min-width: 0; overflow-wrap: anywhere; padding: 8px 0; }
+.lien { flex: none; min-height: 48px; padding: 0 12px; font-weight: 700; color: #fff; text-decoration: underline; }
+
+.grille { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp); }
+.carte { min-height: 52px; background: var(--box); border: 1px solid var(--trait); border-radius: 12px; display: flex; align-items: center; padding: 8px 14px; overflow-wrap: anywhere; }
+
+.champ { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.champ span { color: var(--aide); font-size: 15px; }
+.champ input, .compteur input { height: 52px; width: 100%; background: var(--box); border: 1.5px solid var(--texte); border-radius: 12px; padding: 0 14px; }
+.rangee { flex: none; display: flex; align-items: flex-end; gap: var(--esp); }
+.rangee .champ { flex: 1; min-width: 0; }
+
+.choix { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 8px 14px; }
+.choix.colonne { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+.choix.colonne .nom { flex: none; font-weight: 700; }
+
+.titre-box { height: 48px; display: flex; align-items: center; padding: 0 14px; font-weight: 700; }
+.compteur { display: flex; align-items: center; gap: var(--esp); padding: 14px; }
+.compteur input { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rond { flex: none; width: 52px; height: 52px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--texte); display: grid; place-items: center; font-size: 26px; font-weight: 700; background: var(--box); }
+.segments { display: flex; margin: 0 14px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--texte); overflow: hidden; height: 52px; border-top: 0 !important; }
+.segments button { flex: 1; text-align: center; }
+.segments button + button { box-shadow: inset 1.5px 0 0 var(--texte); }
+.segments .on { background: var(--texte); color: #fff; font-weight: 700; }
+
+.alerte { flex: none; border: 1.5px solid var(--decision); border-left-width: 6px; border-radius: 12px; background: var(--box); padding: 12px 14px; overflow-wrap: anywhere; }
+.alerte b { color: var(--decision); display: block; }
+.erreur { flex: none; border: 1.5px solid var(--hausse); border-left-width: 6px; border-radius: 12px; background: var(--box); padding: 12px 14px; }
+
+.paire { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 8px 14px; }
+.paire > :first-child { flex: none; }
+.paire .valeur { text-align: right; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.version { flex: none; align-self: center; min-height: 44px; padding: 0 12px; color: var(--aide); font-size: 15px; text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active, .carte:active, .rond:active { transform: scale(0.98); }
+}
+</style>
+</head>
+<body>
+<div id="appli"></div>
+<script>(() => {
+  // contenus/fr.json
+  var fr_default = {
+    "app.nom": "Courses",
+    "commun.retour": "Retour",
+    "commun.suivant": "Suivant",
+    "commun.annuler": "Annuler",
+    "commun.date_heure": "{date} \xB7 {heure}",
+    "unite.kg": "kg",
+    "unite.L": "L",
+    "unite.piece": "pi\xE8ce",
+    "unite.piece.plusieurs": "pi\xE8ces",
+    "liste.titre": "Liste",
+    "liste.reste": "{n} \xE0 acheter",
+    "liste.ajouter": "Ajouter un article",
+    "liste.vide.titre": "Votre liste est vide.",
+    "liste.vide.aide": "Ajoutez un premier article pour pr\xE9parer vos courses.",
+    "liste.rubrique.ouvrir": "Ouvrir la rubrique {rubrique}",
+    "liste.rubrique.fermer": "Fermer la rubrique {rubrique}",
+    "liste.cocher": "Marquer comme achet\xE9 : {article}",
+    "liste.decocher": "Remettre \xE0 acheter : {article}",
+    "liste.modifier": "Modifier : {article}, {quantite}",
+    "liste.reglages": "R\xE9glages",
+    "ajout.titre": "Ajouter un article",
+    "ajout.etape": "{n} sur 3",
+    "ajout.nouvel": "Nouvel article",
+    "ajout.aucun": "Aucun article connu dans cette rubrique. Tapez son nom ci-dessus.",
+    "ajout.quantite": "Quantit\xE9",
+    "ajout.moins": "Diminuer la quantit\xE9",
+    "ajout.plus": "Augmenter la quantit\xE9",
+    "ajout.unite": "Unit\xE9",
+    "ajout.doublon.titre": "D\xE9j\xE0 dans la liste",
+    "ajout.doublon.texte": "{article}, {quantite}. Vous pouvez l'ajouter quand m\xEAme.",
+    "ajout.valider": "Ajouter",
+    "modif.valider": "Enregistrer",
+    "modif.supprimer": "Supprimer",
+    "modif.supprime": "Supprim\xE9 : {article}",
+    "connexion.titre": "Connexion",
+    "connexion.aide": "\xC0 faire une seule fois sur ce t\xE9l\xE9phone.",
+    "connexion.prenom": "Votre pr\xE9nom",
+    "connexion.adresse": "Adresse de la passerelle",
+    "connexion.code": "Code du foyer",
+    "connexion.valider": "Se connecter",
+    "connexion.encours": "Connexion en cours",
+    "reglages.titre": "R\xE9glages",
+    "reglages.prenom": "Pr\xE9nom",
+    "reglages.synchro": "Derni\xE8re mise \xE0 jour",
+    "reglages.synchro.jamais": "Jamais",
+    "reglages.attente": "\xC0 envoyer",
+    "reglages.deconnecter": "Se d\xE9connecter",
+    "reglages.deconnexion.titre": "Se d\xE9connecter ?",
+    "reglages.deconnexion.texte": "La liste reste dans le Google Sheet. Il faudra ressaisir l'adresse et le code sur ce t\xE9l\xE9phone.",
+    "reglages.version": "Version {version} \xB7 {date}",
+    "reglages.codes.titre": "Codes de test",
+    "reglages.codes.champ": "Code de test",
+    "reglages.codes.ouvrir": "Ouvrir",
+    "reglages.codes.quitter": "Quitter les donn\xE9es d'exemple",
+    "etat.horsligne": "Pas de r\xE9seau",
+    "etat.exemple": "Donn\xE9es d'exemple",
+    "test.liste_pleine": "Liste du Foyer Test : 12 lignes, 4 coch\xE9es",
+    "test.liste_vide": "Foyer sans donn\xE9es : liste vide",
+    "test.liste_long": "Rubrique \xE9picerie ouverte : nom tr\xE8s long",
+    "test.ajout_doublon": "Ajout du lait : avertissement de doublon",
+    "test.connexion": "\xC9cran de connexion, premier lancement",
+    "erreur.code_test": "Ce code n'existe pas. Choisissez-le dans la liste.",
+    "erreur.prenom_manquant": "Indiquez votre pr\xE9nom.",
+    "erreur.adresse": "Cette adresse n'est pas celle de la passerelle. Elle commence par https://script.google.com/ et finit par /exec.",
+    "erreur.code_manquant": "Indiquez le code du foyer.",
+    "erreur.code_refuse": "Le code du foyer est refus\xE9. V\xE9rifiez-le, puis r\xE9essayez.",
+    "erreur.reseau": "Pas de r\xE9seau. V\xE9rifiez la connexion, puis r\xE9essayez.",
+    "erreur.occupe": "La passerelle est occup\xE9e. R\xE9essayez dans un instant.",
+    "erreur.passerelle": "La passerelle ne r\xE9pond pas correctement. R\xE9essayez ; si cela continue, pr\xE9venez la personne qui a install\xE9 l'appli.",
+    "erreur.nom_manquant": "Tapez le nom de l'article.",
+    "erreur.nom_trop_long": "Ce nom est trop long. Raccourcissez-le \xE0 120 caract\xE8res.",
+    "erreur.article_manquant": "Choisissez un article.",
+    "erreur.quantite_invalide": "Indiquez une quantit\xE9 sup\xE9rieure \xE0 z\xE9ro.",
+    "erreur.quantite_trop_grande": "La quantit\xE9 ne peut pas d\xE9passer 999.",
+    "erreur.unite_invalide": "Choisissez une unit\xE9."
+  };
+
+  // contenus/provisoire.json
+  var provisoire_default = {};
+
+  // src/textes.js
+  var TEXTES = { ...provisoire_default, ...fr_default };
+  function t(cle, variables = {}) {
+    const modele = TEXTES[cle];
+    if (modele === void 0) return `\u27E6${cle}\u27E7`;
+    return modele.replace(/\{(\w+)\}/g, (_, nom) => nom in variables ? String(variables[nom]) : `{${nom}}`);
+  }
+  var aTexte = (cle) => cle in TEXTES;
+  var nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
+  function quantiteLisible(quantite, unite) {
+    const q = Number(quantite);
+    const libelle = unite === "piece" ? t(q >= 2 ? "unite.piece.plusieurs" : "unite.piece") : t(`unite.${unite}`);
+    return `${nombre.format(q)}\xA0${libelle}`;
+  }
+  function nombreLisible(n) {
+    return nombre.format(Number(n));
+  }
+  function dateHeureLisible(iso) {
+    const d = new Date(iso);
+    const jour = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+    const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    return t("commun.date_heure", { date: jour, heure });
+  }
+
+  // src/depot.js
+  var TABLES = ["rubriques", "articles", "liste", "recus", "achats"];
+  var CLE = "courses.v1";
+  var RUBRIQUES_DEPART = [
+    "cr\xE9merie",
+    "poisson",
+    "charcuterie",
+    "boucherie",
+    "p\xE2tisserie",
+    "\xE9picerie",
+    "droguerie",
+    "quincaillerie"
+  ];
+  var tablesVides = () => Object.fromEntries(TABLES.map((t2) => [t2, []]));
+  var publique = ({ _sale, ...ligne }) => ligne;
+  function adresseValide(adresse) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(adresse).trim());
+  }
+  function creerDepot({ stockage, envoyer: envoyer2, maintenant, identifiant: identifiant2 }) {
+    let etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
+    let exemple = false;
+    let enCours = null;
+    let horsLigne = false;
+    let erreur = null;
+    const abonnes = /* @__PURE__ */ new Set();
+    const notifier = () => abonnes.forEach((f) => f());
+    function sauver() {
+      if (exemple) return;
+      try {
+        stockage.setItem(CLE, JSON.stringify(etat2));
+      } catch {
+      }
+    }
+    function charger() {
+      try {
+        const brut = stockage.getItem(CLE);
+        if (brut) {
+          const lu = JSON.parse(brut);
+          etat2 = { ...etat2, ...lu, tables: { ...tablesVides(), ...lu.tables ?? {} } };
+        }
+      } catch {
+      }
+    }
+    async function appel(action, corps = {}, config = etat2.config) {
+      let reponse;
+      try {
+        reponse = await envoyer2(config.adresse, { code: config.code, action, ...corps });
+      } catch {
+        return { ok: false, erreur: "reseau" };
+      }
+      if (!reponse || typeof reponse !== "object") return { ok: false, erreur: "passerelle" };
+      if (reponse.ok) return reponse;
+      const connues = ["code_refuse", "occupe"];
+      return { ok: false, erreur: connues.includes(reponse.erreur) ? reponse.erreur : "passerelle" };
+    }
+    function horodater(precedente) {
+      let t2 = maintenant().getTime();
+      if (precedente?.maj) t2 = Math.max(t2, Date.parse(precedente.maj) + 1);
+      return new Date(t2).toISOString();
+    }
+    function modifier(table, ligne) {
+      const lignes = etat2.tables[table];
+      const i = lignes.findIndex((l) => l.id === ligne.id);
+      const avant = i >= 0 ? lignes[i] : null;
+      const apres = { supprime: false, ...avant, ...ligne, maj: horodater(avant), _sale: true };
+      if (table === "liste") {
+        apres.base = avant ? avant._sale ? avant.base ?? null : avant.maj : null;
+        apres.par = etat2.config?.prenom ?? "";
+      }
+      if (i >= 0) lignes[i] = apres;
+      else lignes.push(apres);
+      sauver();
+      notifier();
+      return apres;
+    }
+    function integrer(reponse, lot) {
+      for (const table of TABLES) {
+        const distantes = reponse.tables?.[table];
+        if (!Array.isArray(distantes)) continue;
+        const envoyees = new Map((lot?.lignes?.[table] ?? []).map((l) => [l.id, l.maj]));
+        const parId = new Map(distantes.map((l) => [l.id, { ...l, _sale: false }]));
+        for (const locale of etat2.tables[table]) {
+          if (!locale._sale || envoyees.get(locale.id) === locale.maj) continue;
+          const distante = parId.get(locale.id);
+          const base = envoyees.has(locale.id) && distante?.maj === envoyees.get(locale.id) ? distante.maj : locale.base;
+          parId.set(locale.id, table === "liste" ? { ...locale, base } : locale);
+        }
+        etat2.tables[table] = [...parId.values()];
+      }
+      etat2.derniereSynchro = reponse.heure ?? maintenant().toISOString();
+    }
+    async function synchroniserUneFois() {
+      if (!etat2.enAttente) {
+        const lignes = {};
+        let n = 0;
+        for (const table of TABLES) {
+          const sales = etat2.tables[table].filter((l) => l._sale).map(publique);
+          if (sales.length) lignes[table] = sales;
+          n += sales.length;
+        }
+        if (n) {
+          etat2.enAttente = { envoiId: identifiant2(), lignes };
+          sauver();
+        }
+      }
+      const lot = etat2.enAttente;
+      const reponse = lot ? await appel("ecrire", lot) : await appel("lire");
+      if (!reponse.ok) {
+        horsLigne = reponse.erreur === "reseau";
+        erreur = reponse.erreur;
+        return reponse;
+      }
+      integrer(reponse, lot);
+      etat2.enAttente = null;
+      horsLigne = false;
+      erreur = null;
+      return reponse;
+    }
+    function synchroniser() {
+      if (exemple || !etat2.config) return Promise.resolve({ ok: true });
+      if (enCours) return enCours;
+      enCours = (async () => {
+        let reponse = await synchroniserUneFois();
+        if (reponse.ok && aEnvoyer() > 0) reponse = await synchroniserUneFois();
+        return reponse;
+      })().finally(() => {
+        enCours = null;
+        sauver();
+        notifier();
+      });
+      return enCours;
+    }
+    function aEnvoyer() {
+      return TABLES.reduce((n, t2) => n + etat2.tables[t2].filter((l) => l._sale).length, 0);
+    }
+    async function connecter({ prenom, adresse, code }) {
+      const config = { prenom: String(prenom).trim(), adresse: String(adresse).trim(), code: String(code).trim() };
+      if (!config.prenom) return { ok: false, erreur: "prenom_manquant" };
+      if (!adresseValide(config.adresse)) return { ok: false, erreur: "adresse" };
+      if (!config.code) return { ok: false, erreur: "code_manquant" };
+      const reponse = await appel("lire", {}, config);
+      if (!reponse.ok) return reponse;
+      exemple = false;
+      etat2 = { config, tables: tablesVides(), enAttente: null, derniereSynchro: null };
+      integrer(reponse, null);
+      if (etat2.tables.rubriques.length === 0) {
+        RUBRIQUES_DEPART.forEach((nom, i) => modifier("rubriques", { id: `r${i + 1}`, nom, ordre: i + 1 }));
+      }
+      sauver();
+      notifier();
+      if (aEnvoyer()) await synchroniser();
+      return { ok: true };
+    }
+    function deconnecter() {
+      etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
+      exemple = false;
+      horsLigne = false;
+      erreur = null;
+      try {
+        stockage.removeItem(CLE);
+      } catch {
+      }
+      notifier();
+    }
+    function ouvrirExemple(donnees, config = { prenom: "Testeur A", adresse: "", code: "" }) {
+      exemple = true;
+      horsLigne = false;
+      erreur = null;
+      etat2 = {
+        config,
+        tables: { ...tablesVides(), ...JSON.parse(JSON.stringify(donnees)) },
+        enAttente: null,
+        derniereSynchro: null
+      };
+      notifier();
+    }
+    function quitterExemple() {
+      exemple = false;
+      etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
+      charger();
+      notifier();
+    }
+    return {
+      charger,
+      connecter,
+      deconnecter,
+      modifier,
+      synchroniser,
+      ouvrirExemple,
+      quitterExemple,
+      aEnvoyer,
+      abonner: (f) => (abonnes.add(f), () => abonnes.delete(f)),
+      get tables() {
+        return etat2.tables;
+      },
+      get config() {
+        return etat2.config;
+      },
+      get derniereSynchro() {
+        return etat2.derniereSynchro;
+      },
+      get exemple() {
+        return exemple;
+      },
+      get horsLigne() {
+        return horsLigne;
+      },
+      get erreur() {
+        return erreur;
+      }
+    };
+  }
+
+  // src/modele.js
+  var UNITES = ["kg", "L", "piece"];
+  function normaliser(nom) {
+    return String(nom ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function controlerLigne(ligne) {
+    const erreurs = [];
+    if (!ligne.articleId) erreurs.push("article_manquant");
+    const q = Number(ligne.quantite);
+    if (!Number.isFinite(q) || q <= 0) erreurs.push("quantite_invalide");
+    else if (q > 999) erreurs.push("quantite_trop_grande");
+    if (!UNITES.includes(ligne.unite)) erreurs.push("unite_invalide");
+    return erreurs;
+  }
+  function doublonListe(lignes, articleId) {
+    return lignes.find((l) => !l.supprime && l.articleId === articleId && l.etat === "a_acheter") ?? null;
+  }
+  function doublonArticle(articles2, nom, rubriqueId) {
+    const cle = normaliser(nom);
+    return articles2.find((a) => a.rubriqueId === rubriqueId && normaliser(a.nom) === cle) ?? null;
+  }
+
+  // src/donnees-test.js
+  var MAJ = "2026-11-27T09:00:00.000Z";
+  var rubriques = [
+    ["r1", "cr\xE9merie"],
+    ["r2", "poisson"],
+    ["r3", "charcuterie"],
+    ["r4", "boucherie"],
+    ["r5", "p\xE2tisserie"],
+    ["r6", "\xE9picerie"],
+    ["r7", "droguerie"],
+    ["r8", "quincaillerie"]
+  ].map(([id, nom], i) => ({ id, nom, ordre: i + 1, maj: MAJ }));
+  var articles = [
+    ["a01", "Lait demi-\xE9cr\xE9m\xE9", "r1", "L"],
+    ["a02", "Beurre doux", "r1", "piece"],
+    ["a03", "Yaourts nature", "r1", "piece"],
+    ["a04", "Comt\xE9", "r1", "kg"],
+    ["a05", "Cr\xE8me fra\xEEche", "r1", "piece"],
+    ["a06", "Saumon", "r2", "kg"],
+    ["a07", "Cabillaud", "r2", "kg"],
+    ["a08", "Crevettes", "r2", "kg"],
+    ["a09", "Jambon blanc", "r3", "piece"],
+    ["a10", "Saucisson", "r3", "piece"],
+    ["a11", "P\xE2t\xE9 de campagne", "r3", "kg"],
+    ["a12", "Poulet fermier", "r4", "kg"],
+    ["a13", "Steak hach\xE9", "r4", "kg"],
+    ["a14", "R\xF4ti de porc", "r4", "kg"],
+    ["a15", "C\xF4tes d'agneau", "r4", "kg"],
+    ["a16", "Baguette", "r5", "piece"],
+    ["a17", "Croissants", "r5", "piece"],
+    ["a18", "Tarte aux pommes", "r5", "piece"],
+    ["a19", "P\xE2tes", "r6", "piece"],
+    ["a20", "Riz", "r6", "kg"],
+    ["a21", "Huile d'olive", "r6", "L"],
+    ["a22", "Caf\xE9", "r6", "piece"],
+    ["a23", "Farine", "r6", "kg"],
+    ["a24", "Sucre", "r6", "kg"],
+    // Cas limite : nom très long.
+    ["a25", "Confiture extra de fraises et de framboises du jardin \xE0 l'ancienne, grand pot familial", "r6", "piece"],
+    ["a26", "Liquide vaisselle", "r7", "L"],
+    ["a27", "\xC9ponges", "r7", "piece"],
+    ["a28", "Lessive", "r7", "L"],
+    ["a29", "Ampoules", "r8", "piece"],
+    ["a30", "Piles", "r8", "piece"]
+  ].map(([id, nom, rubriqueId, unite]) => ({ id, nom, rubriqueId, unite, maj: MAJ }));
+  var liste = [
+    ["l01", "a01", 2, "L", "a_acheter"],
+    ["l02", "a04", 0.5, "kg", "achete"],
+    ["l03", "a06", 0.4, "kg", "a_acheter"],
+    ["l04", "a09", 1, "piece", "achete"],
+    ["l05", "a12", 1.5, "kg", "a_acheter"],
+    ["l06", "a16", 2, "piece", "achete"],
+    ["l07", "a19", 3, "piece", "a_acheter"],
+    ["l08", "a25", 1, "piece", "a_acheter"],
+    ["l09", "a26", 1, "L", "achete"],
+    ["l10", "a30", 1, "piece", "a_acheter"],
+    ["l11", "a21", 1, "L", "a_acheter"],
+    ["l12", "a01", 1, "L", "a_acheter"]
+  ].map(([id, articleId, quantite, unite, etat2]) => ({
+    id,
+    articleId,
+    quantite,
+    unite,
+    etat: etat2,
+    supprime: false,
+    maj: MAJ,
+    par: "Testeur A"
+  }));
+  var recus = [
+    ["rc1", "2026-10-03", 23.4],
+    ["rc2", "2026-10-10", 18.5],
+    ["rc3", "2026-10-17", 15.2],
+    ["rc4", "2026-10-24", 12],
+    ["rc5", "2026-11-07", 27.5],
+    // une ligne sans prix
+    ["rc6", "2026-11-14", 9.9],
+    // sert au cas « photographié deux fois »
+    ["rc7", "2026-11-21", 16],
+    // une ligne illisible, pas encore validée
+    ["rc8", "2026-11-28", 8]
+    // total différent de la somme des lignes (7,50)
+  ].map(([id, date, total]) => ({ id, date, magasin: "March\xE9 Test", total, photoId: null, maj: MAJ }));
+  var achats = [
+    ["h01", "rc1", "a04", 0.5, "kg", 9],
+    ["h02", "rc1", "a01", 2, "L", 2.4],
+    ["h03", "rc1", "a12", 1.5, "kg", 12],
+    ["h04", "rc2", "a06", 0.4, "kg", 10],
+    ["h05", "rc2", "a16", 2, "piece", 2.4],
+    ["h06", "rc2", "a19", 3, "piece", 3.6],
+    ["h07", "rc2", "a22", 1, "piece", 2.5],
+    ["h08", "rc3", "a13", 0.8, "kg", 9.6],
+    ["h09", "rc3", "a21", 1, "L", 5.6],
+    ["h10", "rc4", "a28", 2, "L", 9],
+    ["h11", "rc4", "a27", 1, "piece", 3],
+    // Cas limite : le comté passe de 18 à 20 € le kg entre octobre et novembre.
+    ["h12", "rc5", "a04", 0.5, "kg", 10],
+    ["h13", "rc5", "a12", 1.5, "kg", 13.5],
+    ["h14", "rc5", "a01", 2, "L", 2.5],
+    // Cas limite : achat sans prix (donnée manquante).
+    ["h15", "rc5", "a02", 1, "piece", null],
+    ["h16", "rc6", "a09", 1, "piece", 3.9],
+    ["h17", "rc6", "a30", 1, "piece", 6],
+    ["h18", "rc7", "a07", 0.5, "kg", 11],
+    ["h19", "rc7", "a20", 1, "kg", 2.5],
+    // Cas limite : ligne illisible, lue sur le reçu, pas encore validée.
+    ["h20", "rc7", null, null, null, null, "lu", false],
+    ["h21", "rc8", "a17", 4, "piece", 4.8],
+    ["h22", "rc8", "a23", 1, "kg", 1.2],
+    ["h23", "rc8", "a24", 1, "kg", 1.5]
+  ].map(([id, recuId, articleId, quantite, unite, prixPaye, fiabilite = "valide", valide = true]) => ({
+    id,
+    recuId,
+    articleId,
+    quantite,
+    unite,
+    prixPaye,
+    fiabilite,
+    valide,
+    date: recus.find((r) => r.id === recuId).date,
+    maj: MAJ
+  }));
+  var foyerTest = { rubriques, articles, liste, recus, achats };
+
+  // src/codes-test.js
+  var foyerSansDonnees = { rubriques, articles: [], liste: [], recus: [], achats: [] };
+  var CODES = [
+    { code: "T-LISTE-PLEINE-001", texte: "test.liste_pleine", donnees: foyerTest, ecran: { nom: "liste" } },
+    { code: "T-LISTE-VIDE-001", texte: "test.liste_vide", donnees: foyerSansDonnees, ecran: { nom: "liste" } },
+    { code: "T-LISTE-LONG-001", texte: "test.liste_long", donnees: foyerTest, ecran: { nom: "liste", rubriqueOuverte: "r6" } },
+    {
+      code: "T-AJOUT-DOUBLON-001",
+      texte: "test.ajout_doublon",
+      donnees: foyerTest,
+      ecran: { nom: "ajout", etape: 3, rubriqueId: "r1", articleId: "a01", quantite: "1", unite: "L" }
+    },
+    { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } }
+  ];
+  function formeCanonique(code) {
+    return String(code ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).map((mot) => mot.length > 3 ? mot.replace(/([A-Z])S$/, "$1") : mot).join("").replace(/(^|[A-Z])0+(\d)/g, "$1$2");
+  }
+  function trouverCode(saisie) {
+    const cherche = formeCanonique(saisie);
+    if (!cherche) return null;
+    return CODES.find((c) => formeCanonique(c.code) === cherche) ?? null;
+  }
+
+  // src/app.js
+  var VERSION = "0.1";
+  var DATE_VERSION = "27/11/2026";
+  var NOM_MAX = 120;
+  var racine = document.getElementById("appli");
+  function identifiant() {
+    if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+  async function envoyer(adresse, corps) {
+    const reponse = await fetch(adresse, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(corps),
+      redirect: "follow"
+    });
+    try {
+      return await reponse.json();
+    } catch {
+      return null;
+    }
+  }
+  function stockageSur() {
+    try {
+      localStorage.setItem("courses.essai", "1");
+      localStorage.removeItem("courses.essai");
+      return localStorage;
+    } catch {
+      const m = /* @__PURE__ */ new Map();
+      return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+    }
+  }
+  var depot = creerDepot({ stockage: stockageSur(), envoyer, maintenant: () => /* @__PURE__ */ new Date(), identifiant });
+  var vue = { nom: "liste", rubriqueOuverte: null };
+  var erreurEcran = null;
+  var enEnvoi = false;
+  var annulation = null;
+  var outilsVisibles = false;
+  var dernierTapVersion = 0;
+  var h = (texte) => String(texte ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var T = (cle, v) => h(t(cle, v));
+  var tables = () => depot.tables;
+  var article = (id) => tables().articles.find((a) => a.id === id);
+  var rubrique = (id) => tables().rubriques.find((r) => r.id === id);
+  var rubriquesTriees = () => tables().rubriques.filter((r) => !r.supprime).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+  var lignesVisibles = () => tables().liste.filter((l) => !l.supprime && l.id !== annulation?.id && article(l.articleId));
+  var parNom = (a, b) => normaliser(a.nom).localeCompare(normaliser(b.nom), "fr");
+  function lireQuantite(saisie) {
+    const propre = String(saisie ?? "").trim().replace(",", ".");
+    if (!/^\d+(\.\d+)?$/.test(propre)) return NaN;
+    return Number(propre);
+  }
+  var erreurTexte = (code) => aTexte(`erreur.${code}`) ? `erreur.${code}` : "erreur.passerelle";
+  function barre(titre, droite = "") {
+    return `<header class="barre"><h1>${h(titre)}</h1>${droite ? `<div class="droite">${droite}</div>` : ""}</header>`;
+  }
+  function etat() {
+    if (depot.exemple) return `<p class="etat info">${T("etat.exemple")}</p>`;
+    if (depot.horsLigne) return `<p class="etat decision">${T("etat.horsligne")}</p>`;
+    return "";
+  }
+  function alerteErreur() {
+    return `<p class="erreur" role="alert" ${erreurEcran ? "" : "hidden"}>${erreurEcran ? T(erreurEcran) : ""}</p>`;
+  }
+  function ligneVersion() {
+    return `<button class="version" data-a="version">${T("reglages.version", { version: VERSION, date: DATE_VERSION })}</button>
+    ${outilsVisibles ? `<button class="btn secondaire large" data-a="codes">${T("reglages.codes.titre")}</button>` : ""}`;
+  }
+  var ROUAGE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
+  var ecrans = {
+    liste() {
+      const lignes = lignesVisibles();
+      const reste = lignes.filter((l) => l.etat === "a_acheter").length;
+      const droite = `<span class="aide">${T("liste.reste", { n: reste })}</span>
+      <button class="icone" data-a="reglages" aria-label="${T("liste.reglages")}">${ROUAGE}</button>`;
+      let corps;
+      if (lignes.length === 0) {
+        corps = `<div class="vide"><b>${T("liste.vide.titre")}</b><span>${T("liste.vide.aide")}</span></div>`;
+      } else {
+        const blocs = rubriquesTriees().map((r) => {
+          const siennes = lignes.filter((l) => article(l.articleId).rubriqueId === r.id);
+          if (!siennes.length) return "";
+          const n = siennes.filter((l) => l.etat === "a_acheter").length;
+          const ouverte = vue.rubriqueOuverte === r.id;
+          const tete = `<button class="rubrique" data-a="basculer" data-id="${h(r.id)}" aria-expanded="${ouverte}"
+              aria-label="${T(ouverte ? "liste.rubrique.fermer" : "liste.rubrique.ouvrir", { rubrique: r.nom })}">
+              <span class="nom">${h(r.nom)}</span>
+              <span class="pastille ${n ? "" : "zero"}">${n}</span><span class="plus" aria-hidden="true">${ouverte ? "\u2212" : "+"}</span>
+            </button>`;
+          if (!ouverte) return tete;
+          const tri = [...siennes].sort(
+            (a, b) => (a.etat === "achete") - (b.etat === "achete") || parNom(article(a.articleId), article(b.articleId))
+          );
+          return tete + tri.map((l) => {
+            const a = article(l.articleId);
+            const achete = l.etat === "achete";
+            const q = quantiteLisible(l.quantite, l.unite);
+            return `<div class="ligne ${achete ? "achete" : ""}">
+                  <button class="case" data-a="cocher" data-id="${h(l.id)}" aria-pressed="${achete}"
+                    aria-label="${T(achete ? "liste.decocher" : "liste.cocher", { article: a.nom })}"><i></i></button>
+                  <button class="detail" data-a="modifier" data-id="${h(l.id)}"
+                    aria-label="${T("liste.modifier", { article: a.nom, quantite: q })}">
+                    <span class="nom">${h(a.nom)}</span><span class="qte">${h(q)}</span>
+                  </button>
+                </div>`;
+          }).join("");
+        }).join("");
+        corps = `<div class="box">${blocs}</div>`;
+      }
+      const bandeau = annulation ? `<div class="bandeau" role="status"><span>${T("modif.supprime", { article: annulation.nom })}</span>
+           <button class="lien" data-a="annulerSuppression">${T("commun.annuler")}</button></div>` : "";
+      return `${barre(t("liste.titre"), droite)}${etat()}
+      <main class="corps">${corps}</main>
+      ${bandeau}
+      <footer class="bas"><button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button></footer>`;
+    },
+    ajout() {
+      const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape })}</span>`;
+      if (vue.etape === 1) {
+        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}">${h(r.nom)}</button>`).join("");
+        return `${barre(t("ajout.titre"), etape)}
+        <main class="corps"><div class="grille">${cartes}</div></main>
+        <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+      }
+      if (vue.etape === 2) {
+        const connus = tables().articles.filter((a) => !a.supprime && a.rubriqueId === vue.rubriqueId).sort(parNom);
+        const liste2 = connus.length ? `<div class="box">${connus.map(
+          (a) => `<button class="choix" data-a="choisirArticle" data-id="${h(a.id)}">
+                <span class="nom">${h(a.nom)}</span><span class="qte">${T(`unite.${a.unite}`)}</span></button>`
+        ).join("")}</div>` : `<p class="aide centre">${T("ajout.aucun")}</p>`;
+        return `${barre(rubrique(vue.rubriqueId)?.nom ?? t("ajout.titre"), etape)}
+        <main class="corps">
+          <label class="champ"><span>${T("ajout.nouvel")}</span>
+            <input id="nouvel" data-champ="saisie" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"
+              maxlength="${NOM_MAX + 20}" value="${h(vue.saisie ?? "")}"></label>
+          ${alerteErreur()}
+          ${liste2}
+        </main>
+        <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+          <button class="btn principal" data-a="validerNom">${T("commun.suivant")}</button></footer>`;
+      }
+      const nom = vue.articleId ? article(vue.articleId)?.nom : vue.nomNouveau;
+      const double = !vue.ligneId && vue.articleId ? doublonListe(lignesVisibles(), vue.articleId) : null;
+      const alerte = double ? `<div class="alerte" role="status"><b>${T("ajout.doublon.titre")}</b>${T("ajout.doublon.texte", {
+        article: nom,
+        quantite: quantiteLisible(double.quantite, double.unite)
+      })}</div>` : "";
+      const segments = UNITES.map(
+        (u) => `<button data-a="unite" data-id="${u}" role="radio" aria-checked="${vue.unite === u}" class="${vue.unite === u ? "on" : ""}">${T(`unite.${u}`)}</button>`
+      ).join("");
+      return `${barre(nom, vue.ligneId ? "" : etape)}
+      <main class="corps">
+        ${alerte}
+        <div class="box">
+          <div class="titre-box"><label for="quantite">${T("ajout.quantite")}</label></div>
+          <div class="compteur">
+            <button class="rond" data-a="moins" aria-label="${T("ajout.moins")}">\u2212</button>
+            <input id="quantite" data-champ="quantite" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.quantite)}">
+            <button class="rond" data-a="plus" aria-label="${T("ajout.plus")}">+</button>
+          </div>
+          <div class="segments" role="radiogroup" aria-label="${T("ajout.unite")}">${segments}</div>
+        </div>
+        ${alerteErreur()}
+        ${vue.ligneId ? `<button class="btn secondaire large" data-a="supprimer">${T("modif.supprimer")}</button>` : ""}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="validerLigne">${T(vue.ligneId ? "modif.valider" : "ajout.valider")}</button></footer>`;
+    },
+    connexion() {
+      const champ = (id, cle, attributs) => `<label class="champ"><span>${T(cle)}</span><input id="${id}" data-champ="${id}" value="${h(vue[id] ?? "")}" ${attributs}></label>`;
+      return `${barre(t("connexion.titre"))}
+      <main class="corps">
+        <p class="aide">${T("connexion.aide")}</p>
+        ${champ("prenom", "connexion.prenom", 'type="text" autocomplete="given-name" autocapitalize="words" maxlength="40"')}
+        ${champ("adresse", "connexion.adresse", 'type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"')}
+        ${champ("code", "connexion.code", 'type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"')}
+        ${alerteErreur()}
+        <div class="pousse"></div>
+        ${ligneVersion()}
+      </main>
+      <footer class="bas"><button class="btn principal" data-a="connecter" ${enEnvoi ? "disabled" : ""}>${T(
+        enEnvoi ? "connexion.encours" : "connexion.valider"
+      )}</button></footer>`;
+    },
+    reglages() {
+      const ligne = (cle, valeur) => `<div class="paire"><span>${T(cle)}</span><span class="valeur">${h(valeur)}</span></div>`;
+      const attente = depot.aEnvoyer();
+      return `${barre(t("reglages.titre"))}${etat()}
+      <main class="corps">
+        <div class="box">
+          ${ligne("reglages.prenom", depot.config?.prenom ?? "")}
+          ${ligne("reglages.synchro", depot.derniereSynchro ? dateHeureLisible(depot.derniereSynchro) : t("reglages.synchro.jamais"))}
+          ${attente ? ligne("reglages.attente", nombreLisible(attente)) : ""}
+        </div>
+        ${depot.exemple ? `<button class="btn secondaire large" data-a="quitterExemple">${T("reglages.codes.quitter")}</button>` : `<button class="btn secondaire large" data-a="demanderDeconnexion">${T("reglages.deconnecter")}</button>`}
+        <div class="pousse"></div>
+        ${ligneVersion()}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+    },
+    deconnexion() {
+      return `${barre(t("reglages.deconnexion.titre"))}
+      <main class="corps"><p>${T("reglages.deconnexion.texte")}</p></main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="deconnecter">${T("reglages.deconnecter")}</button></footer>`;
+    },
+    codes() {
+      const liste2 = CODES.map(
+        (c) => `<button class="choix colonne" data-a="ouvrirCode" data-id="${h(c.code)}">
+        <span class="nom">${h(c.code)}</span><span class="aide">${T(c.texte)}</span></button>`
+      ).join("");
+      return `${barre(t("reglages.codes.titre"))}
+      <main class="corps">
+        <div class="rangee">
+          <label class="champ"><span>${T("reglages.codes.champ")}</span>
+            <input id="code-test" data-champ="codeTest" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${h(vue.codeTest ?? "")}"></label>
+          <button class="btn secondaire" data-a="saisirCode">${T("reglages.codes.ouvrir")}</button>
+        </div>
+        ${alerteErreur()}
+        <div class="box">${liste2}</div>
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+    }
+  };
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "connexion", "codes", "deconnexion"]);
+  function rendre() {
+    if (!depot.config && !depot.exemple && !["connexion", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
+    racine.dataset.ecran = vue.nom + (vue.etape ?? "");
+    racine.innerHTML = ecrans[vue.nom]();
+    document.title = t("app.nom");
+  }
+  function aller(nouvelle) {
+    erreurEcran = null;
+    vue = nouvelle;
+    rendre();
+  }
+  function montrerErreur(code) {
+    erreurEcran = erreurTexte(code);
+    const zone = racine.querySelector(".erreur");
+    if (zone) {
+      zone.textContent = t(erreurEcran);
+      zone.hidden = false;
+    } else rendre();
+  }
+  var minuterieSynchro = null;
+  function planifierSynchro(delai = 800) {
+    clearTimeout(minuterieSynchro);
+    minuterieSynchro = setTimeout(() => depot.synchroniser(), delai);
+  }
+  function validerSuppression() {
+    if (!annulation) return;
+    clearTimeout(annulation.minuterie);
+    depot.modifier("liste", { id: annulation.id, supprime: true });
+    annulation = null;
+    planifierSynchro();
+  }
+  var actions = {
+    basculer({ id }) {
+      aller({ nom: "liste", rubriqueOuverte: vue.rubriqueOuverte === id ? null : id });
+    },
+    cocher({ id }) {
+      const ligne = tables().liste.find((l) => l.id === id);
+      if (!ligne) return;
+      depot.modifier("liste", { id, etat: ligne.etat === "achete" ? "a_acheter" : "achete" });
+      planifierSynchro();
+    },
+    ajouter() {
+      const r = vue.rubriqueOuverte;
+      aller(r ? { nom: "ajout", etape: 2, rubriqueId: r, depuis: r } : { nom: "ajout", etape: 1 });
+    },
+    choisirRubrique({ id }) {
+      aller({ nom: "ajout", etape: 2, rubriqueId: id });
+    },
+    choisirArticle({ id }) {
+      const a = article(id);
+      aller({ ...vue, etape: 3, articleId: id, nomNouveau: null, quantite: "1", unite: a.unite });
+    },
+    validerNom() {
+      const nom = String(vue.saisie ?? "").replace(/\s+/g, " ").trim();
+      if (!nom) return montrerErreur("nom_manquant");
+      if (nom.length > NOM_MAX) return montrerErreur("nom_trop_long");
+      const connu = doublonArticle(tables().articles.filter((a) => !a.supprime), nom, vue.rubriqueId);
+      if (connu) return actions.choisirArticle({ id: connu.id });
+      aller({ ...vue, etape: 3, articleId: null, nomNouveau: nom, quantite: "1", unite: "piece" });
+    },
+    moins() {
+      const pas = vue.unite === "kg" ? 0.5 : 1;
+      const q = lireQuantite(vue.quantite);
+      const suivant = Number.isFinite(q) ? Math.max(pas, Math.round((q - pas) * 1e3) / 1e3) : pas;
+      aller({ ...vue, quantite: nombreLisible(suivant) });
+    },
+    plus() {
+      const pas = vue.unite === "kg" ? 0.5 : 1;
+      const q = lireQuantite(vue.quantite);
+      const suivant = Number.isFinite(q) ? Math.round((q + pas) * 1e3) / 1e3 : pas;
+      aller({ ...vue, quantite: nombreLisible(suivant) });
+    },
+    unite({ id }) {
+      aller({ ...vue, unite: id });
+    },
+    validerLigne() {
+      const quantite = lireQuantite(vue.quantite);
+      const essai = { articleId: vue.articleId ?? "nouveau", quantite, unite: vue.unite };
+      const erreurs = controlerLigne(essai);
+      if (erreurs.length) return montrerErreur(erreurs[0]);
+      let articleId = vue.articleId;
+      if (!articleId) {
+        articleId = depot.modifier("articles", { id: identifiant(), nom: vue.nomNouveau, rubriqueId: vue.rubriqueId, unite: vue.unite }).id;
+      }
+      if (vue.ligneId) depot.modifier("liste", { id: vue.ligneId, quantite, unite: vue.unite });
+      else depot.modifier("liste", { id: identifiant(), articleId, quantite, unite: vue.unite, etat: "a_acheter" });
+      planifierSynchro();
+      aller({ nom: "liste", rubriqueOuverte: article(articleId).rubriqueId });
+    },
+    modifier({ id }) {
+      const ligne = tables().liste.find((l) => l.id === id);
+      if (!ligne) return;
+      const a = article(ligne.articleId);
+      aller({
+        nom: "ajout",
+        etape: 3,
+        ligneId: id,
+        articleId: a.id,
+        rubriqueId: a.rubriqueId,
+        quantite: nombreLisible(ligne.quantite),
+        unite: ligne.unite
+      });
+    },
+    supprimer() {
+      validerSuppression();
+      const ligne = tables().liste.find((l) => l.id === vue.ligneId);
+      const a = article(ligne.articleId);
+      annulation = { id: ligne.id, nom: a.nom, minuterie: setTimeout(() => {
+        validerSuppression();
+        rendre();
+      }, 2e3) };
+      aller({ nom: "liste", rubriqueOuverte: a.rubriqueId });
+    },
+    annulerSuppression() {
+      clearTimeout(annulation?.minuterie);
+      annulation = null;
+      rendre();
+    },
+    retour() {
+      if (vue.nom === "ajout") {
+        if (vue.ligneId) return aller({ nom: "liste", rubriqueOuverte: vue.rubriqueId });
+        if (vue.etape === 3) return aller({ nom: "ajout", etape: 2, rubriqueId: vue.rubriqueId, depuis: vue.depuis, saisie: vue.saisie });
+        if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
+        return aller({ nom: "liste", rubriqueOuverte: vue.depuis ?? null });
+      }
+      if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
+      if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
+      aller({ nom: "liste", rubriqueOuverte: null });
+    },
+    reglages() {
+      aller({ nom: "reglages" });
+    },
+    version() {
+      const maintenant = Date.now();
+      if (maintenant - dernierTapVersion < 450) {
+        outilsVisibles = !outilsVisibles;
+        dernierTapVersion = 0;
+        rendre();
+      } else dernierTapVersion = maintenant;
+    },
+    codes() {
+      aller({ nom: "codes" });
+    },
+    saisirCode() {
+      const trouve = trouverCode(vue.codeTest);
+      if (!trouve) return montrerErreur("code_test");
+      ouvrirCode(trouve);
+    },
+    ouvrirCode({ id }) {
+      ouvrirCode(trouverCode(id));
+    },
+    quitterExemple() {
+      depot.quitterExemple();
+      aller({ nom: "liste", rubriqueOuverte: null });
+    },
+    demanderDeconnexion() {
+      aller({ nom: "deconnexion" });
+    },
+    deconnecter() {
+      validerSuppression();
+      depot.deconnecter();
+      aller({ nom: "connexion" });
+    },
+    async connecter() {
+      if (enEnvoi) return;
+      enEnvoi = true;
+      erreurEcran = null;
+      rendre();
+      const reponse = await depot.connecter({ prenom: vue.prenom ?? "", adresse: vue.adresse ?? "", code: vue.code ?? "" });
+      enEnvoi = false;
+      if (reponse.ok) return aller({ nom: "liste", rubriqueOuverte: null });
+      erreurEcran = erreurTexte(reponse.erreur);
+      rendre();
+    }
+  };
+  function ouvrirCode(c) {
+    if (!c) return;
+    validerSuppression();
+    if (c.donnees) depot.ouvrirExemple(c.donnees);
+    else if (depot.exemple) depot.quitterExemple();
+    const { nom, ...reste } = c.ecran;
+    aller({ nom, rubriqueOuverte: null, ...reste });
+  }
+  racine.addEventListener("click", (e) => {
+    const cible = e.target.closest("[data-a]");
+    if (!cible || cible.disabled) return;
+    const action = actions[cible.dataset.a];
+    if (!action) return;
+    if (annulation && !["annulerSuppression", "cocher", "basculer"].includes(cible.dataset.a)) validerSuppression();
+    action(cible.dataset);
+  });
+  racine.addEventListener("input", (e) => {
+    const champ = e.target.dataset?.champ;
+    if (champ) vue[champ] = e.target.value;
+  });
+  racine.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+    e.preventDefault();
+    const suite = { saisie: "validerNom", quantite: "validerLigne", codeTest: "saisirCode", code: "connecter" }[e.target.dataset.champ];
+    if (suite) actions[suite]();
+  });
+  depot.abonner(() => {
+    if (!AVEC_SAISIE.has(vue.nom)) rendre();
+  });
+  addEventListener("online", () => depot.synchroniser());
+  addEventListener("pagehide", validerSuppression);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") depot.synchroniser();
+    else validerSuppression();
+  });
+  setInterval(() => {
+    if (document.visibilityState === "visible") depot.synchroniser();
+  }, 2e4);
+  depot.charger();
+  var codeDemande = new URLSearchParams(location.search).get("test");
+  var codeTrouve = codeDemande ? trouverCode(codeDemande) : null;
+  if (codeTrouve) {
+    outilsVisibles = true;
+    ouvrirCode(codeTrouve);
+  } else {
+    rendre();
+    depot.synchroniser();
+  }
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+    });
+  }
+})();
+</script>
+</body>
+</html>
