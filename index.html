@@ -201,7 +201,11 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   };
 
   // contenus/provisoire.json
-  var provisoire_default = {};
+  var provisoire_default = {
+    "connexion.qui.titre": "Qui \xEAtes-vous ?",
+    "test.connexion_qui": "Choix du pr\xE9nom apr\xE8s le code du foyer",
+    "erreur.membres_vides": "Aucun pr\xE9nom n'est enregistr\xE9 pour ce foyer. Pr\xE9venez la personne qui a install\xE9 l'appli."
+  };
 
   // src/textes.js
   var TEXTES = { ...provisoire_default, ...fr_default };
@@ -362,6 +366,15 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     function aEnvoyer() {
       return TABLES.reduce((n, t2) => n + etat2.tables[t2].filter((l) => l._sale).length, 0);
     }
+    async function membres({ adresse, code }) {
+      const config = { adresse: String(adresse).trim(), code: String(code).trim() };
+      if (!adresseValide(config.adresse)) return { ok: false, erreur: "adresse" };
+      if (!config.code) return { ok: false, erreur: "code_manquant" };
+      const reponse = await appel("lire", {}, config);
+      if (!reponse.ok) return reponse;
+      const liste2 = Array.isArray(reponse.membres) ? reponse.membres : [];
+      return { ok: true, membres: [...new Set(liste2.map((p) => String(p).trim()).filter(Boolean))] };
+    }
     async function connecter({ prenom, adresse, code }) {
       const config = { prenom: String(prenom).trim(), adresse: String(adresse).trim(), code: String(code).trim() };
       if (!config.prenom) return { ok: false, erreur: "prenom_manquant" };
@@ -411,6 +424,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
     return {
       charger,
+      membres,
       connecter,
       deconnecter,
       modifier,
@@ -597,7 +611,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       donnees: foyerTest,
       ecran: { nom: "ajout", etape: 3, rubriqueId: "r1", articleId: "a01", quantite: "1", unite: "L" }
     },
-    { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } }
+    { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
+    {
+      code: "T-CONNEXION-QUI-001",
+      texte: "test.connexion_qui",
+      donnees: null,
+      ecran: { nom: "qui", membres: ["Testeur A", "Testeur B", "Testeur C"], adresse: "", code: "" }
+    }
   ];
   function formeCanonique(code) {
     return String(code ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).map((mot) => mot.length > 3 ? mot.replace(/([A-Z])S$/, "$1") : mot).join("").replace(/(^|[A-Z])0+(\d)/g, "$1$2");
@@ -609,7 +629,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   }
 
   // src/app.js
-  var VERSION = "0.1";
+  var VERSION = "0.2";
+  var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
   var racine = document.getElementById("appli");
@@ -776,21 +797,32 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="validerLigne">${T(vue.ligneId ? "modif.valider" : "ajout.valider")}</button></footer>`;
     },
+    // Connexion, étape 1 : le code du foyer (et l'adresse, seulement si elle n'est pas fixée à l'assemblage).
     connexion() {
       const champ = (id, cle, attributs) => `<label class="champ"><span>${T(cle)}</span><input id="${id}" data-champ="${id}" value="${h(vue[id] ?? "")}" ${attributs}></label>`;
       return `${barre(t("connexion.titre"))}
       <main class="corps">
         <p class="aide">${T("connexion.aide")}</p>
-        ${champ("prenom", "connexion.prenom", 'type="text" autocomplete="given-name" autocapitalize="words" maxlength="40"')}
-        ${champ("adresse", "connexion.adresse", 'type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"')}
-        ${champ("code", "connexion.code", 'type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"')}
+        ${ADRESSE ? "" : champ("adresse", "connexion.adresse", 'type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"')}
+        ${champ("code", "connexion.code", 'type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" enterkeyhint="go"')}
         ${alerteErreur()}
         <div class="pousse"></div>
         ${ligneVersion()}
       </main>
-      <footer class="bas"><button class="btn principal" data-a="connecter" ${enEnvoi ? "disabled" : ""}>${T(
-        enEnvoi ? "connexion.encours" : "connexion.valider"
+      <footer class="bas"><button class="btn principal" data-a="verifierCode" ${enEnvoi ? "disabled" : ""}>${T(
+        enEnvoi ? "connexion.encours" : "commun.suivant"
       )}</button></footer>`;
+    },
+    // Connexion, étape 2 : la personne choisit son prénom parmi ceux de l'onglet « membres » du Sheet.
+    qui() {
+      const cartes = (vue.membres ?? []).map((p) => `<button class="carte" data-a="choisirPrenom" data-id="${h(p)}" ${enEnvoi ? "disabled" : ""}>${h(p)}</button>`).join("");
+      return `${barre(t("connexion.qui.titre"))}
+      <main class="corps">
+        <div class="grille">${cartes}</div>
+        ${alerteErreur()}
+        ${enEnvoi ? `<p class="aide centre" role="status">${T("connexion.encours")}</p>` : ""}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     },
     reglages() {
       const ligne = (cle, valeur) => `<div class="paire"><span>${T(cle)}</span><span class="valeur">${h(valeur)}</span></div>`;
@@ -832,9 +864,9 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     }
   };
-  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "connexion", "codes", "deconnexion"]);
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "connexion", "qui", "codes", "deconnexion"]);
   function rendre() {
-    if (!depot.config && !depot.exemple && !["connexion", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
+    if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
     racine.dataset.ecran = vue.nom + (vue.etape ?? "");
     racine.innerHTML = ecrans[vue.nom]();
     document.title = t("app.nom");
@@ -958,6 +990,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
         return aller({ nom: "liste", rubriqueOuverte: vue.depuis ?? null });
       }
+      if (vue.nom === "qui") return aller({ nom: "connexion", adresse: vue.adresse, code: vue.code });
       if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
       aller({ nom: "liste", rubriqueOuverte: null });
@@ -996,14 +1029,36 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       depot.deconnecter();
       aller({ nom: "connexion" });
     },
-    async connecter() {
+    async verifierCode() {
+      if (enEnvoi) return;
+      const adresse = ADRESSE || vue.adresse || "";
+      enEnvoi = true;
+      erreurEcran = null;
+      rendre();
+      const reponse = await depot.membres({ adresse, code: vue.code ?? "" });
+      enEnvoi = false;
+      if (!reponse.ok) {
+        erreurEcran = erreurTexte(reponse.erreur);
+        return rendre();
+      }
+      if (!reponse.membres.length) {
+        erreurEcran = erreurTexte("membres_vides");
+        return rendre();
+      }
+      aller({ nom: "qui", adresse, code: vue.code, membres: reponse.membres });
+    },
+    async choisirPrenom({ id }) {
       if (enEnvoi) return;
       enEnvoi = true;
       erreurEcran = null;
       rendre();
-      const reponse = await depot.connecter({ prenom: vue.prenom ?? "", adresse: vue.adresse ?? "", code: vue.code ?? "" });
+      const reponse = await depot.connecter({ prenom: id, adresse: vue.adresse ?? "", code: vue.code ?? "" });
       enEnvoi = false;
       if (reponse.ok) return aller({ nom: "liste", rubriqueOuverte: null });
+      if (reponse.erreur === "code_refuse") {
+        aller({ nom: "connexion", adresse: vue.adresse, code: vue.code });
+        return montrerErreur("code_refuse");
+      }
       erreurEcran = erreurTexte(reponse.erreur);
       rendre();
     }
@@ -1031,7 +1086,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   racine.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
     e.preventDefault();
-    const suite = { saisie: "validerNom", quantite: "validerLigne", codeTest: "saisirCode", code: "connecter" }[e.target.dataset.champ];
+    const suite = { saisie: "validerNom", quantite: "validerLigne", codeTest: "saisirCode", code: "verifierCode" }[e.target.dataset.champ];
     if (suite) actions[suite]();
   });
   depot.abonner(() => {
