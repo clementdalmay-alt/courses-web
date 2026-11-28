@@ -233,6 +233,28 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .ligne-detail .detail { padding-right: 4px; }
 .reste-ligne { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 0 4px; min-height: 44px; margin: -8px 0; }
 .lien-btn { min-height: 44px; padding: 0 4px; color: var(--principal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 0.8 : recherche, nouvelle rubrique, initiales, suppression d'une course, prix estimés */
+.lisible-ecran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.champ.recherche { position: relative; }
+.champ.recherche svg { position: absolute; left: 14px; top: 15px; color: var(--aide); pointer-events: none; }
+.champ.recherche input { padding-left: 46px; }
+.champ.recherche input::placeholder { color: var(--aide); opacity: 1; }
+#resultats { flex: none; display: flex; flex-direction: column; gap: var(--esp); }
+.choix .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.choix.creer { color: var(--principal); font-weight: 700; justify-content: flex-start; }
+.carte.nouvelle { border: 1.5px dashed var(--principal); color: var(--principal); font-weight: 700; }
+.ini { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 11px; background: #EEF0EB; color: var(--aide); font-size: 15px; font-weight: 700; }
+.sous { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sous .commentaire { min-width: 0; }
+.voile-conf { position: fixed; inset: 0; z-index: 10; background: rgba(20, 24, 28, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.feuille { width: min(100%, 480px); background: var(--box); border-radius: 16px 16px 0 0; padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.feuille .petit { color: var(--aide); }
+.feuille .rangee-btn .btn { flex: 1; }
+.btn.danger { background: var(--hausse); color: #fff; border: 0; }
+.btn.secondaire.danger-txt { color: var(--hausse); border-color: var(--hausse); }
+.estime-info { color: var(--info); }
+.prix.estime { color: var(--aide); font-style: italic; }
 </style>
 </head>
 <body>
@@ -513,7 +535,32 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     "test.tuto_4": "Tutoriel, \xE9tape 4",
     "reglages.exemple.quitter": "Quitter l'exemple",
     "liste.tout_deplier": "Tout d\xE9plier",
-    "liste.tout_replier": "Tout replier"
+    "liste.tout_replier": "Tout replier",
+    "ajout.recherche": "Rechercher un article",
+    "ajout.recherche.deja": "D\xE9j\xE0 dans la liste",
+    "ajout.recherche.creer": "+ Cr\xE9er \xAB\xA0{article}\xA0\xBB",
+    "ajout.recherche.aucun": "Aucun article de ce nom.",
+    "ajout.creer.titre": "Rubrique de \xAB\xA0{article}\xA0\xBB",
+    "rubrique.nouvelle.tuile": "+ Nouvelle rubrique",
+    "rubrique.nouvelle.titre": "Nouvelle rubrique",
+    "rubrique.nouvelle.nom": "Nom de la rubrique",
+    "erreur.rubrique_existe": "Cette rubrique existe d\xE9j\xE0. Choisissez-la dans la liste des rubriques.",
+    "qui.par": "Ajout\xE9 par {prenom}",
+    "detail.valide_par": "Valid\xE9 par",
+    "detail.supprimer_course": "Supprimer la course",
+    "achats.supprimer.titre": "Supprimer la course du {date} \xE0 {magasin}\xA0?",
+    "achats.supprimer.texte": "Ses achats et son re\xE7u sortent des totaux. La photo reste dans le Drive.",
+    "achats.supprimer.valider": "Supprimer",
+    "achats.supprimee": "Course du {date} supprim\xE9e.",
+    "valider.estime": "{prix} le {date}",
+    "valider.ailleurs": "{prix} chez {magasin}",
+    "suivi.estime": "estim\xE9",
+    "test.ajout_recherche": "Ajouter : recherche \xAB lai \xBB dans toutes les rubriques",
+    "test.ajout_creer": "Ajouter : rubrique d'un article cr\xE9\xE9 depuis la recherche",
+    "test.ajout_rubrique": "Nouvelle rubrique : saisie du nom",
+    "test.achats_supprimer": "Achats : confirmation de suppression de la course du 21/11",
+    "test.detail_qui": "D\xE9tail d'une course : valid\xE9 par, supprimer la course",
+    "test.valider_estime": "Valider : prix pr\xE9-remplis depuis le dernier achat au March\xE9 Test"
   };
 
   // src/textes.js
@@ -588,7 +635,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   // src/modele.js
   var UNITES = ["kg", "L", "piece"];
   var ETATS = ["a_acheter", "achete"];
-  var FIABILITES = ["lu", "valide", "main"];
+  var FIABILITES = ["lu", "valide", "main", "estime"];
   function enCentimes(euros2) {
     if (euros2 === null || euros2 === void 0 || euros2 === "") return null;
     const n = Number(euros2);
@@ -816,6 +863,46 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
     return anomalies;
   }
+  function rechercherArticles(articles2, recherche) {
+    const q = normaliser(recherche);
+    if (!q) return [];
+    const trouves = articles2.filter((a) => !a.supprime && normaliser(a.nom).includes(q));
+    return trouves.sort((x, y) => {
+      const dx = normaliser(x.nom).startsWith(q) ? 0 : 1;
+      const dy = normaliser(y.nom).startsWith(q) ? 0 : 1;
+      return dx - dy || normaliser(x.nom).localeCompare(normaliser(y.nom), "fr");
+    });
+  }
+  function rubriqueExistante(rubriques2, nom) {
+    const n = normaliser(nom);
+    return rubriques2.find((r) => !r.supprime && normaliser(r.nom) === n) ?? null;
+  }
+  function initiales(prenom, membres = []) {
+    const parties = (p) => String(p ?? "").trim().split(/[\s-]+/).filter(Boolean);
+    const courtes = (p) => parties(p).map((x) => x.charAt(0).toUpperCase()).join("");
+    const longues = (p) => parties(p).map((x) => x.charAt(0).toUpperCase() + x.charAt(1).toLowerCase()).join("");
+    const moi = courtes(prenom);
+    if (!moi) return "";
+    const memes = membres.filter((m) => normaliser(m) !== normaliser(prenom) && courtes(m) === moi);
+    return memes.length ? longues(prenom) : moi;
+  }
+  var memeMagasin = (a, b) => normaliser(a) === normaliser(b);
+  function achatsAvecPrix(achats2, recus2, articleId) {
+    const magasins = new Map(recus2.filter((r) => !r.supprime).map((r) => [r.id, r.magasin]));
+    return achats2.filter((a) => compte(a) && a.articleId === articleId && prixUnitaireCentimes(a) !== null && magasins.has(a.recuId)).map((a) => ({ achat: a, magasin: magasins.get(a.recuId) })).sort((x, y) => x.achat.date < y.achat.date ? 1 : x.achat.date > y.achat.date ? -1 : String(y.achat.maj).localeCompare(String(x.achat.maj)));
+  }
+  function prixEstime(achats2, recus2, { articleId, quantite, unite, magasin }) {
+    const q = Number(quantite);
+    if (!Number.isFinite(q) || q <= 0) return null;
+    const dernier = achatsAvecPrix(achats2, recus2, articleId).find((x) => memeMagasin(x.magasin, magasin));
+    if (!dernier || dernier.achat.unite !== unite) return null;
+    const unitaire = prixUnitaireCentimes(dernier.achat);
+    return { centimes: Math.round(unitaire * q), unitaire, date: dernier.achat.date };
+  }
+  function dernierPrixAilleurs(achats2, recus2, { articleId, unite, magasin }) {
+    const x = achatsAvecPrix(achats2, recus2, articleId).find((y) => !memeMagasin(y.magasin, magasin) && y.achat.unite === unite);
+    return x ? { unitaire: prixUnitaireCentimes(x.achat), magasin: x.magasin, date: x.achat.date } : null;
+  }
 
   // src/depot.js
   var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages"];
@@ -904,6 +991,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         apres.base = avant ? avant._sale ? avant.base ?? null : avant.maj : null;
         apres.par = etat2.config?.prenom ?? "";
       }
+      if (!avant && table === "liste") apres.ajoutePar = etat2.config?.prenom ?? "";
+      if (!avant && table === "recus") apres.par = etat2.config?.prenom ?? "";
       if (i >= 0) lignes[i] = apres;
       else lignes.push(apres);
       sauver();
@@ -926,6 +1015,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       }
       etat2.derniereSynchro = reponse.heure ?? maintenant().toISOString();
       if (Array.isArray(reponse.admins)) etat2.admins = reponse.admins;
+      if (Array.isArray(reponse.membres)) etat2.membres = reponse.membres.map((p) => String(p).trim()).filter(Boolean);
       if ("derniereCopie" in reponse) etat2.derniereCopie = reponse.derniereCopie ?? null;
       if ("copieAuto" in reponse) etat2.copieAuto = Boolean(reponse.copieAuto);
     }
@@ -1126,6 +1216,9 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       sauvegarder,
       copies,
       restaurer,
+      get listeMembres() {
+        return exemple ? exempleMeta.membres ?? ["Testeur A", "Testeur B", "Testeur C"] : etat2.membres ?? [];
+      },
       get admins() {
         return exemple ? exempleMeta.admins ?? [] : etat2.admins ?? [];
       },
@@ -1168,6 +1261,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 
   // src/donnees-test.js
   var MAJ = "2026-11-27T09:00:00.000Z";
+  var utilisateurs = ["Testeur A", "Testeur B", "Testeur C"];
   var rubriques = [
     ["r1", "cr\xE9merie"],
     ["r2", "poisson"],
@@ -1224,7 +1318,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     ["l10", "a30", 1, "piece", "a_acheter"],
     ["l11", "a21", 1, "L", "a_acheter"],
     ["l12", "a03", 4, "piece", "a_acheter"]
-  ].map(([id, articleId, quantite, unite, etat2]) => ({
+  ].map(([id, articleId, quantite, unite, etat2], i) => ({
     id,
     articleId,
     quantite,
@@ -1232,7 +1326,9 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     etat: etat2,
     supprime: false,
     maj: MAJ,
-    par: "Testeur A"
+    par: "Testeur A",
+    // Qui a ajouté la ligne (0.8) : les trois testeurs à tour de rôle ; l12 d'avant la 0.8, sans auteur.
+    ajoutePar: id === "l12" ? void 0 : utilisateurs[i % 3]
   }));
   var recus = [
     ["rc1", "2026-10-03", 23.4],
@@ -1247,7 +1343,16 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     // une ligne illisible, pas encore validée
     ["rc8", "2026-11-26", 8]
     // total différent de la somme des lignes (7,50)
-  ].map(([id, date, total]) => ({ id, date, magasin: "March\xE9 Test", total, photoId: id === "rc5" ? "exemple" : null, maj: MAJ }));
+  ].map(([id, date, total], i) => ({
+    id,
+    date,
+    magasin: "March\xE9 Test",
+    total,
+    photoId: id === "rc5" ? "exemple" : null,
+    maj: MAJ,
+    par: i < 4 ? void 0 : utilisateurs[i % 3]
+    // reçus d'octobre : d'avant la 0.8, sans auteur
+  }));
   var achats = [
     ["h01", "rc1", "a04", 0.5, "kg", 9],
     ["h02", "rc1", "a01", 2, "L", 2.4],
@@ -1430,6 +1535,17 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     { code: "T-VERIFIER-BASE-001", texte: "test.verifier", donnees: foyerAbime, meta: META_ADMIN, ecran: { nom: "verifier", heure: "2026-11-27T19:44:00.000Z" } },
     { code: "T-TUTO-ETAPE-001", texte: "test.tuto_1", donnees: foyerTest, ecran: { nom: "tutoriel", etape: 0 } },
     { code: "T-TUTO-ETAPE-004", texte: "test.tuto_4", donnees: foyerTest, ecran: { nom: "tutoriel", etape: 3 } },
+    { code: "T-AJOUT-RECHERCHE-001", texte: "test.ajout_recherche", donnees: foyerTest, ecran: { nom: "ajout", etape: 1, recherche: "lai" } },
+    { code: "T-AJOUT-CREER-001", texte: "test.ajout_creer", donnees: foyerTest, ecran: { nom: "ajout", etape: 1, creer: "Cl\xE9mentines", recherche: "cl\xE9mentines" } },
+    { code: "T-AJOUT-RUBRIQUE-001", texte: "test.ajout_rubrique", donnees: foyerTest, ecran: { nom: "ajout", etape: "rubrique", saisieRubrique: "Surgel\xE9s" } },
+    { code: "T-ACHATS-SUPPRIMER-001", texte: "test.achats_supprimer", donnees: foyerTest, ecran: { nom: "achats", confirmer: "rc7" } },
+    { code: "T-DETAIL-QUI-001", texte: "test.detail_qui", donnees: foyerTest, ecran: { nom: "detail", recuId: "rc8" } },
+    {
+      code: "T-VALIDER-ESTIME-001",
+      texte: "test.valider_estime",
+      donnees: foyerTest,
+      ecran: { nom: "valider", etape: 1, estimer: true, date: "2026-11-27", magasin: "March\xE9 Test", lignes: ["l01", "l02", "l05", "l08"], prix: {}, totalTicket: "" }
+    },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -1448,7 +1564,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.7";
+  var VERSION = "0.8";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
@@ -1518,9 +1634,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   ];
   var enAttente = (table, id) => annulation?.table === table && annulation.id === id;
   var lignesVisibles = () => tables().liste.filter((l) => !l.supprime && !enAttente("liste", l.id) && article(l.articleId));
-  var achatsVisibles = () => tables().achats.filter((a) => !enAttente("achats", a.id));
+  var recusVisibles = () => tables().recus.filter((r) => !enAttente("recus", r.id));
+  var achatsVisibles = () => tables().achats.filter((a) => !enAttente("achats", a.id) && !enAttente("recus", a.recuId));
   var et = (a, b) => t("commun.et", { a, b });
-  var lesCourses = (achats2 = achatsVisibles()) => courses(tables().recus, achats2, depot.recusAvecPhoto);
+  var lesCourses = (achats2 = achatsVisibles()) => courses(recusVisibles(), achats2, depot.recusAvecPhoto);
   function aujourdhui() {
     const d = /* @__PURE__ */ new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1576,6 +1693,16 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     const pu = prixUnitaireCentimes({ prixPaye: prix, quantite: ligne.quantite });
     return { texte: et(q, prixUnitaireLisible(pu, ligne.unite)), manque: false };
   }
+  var estIntact = (id) => Boolean(vue.estimes?.[id]) && vue.prix?.[id] === vue.estimes[id].saisie;
+  function indicValider(ligne) {
+    if (estIntact(ligne.id)) {
+      const e = vue.estimes[ligne.id];
+      return { texte: t("valider.estime", { prix: prixUnitaireLisible(e.unitaire, ligne.unite), date: jourCourt(e.date) }), estime: true };
+    }
+    if (lireMontant(vue.prix?.[ligne.id]) !== null) return { texte: "", estime: false };
+    const ailleurs = dernierPrixAilleurs(achatsVisibles(), recusVisibles(), { articleId: ligne.articleId, unite: ligne.unite, magasin: vue.magasin });
+    return ailleurs ? { texte: t("valider.ailleurs", { prix: prixUnitaireLisible(ailleurs.unitaire, ligne.unite), magasin: ailleurs.magasin }), estime: false } : { texte: "", estime: false };
+  }
   function totalValider() {
     return (vue.lignes ?? []).reduce((s, id) => {
       const p = lireMontant(vue.prix?.[id]);
@@ -1585,6 +1712,36 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   function ligneVersion(avecCodes = true) {
     return `<button class="version" data-a="version">${T("reglages.version", { version: VERSION, date: DATE_VERSION })}</button>
     ${outilsVisibles && avecCodes ? `<button class="btn secondaire large" data-a="codes">${T("reglages.codes.titre")}</button>` : ""}`;
+  }
+  var LOUPE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  var RUBRIQUE_MAX = 40;
+  function confirmationCourse() {
+    if (!vue.confirmer) return "";
+    const r = tables().recus.find((x) => x.id === vue.confirmer);
+    if (!r) return "";
+    return `<div class="voile-conf" role="dialog" aria-modal="true" aria-labelledby="conf-titre"><div class="feuille">
+    <b id="conf-titre">${T("achats.supprimer.titre", { date: jourCourt(r.date), magasin: r.magasin })}</b>
+    <span class="petit">${T("achats.supprimer.texte")}</span>
+    <div class="rangee-btn"><button class="btn secondaire" data-a="annulerSupprCourse">${T("commun.annuler")}</button>
+      <button class="btn danger" data-a="supprimerCourse">${T("achats.supprimer.valider")}</button></div>
+  </div></div>`;
+  }
+  function pastilleIni(prenom) {
+    const i = initiales(prenom, depot.listeMembres);
+    return i ? `<span class="ini" title="${h(prenom)}" aria-label="${T("qui.par", { prenom })}">${h(i)}</span>` : "";
+  }
+  function resultatsRecherche(q) {
+    if (!String(q).trim()) return "";
+    const trouves = rechercherArticles(articlesAffiches(), q).slice(0, 8);
+    const dansListe = new Set(lignesVisibles().map((l) => l.articleId));
+    const exact = trouves.some((a) => normaliser(a.nom) === normaliser(q));
+    const lignes = trouves.map(
+      (a) => `<button class="choix" data-a="choisirArticle" data-id="${h(a.id)}">
+        <span class="txt"><span class="nom">${h(a.nom)}</span><span class="petit">${h(rubrique(a.rubriqueId)?.nom ?? "")}</span></span>
+        ${dansListe.has(a.id) ? `<span class="info">${T("ajout.recherche.deja")}</span>` : ""}</button>`
+    ).join("");
+    const creer = exact ? "" : `<button class="choix creer" data-a="creerDepuisRecherche">${T("ajout.recherche.creer", { article: majusculeInitiale(String(q).replace(/\s+/g, " ").trim()) })}</button>`;
+    return `<div class="box">${lignes}${creer}</div>${trouves.length ? "" : `<p class="petit centre">${T("ajout.recherche.aucun")}</p>`}`;
   }
   var CRAYON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   var APPAREIL = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -1654,7 +1811,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
                   <button class="case" data-a="cocher" data-id="${h(l.id)}" aria-pressed="${achete}"
                     aria-label="${T(achete ? "liste.decocher" : "liste.cocher", { article: a.nom })}"><i></i></button>
                   <div class="detail">
-                    <span class="txt"><span class="nom">${h(a.nom)}</span>${commentaire ? `<span class="petit commentaire">${h(commentaire)}</span>` : ""}</span>
+                    <span class="txt"><span class="nom">${h(a.nom)}</span>${commentaire || l.ajoutePar ? `<span class="sous">${pastilleIni(l.ajoutePar)}${commentaire ? `<span class="petit commentaire">${h(commentaire)}</span>` : ""}</span>` : ""}</span>
                     <span class="qte">${h(q)}</span>
                   </div>
                   <button class="crayon" data-a="modifier" data-id="${h(l.id)}"
@@ -1679,11 +1836,35 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ${nav("liste")}`;
     },
     ajout() {
-      const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape })}</span>`;
+      const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape === "rubrique" ? 1 : vue.etape })}</span>`;
+      if (vue.etape === "rubrique") {
+        return `${barre(t("rubrique.nouvelle.titre"), etape)}
+        <main class="corps">
+          <label class="champ"><span>${T("rubrique.nouvelle.nom")}</span>
+            <input id="nouvelle-rubrique" data-champ="saisieRubrique" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"
+              maxlength="${RUBRIQUE_MAX + 10}" value="${h(vue.saisieRubrique ?? "")}"></label>
+          ${alerteErreur()}
+        </main>
+        <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+          <button class="btn principal" data-a="creerRubrique">${T("commun.suivant")}</button></footer>`;
+      }
       if (vue.etape === 1) {
         const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}">${h(r.nom)}</button>`).join("");
+        const nouvelle = `<button class="carte nouvelle" data-a="nouvelleRubrique">${T("rubrique.nouvelle.tuile")}</button>`;
+        if (vue.creer) {
+          return `${barre(t("ajout.creer.titre", { article: vue.creer }), etape)}
+          <main class="corps"><div class="grille">${cartes}${nouvelle}</div></main>
+          <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+        }
+        const q = vue.recherche ?? "";
         return `${barre(t("ajout.titre"), etape)}
-        <main class="corps"><div class="grille">${cartes}</div></main>
+        <main class="corps">
+          <label class="champ recherche">${LOUPE}
+            <input id="recherche" data-champ="recherche" aria-label="${T("ajout.recherche")}" type="search" enterkeyhint="search" autocomplete="off"
+              placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>
+          <div id="resultats" ${q.trim() ? "" : "hidden"}>${resultatsRecherche(q)}</div>
+          <div class="grille" id="grille-rubriques" ${q.trim() ? "hidden" : ""}>${cartes}${nouvelle}</div>
+        </main>
         <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
       }
       if (vue.etape === 2) {
@@ -1762,9 +1943,11 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const blocs = lignes.map((l) => {
         const a = article(l.articleId);
         const info = infoValider(l);
+        const indic = indicValider(l);
         return `<div class="achat-v">
-          <div class="txt"><span class="nom">${h(a?.nom ?? "")}</span><span class="petit ${info.manque ? "manque" : ""}" data-info="${h(l.id)}">${h(info.texte)}</span></div>
-          <input class="prix" data-prix="${h(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${T("valider.prix", { article: a?.nom ?? "" })}" value="${h(vue.prix?.[l.id] ?? "")}">
+          <div class="txt"><span class="nom">${h(a?.nom ?? "")}</span><span class="petit ${info.manque ? "manque" : ""}" data-info="${h(l.id)}">${h(info.texte)}</span>
+            <span class="petit ${indic.estime ? "estime-info" : ""}" data-indic="${h(l.id)}" ${indic.texte ? "" : "hidden"}>${h(indic.texte)}</span></div>
+          <input class="prix ${estIntact(l.id) ? "estime" : ""}" data-prix="${h(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${T("valider.prix", { article: a?.nom ?? "" })}" value="${h(vue.prix?.[l.id] ?? "")}">
         </div>`;
       }).join("");
       const ticket = lireMontant(vue.totalTicket);
@@ -1819,9 +2002,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           const lignes = cs.map((c) => {
             let resume = c.seul ? t("achats.recu_seul") : nombreArticles(c.achats.length);
             if (c.sansPrix) resume = et(resume, t("achats.sansprix", { n: c.sansPrix }));
-            return `<button class="course" data-a="ouvrirCourse" data-id="${h(c.recu.id)}">
+            return `<button class="course" data-a="ouvrirCourse" data-id="${h(c.recu.id)}" data-appui-long="demanderSupprCourse">
                 <span class="txt"><span>${T("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin })}</span><span class="petit">${h(resume)}</span></span>
-                <span class="tot">${h(euros(c.centimes))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
+                ${pastilleIni(c.recu.par)}<span class="tot">${h(euros(c.centimes))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
           }).join("");
           return `<h2 class="mois">${T("achats.mois", { mois: moisLisible(cle), total: euros(total) })}</h2><div class="box">${lignes}</div>`;
         }).join("");
@@ -1830,7 +2013,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       <main class="corps">${corps}</main>
       ${bandeau()}
       <footer class="bas"><button class="btn principal" data-a="ajouterRecu">${T("achats.ajouter_recu")}</button></footer>
-      ${nav("achats")}`;
+      ${nav("achats")}
+      ${confirmationCourse()}`;
     },
     // Détail d'une course : prix payé, prix à l'unité, écart avec l'achat précédent ; « + » remet dans la liste.
     detail() {
@@ -1866,17 +2050,20 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         <span class="mini-recu" aria-hidden="true"></span>
         <span class="txt"><span>${T(aPhoto ? "recu.titre" : "recu.ajouter")}</span>${infoTicket ? `<span class="petit">${h(infoTicket)}</span>` : ""}</span>
         <span class="chev" aria-hidden="true">\u203A</span></button></div>`;
+      const parQui = c.recu.par ? `<div class="box"><div class="paire"><span>${T("detail.valide_par")}</span><span class="valeur">${h(c.recu.par)}</span></div></div>` : "";
       return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
-      <main class="corps">${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `<div class="box">${lignes}</div>`}${CHAMP_PHOTO}</main>
+      <main class="corps">${parQui}${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `<div class="box">${lignes}</div>`}${CHAMP_PHOTO}</main>
       ${bandeau()}
-      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn secondaire etire danger-txt" data-a="demanderSupprCourse" data-id="${h(c.recu.id)}">${T("detail.supprimer_course")}</button></footer>
+      ${confirmationCourse()}`;
     },
     // Suivi : dépenses par mois, par rubrique, et prix des articles. Tout est calculé, rien n'est saisi.
     suivi() {
       const onglet = vue.onglet ?? "mois";
       const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
       const achats2 = achatsVisibles();
-      const recus2 = tables().recus;
+      const recus2 = recusVisibles();
       const segments = ["mois", "rubriques", "prix"].map((o) => `<button data-a="ongletSuivi" data-id="${o}" aria-pressed="${o === onglet}" class="${o === onglet ? "on" : ""}">${T(`suivi.onglet.${o}`)}</button>`).join("");
       const parMois = depensesParMois(achats2, recus2);
       let corps;
@@ -1967,13 +2154,13 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         ${serie.length > 1 ? `<text x="330" y="160" text-anchor="end" class="axe">${h(jourCourt(serie[serie.length - 1].date))}</text>` : ""}
       </svg>`;
       }
-      const recuDe = new Map(tables().recus.map((r) => [r.id, r]));
+      const recuDe = new Map(recusVisibles().map((r) => [r.id, r]));
       const lignes = achats2.filter((x) => compte(x) && x.articleId === vue.articleId && x.unite === unite).sort((p, q) => p.date < q.date ? 1 : p.date > q.date ? -1 : String(q.maj).localeCompare(String(p.maj))).map((x) => {
         const pu = prixUnitaireCentimes(x);
         const r = recuDe.get(x.recuId);
         const q = quantiteLisible(x.quantite, x.unite);
         return `<div class="hist"><span class="txt"><span>${T("achats.course", { date: jourCourse(x.date), magasin: r?.magasin ?? "" })}</span>
-          <span class="petit ${pu === null ? "manque" : ""}">${h(pu === null ? et(q, t("prix.manquant")) : et(q, euros(enCentimes(x.prixPaye))))}</span></span>
+          <span class="petit ${pu === null ? "manque" : ""}">${h(pu === null ? et(q, t("prix.manquant")) : x.fiabilite === "estime" ? et(et(q, euros(enCentimes(x.prixPaye))), t("suivi.estime")) : et(q, euros(enCentimes(x.prixPaye))))}</span></span>
           <b>${pu === null ? T("prix.manquant.court") : h(prixUnitaireLisible(pu, x.unite))}</b></div>`;
       }).join("");
       const chiffres = stats ? `<div class="mini3"><span><span class="petit">${T("article.bas")}</span><b>${h(euros(stats.min))}</b></span>
@@ -2245,15 +2432,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     if (!annulation) return;
     clearTimeout(annulation.minuterie);
     depot.modifier(annulation.table, { id: annulation.id, supprime: true });
+    if (annulation.table === "recus") {
+      for (const a of tables().achats.filter((x) => x.recuId === annulation.id && !x.supprime)) depot.modifier("achats", { id: a.id, supprime: true });
+    }
     annulation = null;
     planifierSynchro();
   }
-  function proposerSuppression(table, id, texte) {
+  function proposerSuppression(table, id, texte, duree = table === "recus" ? 5e3 : 2e3) {
     validerSuppression();
     annulation = { table, id, texte, minuterie: setTimeout(() => {
       validerSuppression();
       rendre();
-    }, 2e3) };
+    }, duree) };
   }
   var actions = {
     toutDeplier() {
@@ -2283,7 +2473,33 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       aller(r ? { nom: "ajout", etape: 2, rubriqueId: r, depuis: r } : { nom: "ajout", etape: 1 });
     },
     choisirRubrique({ id }) {
+      if (vue.creer) {
+        vue = { nom: "ajout", etape: 2, rubriqueId: id, saisie: vue.creer, viaRecherche: vue.creer };
+        return actions.validerNom();
+      }
       aller({ nom: "ajout", etape: 2, rubriqueId: id });
+    },
+    nouvelleRubrique() {
+      aller({ nom: "ajout", etape: "rubrique", saisieRubrique: "", creer: vue.creer ?? null });
+    },
+    creerRubrique() {
+      const nom = String(vue.saisieRubrique ?? "").replace(/\s+/g, " ").trim();
+      if (!nom) return montrerErreur("nom_manquant");
+      if (nom.length > RUBRIQUE_MAX) return montrerErreur("nom_trop_long");
+      if (rubriqueExistante(tables().rubriques, nom)) return montrerErreur("rubrique_existe");
+      const ordre = Math.max(0, ...tables().rubriques.map((r2) => Number(r2.ordre) || 0)) + 1;
+      const r = depot.modifier("rubriques", { id: identifiant(), nom: majusculeInitiale(nom), ordre });
+      planifierSynchro();
+      if (vue.creer) {
+        vue = { nom: "ajout", etape: 2, rubriqueId: r.id, saisie: vue.creer, viaRecherche: vue.creer };
+        return actions.validerNom();
+      }
+      aller({ nom: "ajout", etape: 2, rubriqueId: r.id });
+    },
+    creerDepuisRecherche() {
+      const nom = String(vue.recherche ?? "").replace(/\s+/g, " ").trim();
+      if (!nom) return;
+      aller({ nom: "ajout", etape: 1, creer: majusculeInitiale(nom), recherche: vue.recherche });
     },
     choisirArticle({ id }) {
       const a = article(id);
@@ -2301,7 +2517,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           commentaire: existante.commentaire ?? ""
         });
       }
-      aller({ ...vue, etape: 3, articleId: id, nomNouveau: null, ligneId: null, reprise: null, quantite: "1", unite: a.unite, commentaire: "" });
+      aller({
+        ...vue,
+        etape: 3,
+        rubriqueId: vue.rubriqueId ?? a.rubriqueId,
+        articleId: id,
+        nomNouveau: null,
+        ligneId: null,
+        reprise: null,
+        quantite: "1",
+        unite: a.unite,
+        commentaire: ""
+      });
     },
     validerNom() {
       const nom = String(vue.saisie ?? "").replace(/\s+/g, " ").trim();
@@ -2429,7 +2656,21 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (!vue.date) return montrerErreur("date_manquante");
       if (vue.date > aujourdhui()) return montrerErreur("date_future");
       if (!magasin) return montrerErreur("magasin_manquant");
-      aller({ ...vue, etape: 2, magasin });
+      const prix = { ...vue.prix ?? {} };
+      const estimes = {};
+      for (const id of vue.lignes ?? []) {
+        const l = tables().liste.find((x) => x.id === id);
+        if (!l) continue;
+        const libre = !String(prix[id] ?? "").trim() || estIntact(id);
+        if (!libre) continue;
+        const e = prixEstime(achatsVisibles(), recusVisibles(), { articleId: l.articleId, quantite: l.quantite, unite: l.unite, magasin });
+        if (e) {
+          const saisie = montantSaisie(e.centimes / 100);
+          prix[id] = saisie;
+          estimes[id] = { ...e, saisie };
+        } else if (estIntact(id)) prix[id] = "";
+      }
+      aller({ ...vue, etape: 2, magasin, prix, estimes });
     },
     enregistrerCourse() {
       if (vue.nom !== "valider" || vue.etape !== 2) return;
@@ -2460,7 +2701,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           unite: l.unite,
           prixPaye: p,
           date: vue.date,
-          fiabilite: "main",
+          fiabilite: estIntact(l.id) ? "estime" : "main",
           valide: true
         });
         depot.modifier("liste", { id: l.id, supprime: true });
@@ -2470,6 +2711,19 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     ouvrirCourse({ id }) {
       aller({ nom: "detail", recuId: id });
+    },
+    demanderSupprCourse({ id }) {
+      aller({ ...vue, confirmer: id });
+      racine.querySelector('[data-a="annulerSupprCourse"]')?.focus();
+    },
+    annulerSupprCourse() {
+      aller({ ...vue, confirmer: null });
+    },
+    supprimerCourse() {
+      const r = tables().recus.find((x) => x.id === vue.confirmer);
+      if (!r) return aller({ ...vue, confirmer: null });
+      proposerSuppression("recus", r.id, t("achats.supprimee", { date: jourCourt(r.date), magasin: r.magasin }));
+      aller({ nom: "achats" });
     },
     prendrePhoto() {
       racine.querySelector("#photo-fichier")?.click();
@@ -2527,7 +2781,11 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     retour() {
       if (vue.nom === "ajout") {
         if (vue.ligneId && !vue.reprise) return aller({ nom: "liste" });
+        if (vue.etape === 3 && vue.recherche !== void 0 && vue.recherche !== null && !vue.viaRecherche)
+          return aller({ nom: "ajout", etape: 1, recherche: vue.recherche });
         if (vue.etape === 3) return aller({ nom: "ajout", etape: 2, rubriqueId: vue.rubriqueId, depuis: vue.depuis, saisie: vue.saisie });
+        if (vue.etape === "rubrique") return aller({ nom: "ajout", etape: 1, creer: vue.creer ?? null });
+        if (vue.etape === 1 && vue.creer) return aller({ nom: "ajout", etape: 1, recherche: vue.recherche ?? "" });
         if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
         return aller({ nom: "liste" });
       }
@@ -2716,13 +2974,17 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     tuto = null;
     if (c.donnees) depot.ouvrirExemple(c.donnees, void 0, c.meta ?? {});
     else if (depot.exemple) depot.quitterExemple();
-    const { nom, ouvrir, ...reste } = JSON.parse(JSON.stringify(c.ecran));
+    const { nom, ouvrir, estimer, ...reste } = JSON.parse(JSON.stringify(c.ecran));
     rubriquesOuvertes.clear();
     for (const id of ouvrir ?? []) rubriquesOuvertes.add(id);
     if (nom === "recu") return ouvrirRecu(reste.recuId);
     if (nom === "tutoriel") {
       tuto = { etape: reste.etape ?? 0 };
       return afficherEtapeTuto();
+    }
+    if (estimer) {
+      vue = { nom, ...reste };
+      return actions.validerEtape1();
     }
     aller({ nom, ...reste });
   }
@@ -2734,9 +2996,54 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     if (annulation && !["annulerSuppression", "cocher", "basculer", "remettre"].includes(cible.dataset.a)) validerSuppression();
     action(cible.dataset);
   });
+  var appuiLong = null;
+  var ignorerClic = false;
+  racine.addEventListener("pointerdown", (e) => {
+    ignorerClic = false;
+    const cible = e.target.closest("[data-appui-long]");
+    if (!cible) return;
+    const depart = { x: e.clientX, y: e.clientY };
+    appuiLong = {
+      depart,
+      minuterie: setTimeout(() => {
+        appuiLong = null;
+        ignorerClic = true;
+        if (navigator.vibrate) navigator.vibrate(20);
+        actions[cible.dataset.appuiLong]?.(cible.dataset);
+      }, 600)
+    };
+  });
+  var finAppui = () => {
+    if (appuiLong) clearTimeout(appuiLong.minuterie);
+    appuiLong = null;
+  };
+  racine.addEventListener("pointerup", finAppui);
+  racine.addEventListener("pointercancel", finAppui);
+  racine.addEventListener("pointermove", (e) => {
+    if (appuiLong && Math.hypot(e.clientX - appuiLong.depart.x, e.clientY - appuiLong.depart.y) > 10) finAppui();
+  });
+  racine.addEventListener("contextmenu", (e) => {
+    if (e.target.closest("[data-appui-long]")) e.preventDefault();
+  });
+  racine.addEventListener("click", (e) => {
+    if (!ignorerClic) return;
+    ignorerClic = false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }, true);
   racine.addEventListener("input", (e) => {
     const champ = e.target.dataset?.champ;
     if (champ) vue[champ] = e.target.value;
+    if (champ === "recherche") {
+      const q = e.target.value;
+      const zone = racine.querySelector("#resultats");
+      const grille = racine.querySelector("#grille-rubriques");
+      if (zone) {
+        zone.innerHTML = resultatsRecherche(q);
+        zone.hidden = !q.trim();
+      }
+      if (grille) grille.hidden = Boolean(q.trim());
+    }
     const prix = e.target.dataset?.prix;
     if (prix && vue.prix) {
       vue.prix[prix] = e.target.value;
@@ -2746,6 +3053,14 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const info = infoValider(ligne);
         zone.textContent = info.texte;
         zone.classList.toggle("manque", info.manque);
+      }
+      const indicZone = racine.querySelector(`[data-indic="${CSS.escape(prix)}"]`);
+      if (ligne && indicZone) {
+        const indic = indicValider(ligne);
+        indicZone.textContent = indic.texte;
+        indicZone.hidden = !indic.texte;
+        indicZone.classList.toggle("estime-info", indic.estime);
+        e.target.classList.toggle("estime", estIntact(prix));
       }
       const total = racine.querySelector("[data-total]");
       if (total) total.textContent = euros(totalValider());
@@ -2758,6 +3073,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     e.preventDefault();
     const suite = {
       saisie: "validerNom",
+      saisieRubrique: "creerRubrique",
       quantite: "validerLigne",
       commentaire: "validerLigne",
       codeTest: "saisirCode",
