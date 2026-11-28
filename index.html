@@ -1689,9 +1689,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.9";
+  var VERSION = "0.9.1";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
-  var DATE_VERSION = "27/11/2026";
+  var DATE_VERSION = "28/11/2026";
   var NOM_MAX = 120;
   var racine = document.getElementById("appli");
   function identifiant() {
@@ -2067,7 +2067,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <input id="commentaire" data-champ="commentaire" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"
             maxlength="${COMMENTAIRE_MAX}" value="${h(vue.commentaire ?? "")}"></label>
         ${alerteErreur()}
-        ${vue.ligneId && !vue.reprise ? `<button class="btn secondaire large" data-a="supprimer">${T("modif.supprimer")}</button>` : ""}
+        ${vue.ligneId && !vue.reprise ? `<button class="btn secondaire large danger-txt" data-a="supprimer">${T("modif.supprimer")}</button>` : ""}
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="validerLigne">${T(vue.ligneId ? "modif.valider" : "ajout.valider")}</button></footer>`;
@@ -2406,7 +2406,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         <label class="champ"><span>${T("achat.prix")}</span>
           <input id="prix-achat" data-champ="prixAchat" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.prixAchat ?? "")}"></label>
         ${alerteErreur()}
-        <button class="btn secondaire large" data-a="supprimerAchat">${T("modif.supprimer")}</button>
+        <button class="btn secondaire large danger-txt" data-a="supprimerAchat">${T("modif.supprimer")}</button>
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="enregistrerAchat">${T("modif.valider")}</button></footer>`;
