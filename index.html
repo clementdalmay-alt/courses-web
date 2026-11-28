@@ -352,6 +352,11 @@ button.barre-h { width: 100%; text-align: left; }
 .case-p.on::after { content: ''; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid var(--sur-couleur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .case-p.partiel::after { content: ''; position: absolute; left: 3px; right: 3px; top: 8px; height: 3px; background: var(--texte); }
 .choix .petit .ico { display: inline; width: auto; margin: 0 4px 0 0; font-size: 15px; }
+
+/* 0.14 */
+.nav button { position: relative; }
+.nav .pastille-alerte { top: 10px; right: calc(50% - 40px); }
+.code-foyer { font-weight: 700; letter-spacing: 3px; font-variant-numeric: tabular-nums; user-select: all; }
 </style>
 </head>
 <body>
@@ -775,7 +780,40 @@ button.barre-h { width: 100%; text-align: left; }
     "suivi.periode.selection": "{n} mois choisis",
     "erreur.periode_vide": "Cochez au moins un mois.",
     "test.suivi_periode": "P\xE9riode : octobre et novembre 2026 coch\xE9s",
-    "test.article_proche": "Suivi, lait : prix tr\xE8s proches, \xE9tiquettes de l'axe lisibles"
+    "test.article_proche": "Suivi, lait : prix tr\xE8s proches, \xE9tiquettes de l'axe lisibles",
+    "etat.passerelle": "Passerelle \xE0 mettre \xE0 jour : version {version}, l'appli attend la {attendue}.",
+    "etat.bloque": "Trop de codes faux : la passerelle refuse tout pendant 15 minutes.",
+    "erreur.bloque": "Trop de codes faux. R\xE9essayez dans 15 minutes.",
+    "erreur.non_admin": "R\xE9serv\xE9 \xE0 un administrateur (colonne \xAB admin \xBB de l'onglet membres).",
+    "achats.photos_attente.un": "1 photo de re\xE7u pas encore envoy\xE9e",
+    "achats.photos_attente.plusieurs": "{n} photos de re\xE7us pas encore envoy\xE9es",
+    "achats.photos_attente.aide": "Elle part d\xE8s que le t\xE9l\xE9phone a du r\xE9seau, appli ouverte.",
+    "reglages.deconnexion.photos": "Se d\xE9connecter maintenant l'effacerait de ce t\xE9l\xE9phone.",
+    "verifier.partage_ok": "Sheet et dossiers non partag\xE9s publiquement",
+    "verifier.acces.ANYONE": "public",
+    "verifier.acces.ANYONE_WITH_LINK": "toute personne ayant le lien",
+    "table.partage": "Partage",
+    "anomalie.partage_sheet": "Le Sheet du foyer est partag\xE9 trop largement",
+    "anomalie.partage_recus": "Le dossier des re\xE7us est partag\xE9 trop largement",
+    "anomalie.partage_sauvegardes": "Le dossier des sauvegardes est partag\xE9 trop largement",
+    "code.changer": "Changer le code du foyer",
+    "code.changer.bouton": "Changer le code",
+    "code.confirmer.titre": "Tous les t\xE9l\xE9phones devront saisir le nouveau code",
+    "code.confirmer.texte": "Ce t\xE9l\xE9phone le garde. Les autres demanderont le nouveau code \xE0 leur prochain passage, sans rien perdre.",
+    "code.encours": "Changement en cours\u2026",
+    "code.change.titre": "Nouveau code du foyer",
+    "code.change.aide": "Notez-le et donnez-le aux autres membres du foyer.",
+    "code.change.ok": "C'est not\xE9",
+    "code.nouveau.titre": "Nouveau code du foyer",
+    "code.nouveau.texte": "Le code du foyer a chang\xE9. Saisissez le nouveau code ; rien n'est perdu sur ce t\xE9l\xE9phone.",
+    "code.nouveau.valider": "Valider",
+    "code.nouveau.ok": "Code mis \xE0 jour",
+    "test.code_changer": "Changer le code du foyer : confirmation",
+    "test.code_change": "Nouveau code du foyer affich\xE9 (fictif)",
+    "test.code_nouveau": "Code chang\xE9 ailleurs : saisir le nouveau",
+    "test.passerelle_ancienne": "Administrateur, passerelle 9 : bandeau \xAB \xE0 mettre \xE0 jour \xBB",
+    "test.photo_attente": "Achats : 1 photo de re\xE7u pas encore envoy\xE9e",
+    "test.verifier_partage": "V\xE9rifier la base : dossier des re\xE7us partag\xE9 par lien"
   };
 
   // src/textes.js
@@ -1300,7 +1338,7 @@ button.barre-h { width: 100%; text-align: left; }
       }
       if (!reponse || typeof reponse !== "object") return { ok: false, erreur: "passerelle" };
       if (reponse.ok) return reponse;
-      const connues = ["code_refuse", "occupe", "copie_invalide", "copie_introuvable"];
+      const connues = ["code_refuse", "occupe", "copie_invalide", "copie_introuvable", "bloque", "non_admin"];
       return { ok: false, erreur: connues.includes(reponse.erreur) ? reponse.erreur : "passerelle" };
     }
     function horodater(precedente) {
@@ -1340,6 +1378,7 @@ button.barre-h { width: 100%; text-align: left; }
         etat2.tables[table] = [...parId.values()];
       }
       if (reponse.tables) etat2.tablesDistantes = Object.keys(reponse.tables);
+      if (Number.isFinite(reponse.version)) etat2.versionPasserelle = reponse.version;
       etat2.derniereSynchro = reponse.heure ?? maintenant().toISOString();
       if (Array.isArray(reponse.admins)) etat2.admins = reponse.admins;
       if (Array.isArray(reponse.membres)) etat2.membres = reponse.membres.map((p) => String(p).trim()).filter(Boolean);
@@ -1451,6 +1490,38 @@ button.barre-h { width: 100%; text-align: left; }
       notifier();
       return { ok: true, copie: reponse.copie };
     }
+    async function changerCode() {
+      if (exemple) return { ok: true, code: "EXEMPLE234" };
+      const reponse = await appel("changerCode", { prenom: etat2.config?.prenom ?? "" });
+      if (!reponse.ok) return reponse;
+      if (typeof reponse.code !== "string" || !reponse.code) return { ok: false, erreur: "passerelle" };
+      etat2.config = { ...etat2.config, code: reponse.code };
+      erreur = null;
+      sauver();
+      notifier();
+      return { ok: true, code: reponse.code };
+    }
+    async function nouveauCode(code) {
+      const propre = String(code ?? "").trim();
+      if (!propre) return { ok: false, erreur: "code_manquant" };
+      const config = { ...etat2.config, code: propre };
+      const reponse = await appel("lire", {}, config);
+      if (!reponse.ok) return reponse;
+      etat2.config = config;
+      erreur = null;
+      horsLigne = false;
+      integrer(reponse, null);
+      sauver();
+      notifier();
+      if (aEnvoyer()) await synchroniser();
+      return { ok: true };
+    }
+    async function partage() {
+      if (exemple) return { ok: true, partage: exempleMeta.partage ?? [] };
+      const reponse = await appel("partage", { prenom: etat2.config?.prenom ?? "" });
+      if (!reponse.ok) return reponse;
+      return { ok: true, partage: Array.isArray(reponse.partage) ? reponse.partage : [] };
+    }
     async function copies() {
       if (exemple) return { ok: false, erreur: "exemple" };
       const reponse = await appel("copies");
@@ -1543,6 +1614,9 @@ button.barre-h { width: 100%; text-align: left; }
       sauvegarder,
       copies,
       restaurer,
+      changerCode,
+      nouveauCode,
+      partage,
       get listeMembres() {
         return exemple ? exempleMeta.membres ?? ["Testeur A", "Testeur B", "Testeur C"] : etat2.membres ?? [];
       },
@@ -1559,7 +1633,7 @@ button.barre-h { width: 100%; text-align: left; }
         return exemple ? exempleMeta.copies ?? [] : [];
       },
       get photosEnAttente() {
-        return photos.length;
+        return exemple ? exempleMeta.photosEnAttente ?? photos.length : photos.length;
       },
       get recusAvecPhoto() {
         return new Set(photos.map((p) => p.recuId));
@@ -1567,6 +1641,10 @@ button.barre-h { width: 100%; text-align: left; }
       abonner: (f) => (abonnes.add(f), () => abonnes.delete(f)),
       get tables() {
         return etat2.tables;
+      },
+      /** Version de la passerelle lue à la dernière synchronisation (null avant la v10 si jamais lue). */
+      get versionPasserelle() {
+        return exemple ? exempleMeta.versionPasserelle ?? null : etat2.versionPasserelle ?? null;
       },
       /** Vrai si la passerelle a l'onglet `magasins` (passerelle 9), toujours vrai avec les données d'exemple. */
       get magasinsActifs() {
@@ -1958,6 +2036,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: { ...foyerTest, achats: [...foyerTest.achats, { ...foyerTest.achats.find((x) => x.id === "h23"), id: "h28", articleId: "a01", quantite: 1, unite: "L", prixPaye: 1.26 }] },
       ecran: { nom: "article", articleId: "a01", retourSuivi: { nom: "suivi", onglet: "prix", moisRef: "2026-11" } }
     },
+    { code: "T-CODE-CHANGER-001", texte: "test.code_changer", donnees: foyerTest, meta: META_ADMIN, ecran: { nom: "changerCode", nouveau: null } },
+    { code: "T-CODE-CHANGE-001", texte: "test.code_change", donnees: foyerTest, meta: META_ADMIN, ecran: { nom: "changerCode", nouveau: "EXEMPLE234" } },
+    { code: "T-CODE-NOUVEAU-001", texte: "test.code_nouveau", donnees: foyerTest, ecran: { nom: "nouveauCode" } },
+    { code: "T-PASSERELLE-ANCIENNE-001", texte: "test.passerelle_ancienne", donnees: foyerTest, meta: { ...META_ADMIN, versionPasserelle: 9 }, ecran: { nom: "liste" } },
+    { code: "T-PHOTO-ATTENTE-001", texte: "test.photo_attente", donnees: foyerTest, meta: { photosEnAttente: 1 }, ecran: { nom: "achats" } },
+    {
+      code: "T-VERIFIER-PARTAGE-001",
+      texte: "test.verifier_partage",
+      donnees: foyerTest,
+      meta: META_ADMIN,
+      ecran: { nom: "verifier", heure: "2026-11-28T16:20:00.000Z", partage: [{ quoi: "sheet", acces: "PRIVATE", personnes: 0 }, { quoi: "recus", acces: "ANYONE_WITH_LINK", personnes: 0 }] }
+    },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -1976,7 +2066,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.13";
+  var VERSION = "0.14";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "28/11/2026";
   var NOM_MAX = 120;
@@ -2151,16 +2241,21 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     <span class="aide version-haut">${T("entete.version", { version: VERSION })}</span>
     <button class="icone" data-a="reglages" aria-label="${T("liste.reglages")}${alerte ? ` \xB7 ${T("reglages.alerte_copie")}` : ""}">${ROUAGE}${alerte ? '<span class="pastille-alerte" aria-hidden="true"></span>' : ""}</button>`;
   }
+  var PASSERELLE_ATTENDUE = 10;
+  var passerelleAncienne = () => estAdmin() && depot.versionPasserelle !== null && depot.versionPasserelle < PASSERELLE_ATTENDUE;
   function etat() {
-    if (depot.exemple) return `<p class="etat info">${T("etat.exemple")}</p>`;
-    if (depot.horsLigne) return `<p class="etat decision">${T("etat.horsligne")}</p>`;
-    return "";
+    const vieille = passerelleAncienne() ? `<p class="etat decision">${T("etat.passerelle", { version: depot.versionPasserelle, attendue: PASSERELLE_ATTENDUE })}</p>` : "";
+    if (depot.exemple) return `<p class="etat info">${T("etat.exemple")}</p>${vieille}`;
+    if (depot.erreur === "bloque") return `<p class="etat decision">${T("etat.bloque")}</p>`;
+    if (depot.horsLigne) return `<p class="etat decision">${T("etat.horsligne")}</p>${vieille}`;
+    return vieille;
   }
   function alerteErreur() {
     return `<p class="erreur" role="alert" ${erreurEcran ? "" : "hidden"}>${erreurEcran ? T(erreurEcran) : ""}</p>`;
   }
   function nav(ici) {
-    const onglet = (id, cle) => `<button data-a="onglet" data-id="${id}" ${ici === id ? 'aria-current="page"' : ""}>${T(cle)}</button>`;
+    const photos = depot.photosEnAttente;
+    const onglet = (id, cle) => `<button data-a="onglet" data-id="${id}" ${ici === id ? 'aria-current="page"' : ""} ${id === "achats" && photos ? `aria-label="${T(cle)} \xB7 ${T(photos === 1 ? "achats.photos_attente.un" : "achats.photos_attente.plusieurs", { n: photos })}"` : ""}>${T(cle)}${id === "achats" && photos ? '<span class="pastille-alerte" aria-hidden="true"></span>' : ""}</button>`;
     return `<nav class="nav">${onglet("liste", "nav.liste")}${onglet("achats", "nav.achats")}${onglet("suivi", "nav.suivi")}</nav>`;
   }
   function bandeau() {
@@ -2592,7 +2687,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       }
       const filtreMagasin = vue.magasin ? `<div class="filtres-l"><button class="filtre-actif" data-a="toutesLesCourses" aria-label="${T("suivi.filtres.enlever", { filtre: vue.magasin })}">${h(vue.magasin)}${CROIX}</button></div>` : "";
       return `${barre(t("achats.titre"), droiteOnglets())}${etat()}
-      <main class="corps">${filtreMagasin}${corps}</main>
+      <main class="corps">${depot.photosEnAttente ? `<div class="alerte" role="status"><b>${T(depot.photosEnAttente === 1 ? "achats.photos_attente.un" : "achats.photos_attente.plusieurs", { n: depot.photosEnAttente })}</b>${T("achats.photos_attente.aide")}</div>` : ""}${filtreMagasin}${corps}</main>
       ${bandeau()}
       <footer class="bas"><button class="btn principal" data-a="ajouterRecu">${T("achats.ajouter_recu")}</button></footer>
       ${nav("achats")}
@@ -3010,6 +3105,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         <button class="btn secondaire large" data-a="sauvegarder" ${enEnvoi ? "disabled" : ""}>${T(enEnvoi ? "reglages.sauvegarder.encours" : "reglages.sauvegarder")}</button>
         <button class="btn secondaire large" data-a="ouvrirRestaurer">${T("reglages.restaurer")}</button>
         <button class="btn secondaire large" data-a="ouvrirVerifier">${T("reglages.verifier")}</button>
+        <button class="btn secondaire large danger-txt" data-a="demanderChangerCode">${T("code.changer")}</button>
         ${alerteErreur()}
       </main>
       ${bandeau()}
@@ -3053,20 +3149,45 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       }
       const tb = tables();
       const lignes = ["rubriques", "articles", "liste", "recus", "achats"].reduce((n, k) => n + tb[k].length, 0);
-      const anomalies = verifierBase(tb);
+      const partages = (vue.partage ?? []).filter((p) => ["ANYONE", "ANYONE_WITH_LINK"].includes(p.acces));
+      const anomalies = [...partages.map((p) => ({ code: `partage_${p.quoi}`, table: "partage", id: t(`verifier.acces.${p.acces}`) })), ...verifierBase(tb)];
       const liste2 = anomalies.length ? `<h2 class="titre-sec">${T(anomalies.length === 1 ? "verifier.points.un" : "verifier.points.plusieurs", { n: anomalies.length })}</h2>
         <div class="box">${anomalies.map((a) => `<div class="anom"><b>${T(`anomalie.${a.code}`)}</b><span class="petit">${T("verifier.ou", { table: t(`table.${a.table}`), id: a.id })}</span></div>`).join("")}</div>` : `<p class="petit centre">${T("verifier.aucune")}</p>`;
       return `${barre(t("verifier.titre"), `<span class="aide">${h(dateHeureLisible(vue.heure))}</span>`)}
       <main class="corps">
-        <div class="box"><div class="ok-l"><span class="ok" aria-hidden="true"></span><span>${T("verifier.lignes", { n: lignes })}</span></div></div>
+        <div class="box"><div class="ok-l"><span class="ok" aria-hidden="true"></span><span>${T("verifier.lignes", { n: lignes })}</span></div>${vue.partage && !partages.length ? `<div class="ok-l"><span class="ok" aria-hidden="true"></span><span>${T("verifier.partage_ok")}</span></div>` : ""}${vue.partageErreur ? `<p class="petit">${T(`erreur.${vue.partageErreur}`)}</p>` : ""}</div>
         ${liste2}
         <p class="petit">${T("verifier.rien")}</p>
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     },
+    // Changer le code du foyer (administrateur, idée 4) : confirmation, puis le nouveau code à transmettre.
+    changerCode() {
+      if (vue.nouveau) {
+        return `${barre(t("code.changer"))}
+        <main class="corps"><div class="fini" role="status"><div class="ok" aria-hidden="true"></div><b>${T("code.change.titre")}</b>
+          <span class="code-foyer">${h(vue.nouveau)}</span><span>${T("code.change.aide")}</span></div></main>
+        <footer class="bas"><button class="btn principal" data-a="ouvrirSauvegarde">${T("code.change.ok")}</button></footer>`;
+      }
+      return `${barre(t("code.changer"))}${etat()}
+      <main class="corps"><div class="alerte"><b>${T("code.confirmer.titre")}</b>${T("code.confirmer.texte")}</div>
+        ${alerteErreur()}${enEnvoi ? `<p class="petit centre" role="status">${T("code.encours")}</p>` : ""}</main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn danger etire" data-a="changerCode" ${enEnvoi ? "disabled" : ""}>${T("code.changer.bouton")}</button></footer>`;
+    },
+    // Le code a changé sur un autre téléphone : saisir le nouveau ; rien n'est perdu sur ce téléphone.
+    nouveauCode() {
+      return `${barre(t("code.nouveau.titre"))}
+      <main class="corps"><p>${T("code.nouveau.texte")}</p>
+        <label class="champ"><span>${T("connexion.code")}</span>
+          <input id="nouveau-code" data-champ="saisieCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${h(vue.saisieCode ?? "")}"></label>
+        ${alerteErreur()}</main>
+      <footer class="bas"><button class="btn secondaire" data-a="demanderDeconnexion">${T("reglages.deconnecter")}</button>
+        <button class="btn principal" data-a="validerNouveauCode" ${enEnvoi ? "disabled" : ""}>${T("code.nouveau.valider")}</button></footer>`;
+    },
     deconnexion() {
       return `${barre(t("reglages.deconnexion.titre"))}
-      <main class="corps"><p>${T("reglages.deconnexion.texte")}</p></main>
+      <main class="corps"><p>${T("reglages.deconnexion.texte")}</p>${depot.photosEnAttente ? `<div class="alerte" role="alert"><b>${T(depot.photosEnAttente === 1 ? "achats.photos_attente.un" : "achats.photos_attente.plusieurs", { n: depot.photosEnAttente })}</b>${T("reglages.deconnexion.photos")}</div>` : ""}</main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="deconnecter">${T("reglages.deconnecter")}</button></footer>`;
     },
@@ -3088,7 +3209,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     }
   };
-  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "magasin", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion", "restaurer"]);
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "magasin", "nouveauCode", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion", "restaurer"]);
   function rendre() {
     if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
     racine.dataset.ecran = vue.nom + (vue.etape ?? "");
@@ -3659,6 +3780,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (vue.nom === "restaurer" && vue.etape === 2) return aller({ ...vue, etape: 1 });
       if (vue.nom === "restaurer" || vue.nom === "verifier") return aller({ nom: estAdmin() || depot.exemple ? "sauvegarde" : "reglages" });
       if (vue.nom === "sauvegarde" || vue.nom === "magasins" || vue.nom === "rubriques") return aller({ nom: "reglages" });
+      if (vue.nom === "changerCode") return aller({ nom: "sauvegarde" });
+      if (vue.nom === "nouveauCode") return aller({ nom: "nouveauCode" });
       if (vue.nom === "magasin") return vue.fusionVers ? aller({ ...vue, fusionVers: null }) : retourMagasins();
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
       aller({ nom: "liste" });
@@ -3759,10 +3882,45 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       rendre();
     },
     async ouvrirVerifier() {
-      if (depot.exemple) return aller({ nom: "verifier", heure: (/* @__PURE__ */ new Date()).toISOString() });
+      if (depot.exemple) {
+        const p2 = await depot.partage();
+        return aller({ nom: "verifier", heure: (/* @__PURE__ */ new Date()).toISOString(), partage: p2.partage });
+      }
       aller({ nom: "verifier", heure: null });
       await depot.synchroniser();
-      if (vue.nom === "verifier") aller({ nom: "verifier", heure: (/* @__PURE__ */ new Date()).toISOString() });
+      const p = depot.versionPasserelle >= 10 ? await depot.partage() : { ok: false };
+      if (vue.nom === "verifier") {
+        aller({ nom: "verifier", heure: (/* @__PURE__ */ new Date()).toISOString(), partage: p.ok ? p.partage : null, partageErreur: p.ok || depot.versionPasserelle < 10 ? null : erreurTexte(p.erreur).slice(7) });
+      }
+    },
+    demanderChangerCode() {
+      aller({ nom: "changerCode", nouveau: null });
+    },
+    async changerCode() {
+      if (enEnvoi) return;
+      enEnvoi = true;
+      rendre();
+      const r = await depot.changerCode();
+      enEnvoi = false;
+      if (!r.ok) {
+        erreurEcran = erreurTexte(r.erreur);
+        return rendre();
+      }
+      aller({ nom: "changerCode", nouveau: r.code });
+    },
+    async validerNouveauCode() {
+      if (enEnvoi) return;
+      enEnvoi = true;
+      erreurEcran = null;
+      rendre();
+      const r = await depot.nouveauCode(vue.saisieCode ?? "");
+      enEnvoi = false;
+      if (!r.ok) {
+        erreurEcran = erreurTexte(r.erreur);
+        return rendre();
+      }
+      annoncer(t("code.nouveau.ok"));
+      aller({ nom: "liste" });
     },
     lancerTutoriel() {
       lancerTuto(0);
@@ -4040,6 +4198,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     if (suite) actions[suite]();
   });
   depot.abonner(() => {
+    if (depot.erreur === "code_refuse" && depot.config && !depot.exemple && !["nouveauCode", "connexion", "qui", "deconnexion"].includes(vue.nom)) {
+      return aller({ nom: "nouveauCode" });
+    }
     if (!AVEC_SAISIE.has(vue.nom) && !tuto) rendre();
   });
   addEventListener("online", () => depot.synchroniser());
