@@ -289,6 +289,18 @@ button.barre-h { width: 100%; text-align: left; }
 .par-magasin .baisse { font-size: 15px; }
 .par-magasin .mp + .mp::before { content: "· "; color: var(--aide); font-weight: 400; }
 .filtre-actif span { font-size: inherit; }
+
+/* 0.10 : icônes des rubriques */
+.ico { flex: none; width: 28px; font-size: 17px; line-height: 1; text-align: center; margin-right: 10px; }
+.rubrique .nom { flex: 1; }
+.carte { display: flex; align-items: center; }
+.carte .ico { margin-right: 8px; }
+.barre-h .ico { width: 24px; margin-right: 6px; font-size: 15px; }
+.icones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.icone-choix { min-height: 48px; border-radius: 12px; font-size: 17px; box-shadow: inset 0 0 0 1.5px var(--trait); background: var(--box); }
+.icone-choix.on { box-shadow: inset 0 0 0 3px var(--principal); }
+.rubrique .ico { margin-right: 0; }
+.icone-choix .ico { margin: 0; width: auto; }
 </style>
 </head>
 <body>
@@ -625,7 +637,9 @@ button.barre-h { width: 100%; text-align: left; }
     "test.sombre_detail": "Mode sombre : d\xE9tail d'une course",
     "test.sombre_suivi": "Mode sombre : suivi du mois",
     "test.sombre_reglages": "Mode sombre : r\xE9glages",
-    "article.magasin_prix": "{magasin} {prix}"
+    "article.magasin_prix": "{magasin} {prix}",
+    "rubrique.nouvelle.icone": "Ic\xF4ne (facultatif)",
+    "rubrique.nouvelle.icone_choix": "Ic\xF4ne {icone}"
   };
 
   // src/textes.js
@@ -1007,6 +1021,35 @@ button.barre-h { width: 100%; text-align: left; }
       liste2.push({ magasin: x.magasin, unitaire: prixUnitaireCentimes(x.achat), date: x.achat.date });
     }
     return liste2.sort((x, y) => x.unitaire - y.unitaire || x.magasin.localeCompare(y.magasin, "fr"));
+  }
+  var ICONES_RUBRIQUE = ["\u{1F6D2}", "\u{1F9CA}", "\u{1F964}", "\u{1F955}", "\u{1F34E}", "\u{1F956}", "\u{1F377}", "\u{1F9FC}", "\u{1F9FB}", "\u{1F43E}", "\u{1F476}", "\u{1F48A}"];
+  var ICONES_PAR_NOM = {
+    cremerie: "\u{1F9C0}",
+    poisson: "\u{1F41F}",
+    poissonnerie: "\u{1F41F}",
+    charcuterie: "\u{1F953}",
+    boucherie: "\u{1F969}",
+    patisserie: "\u{1F950}",
+    epicerie: "\u{1F96B}",
+    droguerie: "\u{1F9F4}",
+    quincaillerie: "\u{1F527}",
+    surgeles: "\u{1F9CA}",
+    boissons: "\u{1F964}",
+    "fruits et legumes": "\u{1F955}",
+    fruits: "\u{1F34E}",
+    legumes: "\u{1F955}",
+    boulangerie: "\u{1F956}",
+    hygiene: "\u{1F9FC}",
+    animaux: "\u{1F43E}",
+    bebe: "\u{1F476}",
+    pharmacie: "\u{1F48A}"
+  };
+  function iconeRubrique(r) {
+    if (r?.icone) return String(r.icone);
+    return ICONES_PAR_NOM[normaliser(r?.nom)] ?? "\u{1F6D2}";
+  }
+  function rubriquesAlpha(rubriques2) {
+    return rubriques2.filter((r) => !r.supprime).sort((a, b) => normaliser(a.nom).localeCompare(normaliser(b.nom), "fr"));
   }
 
   // src/depot.js
@@ -1689,7 +1732,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.9.1";
+  var VERSION = "0.10";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "28/11/2026";
   var NOM_MAX = 120;
@@ -1748,7 +1791,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   var article = (id) => avecMajuscule(tables().articles.find((a) => a.id === id));
   var rubrique = (id) => avecMajuscule(tables().rubriques.find((r) => r.id === id));
   var articlesAffiches = () => tables().articles.map(avecMajuscule);
-  var rubriquesTriees = () => tables().rubriques.filter((r) => !r.supprime).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)).map(avecMajuscule);
+  var rubriquesTriees = () => rubriquesAlpha(tables().rubriques).map(avecMajuscule);
+  var ico = (r) => `<span class="ico" aria-hidden="true">${h(iconeRubrique(r))}</span>`;
   var filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var rubriquesOuvertes = /* @__PURE__ */ new Set();
   var JOURS_ALERTE_COPIE = 30;
@@ -1956,7 +2000,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           const ouverte = rubriquesOuvertes.has(r.id);
           const tete = `<button class="rubrique" data-a="basculer" data-id="${h(r.id)}" aria-expanded="${ouverte}"
               aria-label="${T(ouverte ? "liste.rubrique.fermer" : "liste.rubrique.ouvrir", { rubrique: r.nom })}">
-              <span class="nom">${h(r.nom)}</span>
+              ${ico(r)}<span class="nom">${h(r.nom)}</span>
               <span class="pastille ${n ? "" : "zero"}">${n}</span><span class="plus" aria-hidden="true">${ouverte ? "\u2212" : "+"}</span>
             </button>`;
           if (!ouverte) return tete;
@@ -2002,13 +2046,17 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <label class="champ"><span>${T("rubrique.nouvelle.nom")}</span>
             <input id="nouvelle-rubrique" data-champ="saisieRubrique" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"
               maxlength="${RUBRIQUE_MAX + 10}" value="${h(vue.saisieRubrique ?? "")}"></label>
+          <div><div class="lab" id="icone-titre">${T("rubrique.nouvelle.icone")}</div>
+            <div class="icones" role="radiogroup" aria-labelledby="icone-titre">${ICONES_RUBRIQUE.map(
+          (i) => `<button class="icone-choix ${vue.iconeRubrique === i ? "on" : ""}" data-a="choisirIcone" data-id="${i}" role="radio" aria-checked="${vue.iconeRubrique === i}" aria-label="${T("rubrique.nouvelle.icone_choix", { icone: i })}"><span class="ico">${i}</span></button>`
+        ).join("")}</div></div>
           ${alerteErreur()}
         </main>
         <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
           <button class="btn principal" data-a="creerRubrique">${T("commun.suivant")}</button></footer>`;
       }
       if (vue.etape === 1) {
-        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}">${h(r.nom)}</button>`).join("");
+        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}">${ico(r)}<span>${h(r.nom)}</span></button>`).join("");
         const nouvelle = `<button class="carte nouvelle" data-a="nouvelleRubrique">${T("rubrique.nouvelle.tuile")}</button>`;
         if (vue.creer) {
           return `${barre(t("ajout.creer.titre", { article: vue.creer }), etape)}
@@ -2265,7 +2313,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       } else if (onglet === "rubriques" || onglet === "magasins") {
         let lignes;
         if (onglet === "rubriques") {
-          lignes = Object.entries(depensesParRubrique(avecPeriode.achats, tables().articles, null, avecPeriode.recus)).sort((x, y) => y[1] - x[1]).map(([id, v]) => ({ nom: id === "_seuls" ? t("suivi.sans_rubrique") : rubrique(id)?.nom ?? "", v }));
+          lignes = Object.entries(depensesParRubrique(avecPeriode.achats, tables().articles, null, avecPeriode.recus)).sort((x, y) => y[1] - x[1]).map(([id, v]) => ({ nom: id === "_seuls" ? t("suivi.sans_rubrique") : rubrique(id)?.nom ?? "", v, icone: id === "_seuls" ? null : rubrique(id) }));
         } else {
           lignes = depensesParMagasin(avecPeriode.recus, avecPeriode.achats).map((m) => ({
             nom: m.magasin,
@@ -2277,7 +2325,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const max = Math.max(...lignes.map((l) => l.v), 1);
         const total = lignes.reduce((x, l) => x + l.v, 0);
         const rangs = lignes.map((l) => {
-          const contenu = `<span>${h(l.nom)}${l.info ? ` <span class="petit">${h(l.info)}</span>` : ""}</span><span class="v">${h(euros(l.v))}</span>
+          const contenu = `<span>${l.icone ? ico(l.icone) : ""}${h(l.nom)}${l.info ? ` <span class="petit">${h(l.info)}</span>` : ""}</span><span class="v">${h(euros(l.v))}</span>
             <span class="piste" aria-hidden="true"><span class="plein" style="width:${Math.max(2, Math.round(l.v / max * 100))}%"></span></span>`;
           return l.magasin ? `<button class="barre-h" data-a="ouvrirMagasin" data-id="${h(l.magasin)}">${contenu}</button>` : `<div class="barre-h">${contenu}</div>`;
         }).join("");
@@ -2313,7 +2361,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         puce("tout", t("suivi.tout"))
       ].join("");
       const options = (liste2, choisi, tous) => `<option value="">${h(tous)}</option>${liste2.map(([v, nom]) => `<option value="${h(v)}" ${v === choisi ? "selected" : ""}>${h(nom)}</option>`).join("")}`;
-      const rubriques2 = rubriquesTriees().map((r) => [r.id, r.nom]);
+      const rubriques2 = rubriquesTriees().map((r) => [r.id, `${iconeRubrique(r)} ${r.nom}`]);
       const magasins = magasinsConnus(recusVisibles()).map((m) => [m, m]);
       const arts = articlesAffiches().filter((a) => !a.supprime && (!f.rubriqueId || a.rubriqueId === f.rubriqueId) && tables().achats.some((x) => x.articleId === a.id)).sort(parNom).map((a) => [a.id, a.nom]);
       const choix = (cle, champ, liste2, tous) => `<label class="champ"><span>${T(cle)}</span>
@@ -2701,13 +2749,17 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (nom.length > RUBRIQUE_MAX) return montrerErreur("nom_trop_long");
       if (rubriqueExistante(tables().rubriques, nom)) return montrerErreur("rubrique_existe");
       const ordre = Math.max(0, ...tables().rubriques.map((r2) => Number(r2.ordre) || 0)) + 1;
-      const r = depot.modifier("rubriques", { id: identifiant(), nom: majusculeInitiale(nom), ordre });
+      const r = depot.modifier("rubriques", { id: identifiant(), nom: majusculeInitiale(nom), ordre, icone: vue.iconeRubrique || "" });
       planifierSynchro();
       if (vue.creer) {
         vue = { nom: "ajout", etape: 2, rubriqueId: r.id, saisie: vue.creer, viaRecherche: vue.creer };
         return actions.validerNom();
       }
       aller({ nom: "ajout", etape: 2, rubriqueId: r.id });
+    },
+    choisirIcone({ id }) {
+      const champ = racine.querySelector("#nouvelle-rubrique");
+      aller({ ...vue, saisieRubrique: champ ? champ.value : vue.saisieRubrique, iconeRubrique: vue.iconeRubrique === id ? null : id });
     },
     creerDepuisRecherche() {
       const nom = String(vue.recherche ?? "").replace(/\s+/g, " ").trim();
