@@ -151,6 +151,21 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .fini .ok { width: 64px; height: 64px; border-radius: 32px; background: var(--principal); display: grid; place-items: center; }
 .fini .ok::after { content: ""; width: 26px; height: 13px; border-left: 5px solid #fff; border-bottom: 5px solid #fff; transform: rotate(-45deg) translate(2px, -3px); }
 .fini span { color: var(--aide); font-size: 15px; }
+
+/* Lot 4 : liste par rubrique, reçus */
+.rubrique .plus { font-size: 17px; color: var(--aide); }
+.avec-icone { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.recu-ok { flex: none; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; background: var(--box); border: 1px solid var(--trait); border-radius: 12px; }
+.recu-ok .txt, .rangee-recu .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mini { flex: none; width: 40px; height: 52px; border-radius: 4px; object-fit: cover; background: #fff; box-shadow: 0 0 0 1px var(--trait); }
+.mini-recu { flex: none; width: 36px; height: 46px; border-radius: 3px; background: repeating-linear-gradient(#fff 0 6px, #cfd3cc 6px 7px); box-shadow: 0 0 0 1px var(--trait); }
+.lien-sombre { flex: none; min-height: 48px; padding: 0 12px; font-weight: 700; text-decoration: underline; }
+.rangee-recu { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 12px; }
+.zone-ecart { flex: none; display: flex; flex-direction: column; }
+.zone-ecart:empty { display: none; }
+.corps-recu { padding: 0; }
+.ticket-vue { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #2b2f2b; padding: 12px; overflow: auto; }
+.ticket-vue img { max-width: 100%; max-height: 100%; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -282,7 +297,33 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     "erreur.prix_invalide": "Ce prix n'est pas valable. Tapez un montant, par exemple 3,50.",
     "erreur.magasin_manquant": "Indiquez le magasin.",
     "erreur.date_manquante": "Indiquez la date des courses.",
-    "erreur.date_future": "Cette date est dans le futur. Indiquez la date des courses."
+    "erreur.date_future": "Cette date est dans le futur. Indiquez la date des courses.",
+    "valider.photo": "Photo du re\xE7u",
+    "valider.photo.ok": "Re\xE7u photographi\xE9",
+    "valider.photo.envoi": "Envoy\xE9 avec les courses",
+    "valider.photo.retirer": "Retirer",
+    "valider.ticket": "Total du ticket (facultatif)",
+    "valider.ecart.titre": "\xC9cart avec le ticket : {ecart}",
+    "valider.ecart.plus": "Le ticket indique {total} : un prix manque peut-\xEAtre.",
+    "valider.ecart.moins": "Le ticket indique {total} : un prix saisi est peut-\xEAtre trop \xE9lev\xE9.",
+    "valider.doublon.titre": "D\xE9j\xE0 enregistr\xE9 ?",
+    "valider.doublon.texte": "Une course du {date} au magasin {magasin}, avec le m\xEAme total, existe d\xE9j\xE0. Vous pouvez continuer.",
+    "recu.titre": "Re\xE7u",
+    "recu.ajouter": "Ajouter la photo du re\xE7u",
+    "recu.photo": "Photo du re\xE7u",
+    "recu.ticket": "Ticket {total}",
+    "recu.ticket_ecart": "Ticket {total} \xB7 \xE9cart {ecart}",
+    "recu.ecran": "Re\xE7u \xB7 {date}",
+    "recu.chargement": "Chargement du re\xE7u",
+    "recu.horsligne.titre": "Pas de r\xE9seau",
+    "recu.horsligne.texte": "Le re\xE7u s'affichera quand le t\xE9l\xE9phone sera connect\xE9.",
+    "recu.introuvable": "Ce re\xE7u n'a pas pu \xEAtre charg\xE9. R\xE9essayez plus tard.",
+    "recu.ajoute": "Photo ajout\xE9e : elle part au Drive d\xE8s que possible.",
+    "erreur.photo_illisible": "Cette photo n'a pas pu \xEAtre lue. Reprenez-la.",
+    "erreur.photo_refusee": "Une photo de re\xE7u a \xE9t\xE9 refus\xE9e par le Drive. Reprenez-la depuis le d\xE9tail de la course.",
+    "test.recu_photo": "Validation, \xE9tape 1 : re\xE7u photographi\xE9, total du ticket saisi",
+    "test.recu_ecart": "Validation, \xE9tape 2 : \xE9cart de 0,50 \u20AC avec le ticket",
+    "test.recu_voir": "Photo du re\xE7u du 07/11 (ticket fictif)"
   };
 
   // src/textes.js
@@ -341,6 +382,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   // src/depot.js
   var TABLES = ["rubriques", "articles", "liste", "recus", "achats"];
   var CLE = "courses.v1";
+  var CLE_PHOTOS = "courses.photos.v1";
   var RUBRIQUES_DEPART = [
     "cr\xE9merie",
     "poisson",
@@ -359,6 +401,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   function creerDepot({ stockage, envoyer: envoyer2, maintenant, identifiant: identifiant2 }) {
     let etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
     let exemple = false;
+    let photos = [];
     let enCours = null;
     let horsLigne = false;
     let erreur = null;
@@ -371,7 +414,22 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       } catch {
       }
     }
+    function sauverPhotos() {
+      if (exemple) return true;
+      try {
+        stockage.setItem(CLE_PHOTOS, JSON.stringify(photos));
+        return true;
+      } catch {
+        return false;
+      }
+    }
     function charger() {
+      try {
+        const brutes = stockage.getItem(CLE_PHOTOS);
+        if (brutes) photos = JSON.parse(brutes);
+      } catch {
+        photos = [];
+      }
       try {
         const brut = stockage.getItem(CLE);
         if (brut) {
@@ -456,11 +514,29 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       erreur = null;
       return reponse;
     }
+    async function envoyerPhotos() {
+      for (const p of [...photos]) {
+        const reponse = await appel("photo", { envoiId: p.envoiId, recuId: p.recuId, type: p.type, base64: p.base64 });
+        if (!reponse.ok) {
+          if (reponse.erreur === "reseau" || reponse.erreur === "occupe") return reponse;
+          erreur = "photo_refusee";
+        } else if (etat2.tables.recus.some((r) => r.id === p.recuId)) {
+          modifier("recus", { id: p.recuId, photoId: reponse.photoId });
+        }
+        photos = photos.filter((x) => x.envoiId !== p.envoiId);
+        sauverPhotos();
+      }
+      return { ok: true };
+    }
     function synchroniser() {
       if (exemple || !etat2.config) return Promise.resolve({ ok: true });
       if (enCours) return enCours;
       enCours = (async () => {
         let reponse = await synchroniserUneFois();
+        if (reponse.ok && photos.length) {
+          const envoi = await envoyerPhotos();
+          if (!envoi.ok) return envoi;
+        }
         if (reponse.ok && aEnvoyer() > 0) reponse = await synchroniserUneFois();
         return reponse;
       })().finally(() => {
@@ -500,7 +576,28 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       if (aEnvoyer()) await synchroniser();
       return { ok: true };
     }
+    function ajouterPhoto(recuId, { type, base64 }) {
+      photos = photos.filter((p) => p.recuId !== recuId);
+      photos.push({ recuId, envoiId: identifiant2(), type, base64 });
+      const ok = sauverPhotos();
+      notifier();
+      return ok;
+    }
+    const photoEnAttente = (recuId) => photos.find((p) => p.recuId === recuId) ?? null;
+    async function lirePhoto(photoId) {
+      if (exemple) return { ok: false, erreur: "exemple" };
+      if (!etat2.config) return { ok: false, erreur: "passerelle" };
+      const reponse = await appel("lirePhoto", { photoId });
+      if (!reponse.ok) return reponse;
+      if (!reponse.base64 || !/^image\//.test(reponse.type ?? "")) return { ok: false, erreur: "passerelle" };
+      return { ok: true, type: reponse.type, base64: reponse.base64 };
+    }
     function deconnecter() {
+      photos = [];
+      try {
+        stockage.removeItem(CLE_PHOTOS);
+      } catch {
+      }
       etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
       exemple = false;
       horsLigne = false;
@@ -513,6 +610,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
     function ouvrirExemple(donnees, config = { prenom: "Testeur A", adresse: "", code: "" }) {
       exemple = true;
+      photos = [];
       horsLigne = false;
       erreur = null;
       etat2 = {
@@ -525,6 +623,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
     function quitterExemple() {
       exemple = false;
+      photos = [];
       etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
       charger();
       notifier();
@@ -539,6 +638,12 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       ouvrirExemple,
       quitterExemple,
       aEnvoyer,
+      ajouterPhoto,
+      photoEnAttente,
+      lirePhoto,
+      get photosEnAttente() {
+        return photos.length;
+      },
       abonner: (f) => (abonnes.add(f), () => abonnes.delete(f)),
       get tables() {
         return etat2.tables;
@@ -587,6 +692,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   function doublonArticle(articles2, nom, rubriqueId) {
     const cle = normaliser(nom);
     return articles2.find((a) => a.rubriqueId === rubriqueId && normaliser(a.nom) === cle) ?? null;
+  }
+  function doublonRecu(recus2, candidat) {
+    const magasin = normaliser(candidat.magasin);
+    const total = enCentimes(candidat.total);
+    return recus2.find(
+      (r) => normaliser(r.magasin) === magasin && r.date === candidat.date && enCentimes(r.total) === total
+    ) ?? null;
   }
   function prixUnitaireCentimes(achat) {
     const prix = enCentimes(achat.prixPaye);
@@ -733,7 +845,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     // une ligne illisible, pas encore validée
     ["rc8", "2026-11-26", 8]
     // total différent de la somme des lignes (7,50)
-  ].map(([id, date, total]) => ({ id, date, magasin: "March\xE9 Test", total, photoId: null, maj: MAJ }));
+  ].map(([id, date, total]) => ({ id, date, magasin: "March\xE9 Test", total, photoId: id === "rc5" ? "exemple" : null, maj: MAJ }));
   var achats = [
     ["h01", "rc1", "a04", 0.5, "kg", 9],
     ["h02", "rc1", "a01", 2, "L", 2.4],
@@ -774,13 +886,29 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     maj: MAJ
   }));
   var foyerTest = { rubriques, articles, liste, recus, achats };
+  var lignesTicket = [
+    ["COMTE 0,500 KG", "10,00"],
+    ["POULET 1,5 KG", "13,50"],
+    ["LAIT DEMI-ECREME X2", "2,50"],
+    ["BEURRE DOUX", "1,50"]
+  ];
+  var svgTicket = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="520" viewBox="0 0 360 520">
+<rect width="360" height="520" fill="#2b2f2b"/><g transform="rotate(-1.5 180 260)"><rect x="50" y="40" width="260" height="440" fill="#fff"/>
+<g font-family="monospace" font-size="15" fill="#333">
+<text x="180" y="80" text-anchor="middle" font-weight="bold">MARCHE TEST</text><text x="180" y="102" text-anchor="middle">07/11/2026 10:42</text>
+<line x1="66" y1="118" x2="294" y2="118" stroke="#999" stroke-dasharray="4 3"/>
+${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><text x="294" y="${148 + i * 26}" text-anchor="end">${p}</text>`).join("")}
+<line x1="66" y1="262" x2="294" y2="262" stroke="#999" stroke-dasharray="4 3"/>
+<text x="66" y="290" font-weight="bold">TOTAL</text><text x="294" y="290" text-anchor="end" font-weight="bold">27,50</text>
+<text x="180" y="340" text-anchor="middle">MERCI DE VOTRE VISITE</text></g></g></svg>`;
+  var TICKET_EXEMPLE = { type: "image/svg+xml", base64: btoa(svgTicket) };
 
   // src/codes-test.js
   var foyerSansDonnees = { rubriques, articles: [], liste: [], recus: [], achats: [] };
   var CODES = [
     { code: "T-LISTE-PLEINE-001", texte: "test.liste_pleine", donnees: foyerTest, ecran: { nom: "liste" } },
     { code: "T-LISTE-VIDE-001", texte: "test.liste_vide", donnees: foyerSansDonnees, ecran: { nom: "liste" } },
-    { code: "T-LISTE-LONG-001", texte: "test.liste_long", donnees: foyerTest, ecran: { nom: "liste", rubriqueOuverte: "r6" } },
+    { code: "T-LISTE-LONG-001", texte: "test.liste_long", donnees: foyerTest, ecran: { nom: "rubrique", rubriqueId: "r6" } },
     {
       code: "T-AJOUT-DOUBLON-001",
       texte: "test.ajout_doublon",
@@ -800,6 +928,36 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         prix: { l02: "10,00", l04: "3,90", l06: "2,40" }
       }
     },
+    {
+      code: "T-RECU-PHOTO-001",
+      texte: "test.recu_photo",
+      donnees: foyerTest,
+      ecran: {
+        nom: "valider",
+        etape: 1,
+        date: "2026-11-27",
+        magasin: "March\xE9 Test",
+        lignes: ["l02", "l04", "l06", "l09"],
+        prix: {},
+        photo: TICKET_EXEMPLE,
+        totalTicket: "16,80"
+      }
+    },
+    {
+      code: "T-RECU-ECART-001",
+      texte: "test.recu_ecart",
+      donnees: foyerTest,
+      ecran: {
+        nom: "valider",
+        etape: 2,
+        date: "2026-11-27",
+        magasin: "March\xE9 Test",
+        totalTicket: "16,80",
+        lignes: ["l02", "l04", "l06", "l09"],
+        prix: { l02: "10,00", l04: "3,90", l06: "2,40" }
+      }
+    },
+    { code: "T-RECU-VOIR-001", texte: "test.recu_voir", donnees: foyerTest, ecran: { nom: "recu", recuId: "rc5" } },
     { code: "T-ACHATS-HISTO-001", texte: "test.achats_historique", donnees: foyerTest, ecran: { nom: "achats" } },
     { code: "T-ACHATS-DETAIL-001", texte: "test.achats_detail", donnees: foyerTest, ecran: { nom: "detail", recuId: "rc5" } },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
@@ -820,7 +978,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   }
 
   // src/app.js
-  var VERSION = "0.3";
+  var VERSION = "0.4";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
@@ -853,7 +1011,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
   }
   var depot = creerDepot({ stockage: stockageSur(), envoyer, maintenant: () => /* @__PURE__ */ new Date(), identifiant });
-  var vue = { nom: "liste", rubriqueOuverte: null };
+  var vue = { nom: "liste" };
   var erreurEcran = null;
   var enEnvoi = false;
   var annulation = null;
@@ -935,8 +1093,43 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     return `<button class="version" data-a="version">${T("reglages.version", { version: VERSION, date: DATE_VERSION })}</button>
     ${outilsVisibles ? `<button class="btn secondaire large" data-a="codes">${T("reglages.codes.titre")}</button>` : ""}`;
   }
+  var APPAREIL = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  var CHAMP_PHOTO = '<input type="file" id="photo-fichier" accept="image/*" capture="environment" hidden>';
+  var urlPhoto = (p) => `data:${p.type};base64,${p.base64}`;
+  var photosLues = /* @__PURE__ */ new Map();
+  async function reduirePhoto(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const image = await new Promise((ok, ko) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = ko;
+        i.src = url;
+      });
+      const k = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+      const toile = document.createElement("canvas");
+      toile.width = Math.max(1, Math.round(image.naturalWidth * k));
+      toile.height = Math.max(1, Math.round(image.naturalHeight * k));
+      toile.getContext("2d").drawImage(image, 0, 0, toile.width, toile.height);
+      return { type: "image/jpeg", base64: toile.toDataURL("image/jpeg", 0.8).split(",")[1] };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  function ecartTicket() {
+    const ticket = lireMontant(vue.totalTicket);
+    if (ticket === null || Number.isNaN(ticket)) return "";
+    const ticketC = enCentimes(ticket);
+    const ecart = ticketC - totalValider();
+    if (ecart === 0) return "";
+    return `<div class="alerte" role="status"><b>${T("valider.ecart.titre", { ecart: euros(Math.abs(ecart)) })}</b>${T(
+      ecart > 0 ? "valider.ecart.plus" : "valider.ecart.moins",
+      { total: euros(ticketC) }
+    )}</div>`;
+  }
   var ROUAGE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
   var ecrans = {
+    // Liste : les rubriques. Un tap ouvre la rubrique en plein écran (décision du 27/11 : une rubrique à la fois).
     liste() {
       const lignes = lignesVisibles();
       const reste = lignes.filter((l) => l.etat === "a_acheter").length;
@@ -950,29 +1143,10 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
           const siennes = lignes.filter((l) => article(l.articleId).rubriqueId === r.id);
           if (!siennes.length) return "";
           const n = siennes.filter((l) => l.etat === "a_acheter").length;
-          const ouverte = vue.rubriqueOuverte === r.id;
-          const tete = `<button class="rubrique" data-a="basculer" data-id="${h(r.id)}" aria-expanded="${ouverte}"
-              aria-label="${T(ouverte ? "liste.rubrique.fermer" : "liste.rubrique.ouvrir", { rubrique: r.nom })}">
+          return `<button class="rubrique" data-a="ouvrirRubrique" data-id="${h(r.id)}" aria-label="${T("liste.rubrique.ouvrir", { rubrique: r.nom })}">
               <span class="nom">${h(r.nom)}</span>
-              <span class="pastille ${n ? "" : "zero"}">${n}</span><span class="plus" aria-hidden="true">${ouverte ? "\u2212" : "+"}</span>
+              <span class="pastille ${n ? "" : "zero"}">${n}</span><span class="plus" aria-hidden="true">\u203A</span>
             </button>`;
-          if (!ouverte) return tete;
-          const tri = [...siennes].sort(
-            (a, b) => (a.etat === "achete") - (b.etat === "achete") || parNom(article(a.articleId), article(b.articleId))
-          );
-          return tete + tri.map((l) => {
-            const a = article(l.articleId);
-            const achete = l.etat === "achete";
-            const q = quantiteLisible(l.quantite, l.unite);
-            return `<div class="ligne ${achete ? "achete" : ""}">
-                  <button class="case" data-a="cocher" data-id="${h(l.id)}" aria-pressed="${achete}"
-                    aria-label="${T(achete ? "liste.decocher" : "liste.cocher", { article: a.nom })}"><i></i></button>
-                  <button class="detail" data-a="modifier" data-id="${h(l.id)}"
-                    aria-label="${T("liste.modifier", { article: a.nom, quantite: q })}">
-                    <span class="nom">${h(a.nom)}</span><span class="qte">${h(q)}</span>
-                  </button>
-                </div>`;
-          }).join("");
         }).join("");
         corps = `<div class="box">${blocs}</div>`;
       }
@@ -983,6 +1157,34 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       ${bandeau()}
       <footer class="bas">${valider}<button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button></footer>
       ${nav("liste")}`;
+    },
+    // Une rubrique : ses articles à cocher ; les achetés en bas, barrés.
+    rubrique() {
+      const r = rubrique(vue.rubriqueId);
+      const siennes = lignesVisibles().filter((l) => article(l.articleId).rubriqueId === vue.rubriqueId);
+      const reste = siennes.filter((l) => l.etat === "a_acheter").length;
+      const tri = [...siennes].sort(
+        (a, b) => (a.etat === "achete") - (b.etat === "achete") || parNom(article(a.articleId), article(b.articleId))
+      );
+      const lignes = tri.map((l) => {
+        const a = article(l.articleId);
+        const achete = l.etat === "achete";
+        const q = quantiteLisible(l.quantite, l.unite);
+        return `<div class="ligne ${achete ? "achete" : ""}">
+          <button class="case" data-a="cocher" data-id="${h(l.id)}" aria-pressed="${achete}"
+            aria-label="${T(achete ? "liste.decocher" : "liste.cocher", { article: a.nom })}"><i></i></button>
+          <button class="detail" data-a="modifier" data-id="${h(l.id)}"
+            aria-label="${T("liste.modifier", { article: a.nom, quantite: q })}">
+            <span class="nom">${h(a.nom)}</span><span class="qte">${h(q)}</span>
+          </button>
+        </div>`;
+      }).join("");
+      const corps = lignes ? `<div class="box">${lignes}</div>` : `<div class="vide"><b>${T("liste.vide.titre")}</b><span>${T("liste.vide.aide")}</span></div>`;
+      return `${barre(r?.nom ?? t("liste.titre"), `<span class="aide">${T("liste.reste", { n: reste })}</span>`)}${etat()}
+      <main class="corps">${corps}</main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button></footer>`;
     },
     ajout() {
       const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape })}</span>`;
@@ -1051,7 +1253,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
           <label class="champ"><span>${T("valider.magasin")}</span>
             <input id="magasin" data-champ="magasin" type="text" autocomplete="off" autocapitalize="words" maxlength="60" enterkeyhint="next" value="${h(vue.magasin ?? "")}"></label>
           ${puces ? `<div class="puces">${puces}</div>` : ""}
+          ${vue.photo ? `<div class="recu-ok"><img class="mini" src="${urlPhoto(vue.photo)}" alt="${T("recu.photo")}">
+                  <span class="txt"><span>${T("valider.photo.ok")}</span><span class="petit">${T("valider.photo.envoi")}</span></span>
+                  <button class="lien-sombre" data-a="retirerPhoto">${T("valider.photo.retirer")}</button></div>` : `<button class="btn secondaire large avec-icone" data-a="prendrePhoto">${APPAREIL}${T("valider.photo")}</button>`}
+          <label class="champ"><span>${T("valider.ticket")}</span>
+            <input id="ticket" data-champ="totalTicket" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.totalTicket ?? "")}"></label>
           ${alerteErreur()}
+          ${CHAMP_PHOTO}
         </main>
         <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
           <button class="btn principal" data-a="validerEtape1">${T("commun.suivant")}</button></footer>`;
@@ -1065,10 +1273,18 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
           <input class="prix" data-prix="${h(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${T("valider.prix", { article: a?.nom ?? "" })}" value="${h(vue.prix?.[l.id] ?? "")}">
         </div>`;
       }).join("");
+      const ticket = lireMontant(vue.totalTicket);
+      const double = ticket !== null && !Number.isNaN(ticket) ? doublonRecu(tables().recus.filter((r) => !r.supprime), { magasin: vue.magasin, date: vue.date, total: ticket }) : null;
+      const alerteDouble = double ? `<div class="alerte" role="status"><b>${T("valider.doublon.titre")}</b>${T("valider.doublon.texte", {
+        date: jourCourt(double.date),
+        magasin: double.magasin
+      })}</div>` : "";
       return `${barre(t("achats.course", { date: jourCourt(vue.date), magasin: vue.magasin }), etape)}${etat()}
       <main class="corps">
+        ${alerteDouble}
         <div class="box">${blocs}</div>
         <div class="total"><span>${T("valider.total")}</span><span data-total>${h(euros(totalValider()))}</span></div>
+        <div class="zone-ecart" data-ecart>${ecartTicket()}</div>
         ${alerteErreur()}
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
@@ -1137,9 +1353,39 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
           <button class="remettre" data-a="remettre" data-id="${h(a.id)}" aria-label="${T("detail.remettre", { article: nom })}">+</button>
         </div>`;
       }).join("");
+      const aPhoto = Boolean(c.recu.photoId || depot.photoEnAttente(c.recu.id));
+      const totalTicket = enCentimes(c.recu.total);
+      let infoTicket = "";
+      if (totalTicket !== null) {
+        const ecart = totalTicket - c.centimes;
+        infoTicket = ecart ? t("recu.ticket_ecart", { total: euros(totalTicket), ecart: euros(Math.abs(ecart)) }) : t("recu.ticket", { total: euros(totalTicket) });
+      }
+      const ligneRecu = `<div class="box"><button class="rangee-recu" data-a="${aPhoto ? "ouvrirRecu" : "prendrePhoto"}">
+        <span class="mini-recu" aria-hidden="true"></span>
+        <span class="txt"><span>${T(aPhoto ? "recu.titre" : "recu.ajouter")}</span>${infoTicket ? `<span class="petit">${h(infoTicket)}</span>` : ""}</span>
+        <span class="chev" aria-hidden="true">\u203A</span></button></div>`;
       return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
-      <main class="corps"><div class="box">${lignes}</div></main>
+      <main class="corps">${ligneRecu}<div class="box">${lignes}</div>${CHAMP_PHOTO}</main>
       ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+    },
+    // Le reçu en grand : photo en attente sur le téléphone, ou lue dans le Drive par la passerelle.
+    recu() {
+      const r = tables().recus.find((x) => x.id === vue.recuId);
+      const titre = t("recu.ecran", { date: r ? jourCourt(r.date) : "" });
+      const photo = vue.photoAffichee;
+      let corps;
+      if (photo) {
+        corps = `<div class="ticket-vue"><img src="${urlPhoto(photo)}" alt="${T("recu.photo")}"></div>`;
+      } else if (vue.echec === "reseau") {
+        corps = `<div class="vide"><b>${T("recu.horsligne.titre")}</b><span>${T("recu.horsligne.texte")}</span></div>`;
+      } else if (vue.echec) {
+        corps = `<div class="vide"><span>${T("recu.introuvable")}</span></div>`;
+      } else {
+        corps = `<div class="vide" role="status"><span>${T("recu.chargement")}</span></div>`;
+      }
+      return `${barre(titre)}
+      <main class="corps corps-recu">${corps}</main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     },
     // Modifier un achat : quantité et prix payé ; supprimer avec « Annuler ».
@@ -1225,7 +1471,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     }
   };
-  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "valider", "achat", "connexion", "qui", "codes", "deconnexion"]);
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion"]);
   function rendre() {
     if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
     racine.dataset.ecran = vue.nom + (vue.etape ?? "");
@@ -1265,8 +1511,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }, 2e3) };
   }
   var actions = {
-    basculer({ id }) {
-      aller({ nom: "liste", rubriqueOuverte: vue.rubriqueOuverte === id ? null : id });
+    ouvrirRubrique({ id }) {
+      aller({ nom: "rubrique", rubriqueId: id });
     },
     cocher({ id }) {
       const ligne = tables().liste.find((l) => l.id === id);
@@ -1275,7 +1521,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       planifierSynchro();
     },
     ajouter() {
-      const r = vue.rubriqueOuverte;
+      const r = vue.nom === "rubrique" ? vue.rubriqueId : null;
       aller(r ? { nom: "ajout", etape: 2, rubriqueId: r, depuis: r } : { nom: "ajout", etape: 1 });
     },
     choisirRubrique({ id }) {
@@ -1320,7 +1566,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       if (vue.ligneId) depot.modifier("liste", { id: vue.ligneId, quantite, unite: vue.unite });
       else depot.modifier("liste", { id: identifiant(), articleId, quantite, unite: vue.unite, etat: "a_acheter" });
       planifierSynchro();
-      aller({ nom: "liste", rubriqueOuverte: article(articleId).rubriqueId });
+      aller({ nom: "rubrique", rubriqueId: article(articleId).rubriqueId });
     },
     modifier({ id }) {
       const ligne = tables().liste.find((l) => l.id === id);
@@ -1340,10 +1586,10 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       const ligne = tables().liste.find((l) => l.id === vue.ligneId);
       const a = article(ligne.articleId);
       proposerSuppression("liste", ligne.id, t("modif.supprime", { article: a.nom }));
-      aller({ nom: "liste", rubriqueOuverte: a.rubriqueId });
+      aller({ nom: "rubrique", rubriqueId: a.rubriqueId });
     },
     onglet({ id }) {
-      aller({ nom: id === "achats" ? "achats" : "liste", rubriqueOuverte: null });
+      aller({ nom: id === "achats" ? "achats" : "liste" });
     },
     valider() {
       const ordre = new Map(rubriquesTriees().map((r, i) => [r.id, i]));
@@ -1359,6 +1605,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     },
     validerEtape1() {
       const magasin = String(vue.magasin ?? "").replace(/\s+/g, " ").trim();
+      if (Number.isNaN(lireMontant(vue.totalTicket))) return montrerErreur("prix_invalide");
       if (!vue.date) return montrerErreur("date_manquante");
       if (vue.date > aujourdhui()) return montrerErreur("date_future");
       if (!magasin) return montrerErreur("magasin_manquant");
@@ -1374,9 +1621,11 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         racine.querySelector(`[data-prix="${CSS.escape(illisible.id)}"]`)?.focus();
         return;
       }
-      if (!lignes.length) return aller({ nom: "liste", rubriqueOuverte: null });
+      if (!lignes.length) return aller({ nom: "liste" });
       const recuId = identifiant();
-      depot.modifier("recus", { id: recuId, date: vue.date, magasin: vue.magasin, total: null, photoId: null });
+      const ticket = lireMontant(vue.totalTicket);
+      depot.modifier("recus", { id: recuId, date: vue.date, magasin: vue.magasin, total: Number.isNaN(ticket) ? null : ticket, photoId: null });
+      if (vue.photo) depot.ajouterPhoto(recuId, vue.photo);
       let centimes = 0;
       let sansPrix = 0;
       for (const l of lignes) {
@@ -1401,6 +1650,15 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     },
     ouvrirCourse({ id }) {
       aller({ nom: "detail", recuId: id });
+    },
+    prendrePhoto() {
+      racine.querySelector("#photo-fichier")?.click();
+    },
+    retirerPhoto() {
+      aller({ ...vue, photo: null });
+    },
+    ouvrirRecu() {
+      ouvrirRecu(vue.recuId);
     },
     remettre({ id }) {
       const a = tables().achats.find((x) => x.id === id);
@@ -1442,18 +1700,18 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     },
     retour() {
       if (vue.nom === "ajout") {
-        if (vue.ligneId) return aller({ nom: "liste", rubriqueOuverte: vue.rubriqueId });
+        if (vue.ligneId) return aller({ nom: "rubrique", rubriqueId: vue.rubriqueId });
         if (vue.etape === 3) return aller({ nom: "ajout", etape: 2, rubriqueId: vue.rubriqueId, depuis: vue.depuis, saisie: vue.saisie });
         if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
-        return aller({ nom: "liste", rubriqueOuverte: vue.depuis ?? null });
+        return aller(vue.depuis ? { nom: "rubrique", rubriqueId: vue.depuis } : { nom: "liste" });
       }
       if (vue.nom === "qui") return aller({ nom: "connexion", adresse: vue.adresse, code: vue.code });
       if (vue.nom === "valider" && vue.etape === 2) return aller({ ...vue, etape: 1 });
       if (vue.nom === "detail") return aller({ nom: "achats" });
-      if (vue.nom === "achat") return aller({ nom: "detail", recuId: vue.recuId });
+      if (vue.nom === "achat" || vue.nom === "recu") return aller({ nom: "detail", recuId: vue.recuId });
       if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
-      aller({ nom: "liste", rubriqueOuverte: null });
+      aller({ nom: "liste" });
     },
     reglages() {
       aller({ nom: "reglages" });
@@ -1479,7 +1737,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     },
     quitterExemple() {
       depot.quitterExemple();
-      aller({ nom: "liste", rubriqueOuverte: null });
+      aller({ nom: "liste" });
     },
     demanderDeconnexion() {
       aller({ nom: "deconnexion" });
@@ -1514,7 +1772,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       rendre();
       const reponse = await depot.connecter({ prenom: id, adresse: vue.adresse ?? "", code: vue.code ?? "" });
       enEnvoi = false;
-      if (reponse.ok) return aller({ nom: "liste", rubriqueOuverte: null });
+      if (reponse.ok) return aller({ nom: "liste" });
       if (reponse.erreur === "code_refuse") {
         aller({ nom: "connexion", adresse: vue.adresse, code: vue.code });
         return montrerErreur("code_refuse");
@@ -1523,20 +1781,54 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       rendre();
     }
   };
+  async function ouvrirRecu(recuId) {
+    const r = tables().recus.find((x) => x.id === recuId);
+    const local = depot.photoEnAttente(recuId);
+    let photo = local ?? (r?.photoId ? photosLues.get(r.photoId) : null);
+    if (!photo && depot.exemple && r?.photoId === "exemple") photo = TICKET_EXEMPLE;
+    aller({ nom: "recu", recuId, photoAffichee: photo ?? null, echec: null });
+    if (photo || !r?.photoId) {
+      if (!photo) aller({ ...vue, echec: "introuvable" });
+      return;
+    }
+    const reponse = await depot.lirePhoto(r.photoId);
+    if (vue.nom !== "recu" || vue.recuId !== recuId) return;
+    if (reponse.ok) {
+      photosLues.set(r.photoId, { type: reponse.type, base64: reponse.base64 });
+      aller({ ...vue, photoAffichee: photosLues.get(r.photoId) });
+    } else aller({ ...vue, echec: reponse.erreur === "reseau" ? "reseau" : "introuvable" });
+  }
+  racine.addEventListener("change", async (e) => {
+    if (e.target.id !== "photo-fichier" || !e.target.files?.[0]) return;
+    let photo;
+    try {
+      photo = await reduirePhoto(e.target.files[0]);
+    } catch {
+      return montrerErreur("photo_illisible");
+    }
+    if (vue.nom === "valider") return aller({ ...vue, photo });
+    if (vue.nom === "detail") {
+      depot.ajouterPhoto(vue.recuId, photo);
+      annoncer(t("recu.ajoute"));
+      planifierSynchro(300);
+      rendre();
+    }
+  });
   function ouvrirCode(c) {
     if (!c) return;
     validerSuppression();
     if (c.donnees) depot.ouvrirExemple(c.donnees);
     else if (depot.exemple) depot.quitterExemple();
     const { nom, ...reste } = JSON.parse(JSON.stringify(c.ecran));
-    aller({ nom, rubriqueOuverte: null, ...reste });
+    if (nom === "recu") return ouvrirRecu(reste.recuId);
+    aller({ nom, ...reste });
   }
   racine.addEventListener("click", (e) => {
     const cible = e.target.closest("[data-a]");
     if (!cible || cible.disabled) return;
     const action = actions[cible.dataset.a];
     if (!action) return;
-    if (annulation && !["annulerSuppression", "cocher", "basculer", "remettre"].includes(cible.dataset.a)) validerSuppression();
+    if (annulation && !["annulerSuppression", "cocher", "remettre"].includes(cible.dataset.a)) validerSuppression();
     action(cible.dataset);
   });
   racine.addEventListener("input", (e) => {
@@ -1554,6 +1846,8 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       }
       const total = racine.querySelector("[data-total]");
       if (total) total.textContent = euros(totalValider());
+      const zoneEcart = racine.querySelector("[data-ecart]");
+      if (zoneEcart) zoneEcart.innerHTML = ecartTicket();
     }
   });
   racine.addEventListener("keydown", (e) => {
@@ -1565,6 +1859,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       codeTest: "saisirCode",
       code: "verifierCode",
       magasin: "validerEtape1",
+      totalTicket: "validerEtape1",
       quantiteAchat: "enregistrerAchat",
       prixAchat: "enregistrerAchat"
     }[e.target.dataset.champ];
