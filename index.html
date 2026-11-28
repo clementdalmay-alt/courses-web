@@ -329,6 +329,29 @@ button.barre-h { width: 100%; text-align: left; }
 .actions-detail { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: -6px 0; }
 .actions-detail .partiel { padding: 0 4px; }
 .version-haut { flex: none; white-space: nowrap; }
+
+/* 0.13 */
+.grille-zone { display: flex; flex-direction: column; gap: 12px; }
+.racheter .puces { margin-top: 6px; }
+.date-ancienne { color: var(--texte); font-weight: 700; margin: -4px 0 0; }
+.estimes-exclus { margin: 0; padding: 0 14px 12px; }
+.titre-box.sep { border-top: 1px solid var(--trait); }
+.lien-btn.danger { color: var(--hausse); }
+.rubrique-r { gap: 10px; }
+.rubrique-r .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.champ .choix-periode { height: 52px; width: 100%; background: var(--box); color: var(--texte); border: 1.5px solid var(--texte); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 17px; }
+.champ .choix-periode span { color: var(--texte); font-size: 17px; }
+.arbre .noeud { display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--trait); }
+.arbre .noeud:first-child { border-top: 0; }
+.arbre .n1 { padding-left: 0; } .arbre .n2 { padding-left: 24px; } .arbre .n3 { padding-left: 48px; }
+.arbre .pli { flex: none; width: 44px; height: 44px; }
+.arbre .coche-p { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 0 12px 0 0; }
+.arbre .n0 .coche-p { padding-left: 14px; }
+.case-p { flex: none; width: 22px; height: 22px; border: 2px solid var(--texte); border-radius: 5px; position: relative; }
+.case-p.on { background: var(--principal); border-color: var(--principal); }
+.case-p.on::after { content: ''; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid var(--sur-couleur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.case-p.partiel::after { content: ''; position: absolute; left: 3px; right: 3px; top: 8px; height: 3px; background: var(--texte); }
+.choix .petit .ico { display: inline; width: auto; margin: 0 4px 0 0; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -494,7 +517,7 @@ button.barre-h { width: 100%; text-align: left; }
     "test.ajout_deja": "Lait d\xE9j\xE0 dans la liste : on modifie sa quantit\xE9",
     "nav.suivi": "Suivi",
     "suivi.titre": "Suivi",
-    "suivi.onglet.mois": "Mois",
+    "suivi.onglet.mois": "P\xE9riode",
     "suivi.onglet.rubriques": "Rubriques",
     "suivi.onglet.prix": "Prix",
     "suivi.moins": "{ecart} de moins qu'en {mois}",
@@ -705,7 +728,54 @@ button.barre-h { width: 100%; text-align: left; }
     "detail.remettre_tout_court": "Tout remettre",
     "entete.version": "v{version}",
     "suivi.filtres.fleche_prec": "\u2039",
-    "suivi.filtres.fleche_suiv": "\u203A"
+    "suivi.filtres.fleche_suiv": "\u203A",
+    "valider.date.aujourdhui": "Aujourd'hui",
+    "valider.date.hier": "Hier",
+    "valider.date.autre": "Autre date",
+    "valider.date.ancienne": "Il y a {jours} jours : v\xE9rifiez la date.",
+    "ajout.racheter": "\xC0 racheter ?",
+    "ajout.racheter.aria": "{article}, dernier achat il y a {jours} jours",
+    "article.estimes_exclus.un": "1 prix estim\xE9 n'est pas dans la courbe.",
+    "article.estimes_exclus.plusieurs": "{n} prix estim\xE9s ne sont pas dans la courbe.",
+    "reglages.magasins": "Magasins",
+    "magasins.titre": "Magasins",
+    "magasins.aucun": "Aucun magasin pour l'instant.",
+    "magasins.aide": "Touchez un magasin pour le renommer. Un nom d\xE9j\xE0 pris r\xE9unit les deux magasins.",
+    "magasins.courses.un": "1 course",
+    "magasins.courses.plusieurs": "{n} courses",
+    "magasins.nom": "Nom du magasin",
+    "magasins.courses_touchees.un": "Le nouveau nom s'applique \xE0 1 course.",
+    "magasins.courses_touchees.plusieurs": "Le nouveau nom s'applique \xE0 {n} courses.",
+    "magasins.fusion.titre": "Ce nom existe d\xE9j\xE0",
+    "magasins.fusion.texte.un": "La course de \xAB {magasin} \xBB passera \xE0 \xAB {cible} \xBB.",
+    "magasins.fusion.texte.plusieurs": "Les {n} courses de \xAB {magasin} \xBB passeront \xE0 \xAB {cible} \xBB.",
+    "magasins.fusionner": "R\xE9unir",
+    "commun.enregistrer": "Enregistrer",
+    "test.valider_date": "Valider, \xE9tape 1 : date d'il y a plus de 30 jours, signal\xE9e",
+    "test.ajout_racheter": "Ajouter : \xAB \xC0 racheter ? \xBB d'apr\xE8s le rythme d'achat",
+    "test.magasins": "R\xE9glages \u203A Magasins : liste et nombre de courses",
+    "test.magasin_fusion": "Magasin renomm\xE9 \xAB March\xE9 test \xBB : r\xE9union \xE0 confirmer",
+    "test.article_estime": "Suivi, comt\xE9 : un prix estim\xE9 hors de la courbe",
+    "rubrique.creee": "Rubrique \xAB {rubrique} \xBB cr\xE9\xE9e",
+    "rubrique.supprimee": "Rubrique \xAB {rubrique} \xBB supprim\xE9e",
+    "rubrique.nouvelle.creer": "Cr\xE9er",
+    "reglages.rubriques": "Rubriques",
+    "rubriques.titre": "Rubriques",
+    "rubriques.articles.un": "1 article",
+    "rubriques.articles.plusieurs": "{n} articles",
+    "rubriques.supprimer": "Supprimer",
+    "rubriques.supprimer.aria": "Supprimer la rubrique {rubrique}",
+    "rubriques.aide": "Seule une rubrique sans article peut \xEAtre supprim\xE9e. Dans \xAB Ajouter un article \xBB : appui long sur une rubrique vide.",
+    "rubriques.nouvelle": "Nouvelle rubrique",
+    "test.rubriques": "R\xE9glages \u203A Rubriques : deux rubriques vides \xE0 supprimer",
+    "suivi.periode.titre": "P\xE9riode",
+    "suivi.periode.valider": "OK",
+    "suivi.periode.deplier": "D\xE9plier {periode}",
+    "suivi.periode.replier": "Replier {periode}",
+    "suivi.periode.selection": "{n} mois choisis",
+    "erreur.periode_vide": "Cochez au moins un mois.",
+    "test.suivi_periode": "P\xE9riode : octobre et novembre 2026 coch\xE9s",
+    "test.article_proche": "Suivi, lait : prix tr\xE8s proches, \xE9tiquettes de l'axe lisibles"
   };
 
   // src/textes.js
@@ -909,8 +979,8 @@ button.barre-h { width: 100%; text-align: left; }
     }
     return rubriques2;
   }
-  function evolutionPrix(achats2, articleId) {
-    return achats2.filter((a) => compte(a) && a.articleId === articleId).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  function evolutionPrix(achats2, articleId, { payesSeulement = false } = {}) {
+    return achats2.filter((a) => compte(a) && a.articleId === articleId && !(payesSeulement && a.fiabilite === "estime")).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
   }
   function ecartPrixPrecedent(achats2, achat) {
     const actuel = prixUnitaireCentimes(achat);
@@ -946,17 +1016,53 @@ button.barre-h { width: 100%; text-align: left; }
       return { recu: r, achats: lignes, centimes, sansPrix };
     }).sort((x, y) => x.recu.date < y.recu.date ? 1 : x.recu.date > y.recu.date ? -1 : String(y.recu.maj).localeCompare(String(x.recu.maj)));
   }
-  function magasinsConnus(recus2) {
+  function magasinsConnus(recus2, magasins = []) {
     const vus = /* @__PURE__ */ new Set();
     const liste2 = [];
-    for (const r of [...recus2].filter((x) => !x.supprime).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) {
-      const nom = String(r.magasin ?? "").trim();
+    const ajouter = (brut) => {
+      const nom = String(brut ?? "").trim();
       const cle = normaliser(nom);
-      if (!nom || vus.has(cle)) continue;
+      if (!nom || vus.has(cle)) return;
       vus.add(cle);
       liste2.push(nom);
-    }
+    };
+    for (const r of [...recus2].filter((x) => !x.supprime).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) ajouter(r.magasin);
+    for (const m of [...magasins].filter((x) => !x.supprime).sort((a, b) => String(a.nom).localeCompare(String(b.nom), "fr"))) ajouter(m.nom);
     return liste2;
+  }
+  function coursesParMagasin(recus2) {
+    const n = /* @__PURE__ */ new Map();
+    for (const r of recus2.filter((x) => !x.supprime)) {
+      const cle = normaliser(String(r.magasin ?? "").trim());
+      if (cle) n.set(cle, (n.get(cle) ?? 0) + 1);
+    }
+    return n;
+  }
+  var JOUR_MS = 864e5;
+  var enJours = (jour) => Date.UTC(Number(jour.slice(0, 4)), Number(jour.slice(5, 7)) - 1, Number(jour.slice(8, 10))) / JOUR_MS;
+  function decalerJour(jour, n) {
+    const d = new Date((enJours(jour) + n) * JOUR_MS);
+    return d.toISOString().slice(0, 10);
+  }
+  var joursEntre = (a, b) => Math.round(enJours(b) - enJours(a));
+  function aRacheter(achats2, liste2, articles2, aujourdhui2, max = 3) {
+    const dansListe = new Set(liste2.filter((l) => !l.supprime).map((l) => l.articleId));
+    const dates = /* @__PURE__ */ new Map();
+    for (const a of achats2) {
+      if (a.supprime || !a.date || a.date > aujourdhui2) continue;
+      if (!dates.has(a.articleId)) dates.set(a.articleId, /* @__PURE__ */ new Set());
+      dates.get(a.articleId).add(a.date);
+    }
+    const vivants = new Set(articles2.filter((a) => !a.supprime).map((a) => a.id));
+    const resultat = [];
+    for (const [articleId, ensemble] of dates) {
+      if (!vivants.has(articleId) || dansListe.has(articleId) || ensemble.size < 2) continue;
+      const triees = [...ensemble].sort();
+      const rythme = joursEntre(triees[0], triees[triees.length - 1]) / (triees.length - 1);
+      const depuis = joursEntre(triees[triees.length - 1], aujourdhui2);
+      if (rythme >= 1 && depuis >= rythme) resultat.push({ articleId, rythme: Math.round(rythme), depuis, retard: depuis / rythme });
+    }
+    return resultat.sort((x, y) => y.retard - x.retard || x.articleId.localeCompare(y.articleId)).slice(0, max);
   }
   function lireMontant(saisie) {
     const propre = String(saisie ?? "").trim().replace(/\s|€/g, "").replace(",", ".");
@@ -1049,12 +1155,12 @@ button.barre-h { width: 100%; text-align: left; }
     return x ? { unitaire: prixUnitaireCentimes(x.achat), magasin: x.magasin, date: x.achat.date } : null;
   }
   function filtrerSuivi({ achats: achats2, recus: recus2, articles: articles2 }, f = {}) {
-    const dansPeriode = (jour) => {
+    const dansPeriode2 = (jour) => {
       const m = String(jour ?? "").slice(0, 7);
-      return (!f.debut || m >= f.debut) && (!f.fin || m <= f.fin);
+      return (!f.debut || m >= f.debut) && (!f.fin || m <= f.fin) && (!f.mois || f.mois.has(m));
     };
     const rubriqueDe = new Map(articles2.map((a2) => [a2.id, a2.rubriqueId]));
-    let r = recus2.filter((x) => !x.supprime && dansPeriode(x.date) && (!f.magasin || memeMagasin(x.magasin, f.magasin)));
+    let r = recus2.filter((x) => !x.supprime && dansPeriode2(x.date) && (!f.magasin || memeMagasin(x.magasin, f.magasin)));
     const ids = new Set(r.map((x) => x.id));
     const a = achats2.filter(
       (x) => compte(x) && ids.has(x.recuId) && (!f.rubriqueId || rubriqueDe.get(x.articleId) === f.rubriqueId) && (!f.articleId || x.articleId === f.articleId)
@@ -1088,7 +1194,7 @@ button.barre-h { width: 100%; text-align: left; }
     }
     return liste2.sort((x, y) => x.unitaire - y.unitaire || x.magasin.localeCompare(y.magasin, "fr"));
   }
-  var ICONES_RUBRIQUE = ["\u{1F6D2}", "\u{1F9CA}", "\u{1F964}", "\u{1F955}", "\u{1F34E}", "\u{1F956}", "\u{1F377}", "\u{1F9FC}", "\u{1F9FB}", "\u{1F43E}", "\u{1F476}", "\u{1F48A}"];
+  var ICONES_RUBRIQUE = ["\u{1F6D2}", "\u{1F9CA}", "\u{1F964}", "\u{1F955}", "\u{1F34E}", "\u{1FAD8}", "\u{1F95B}", "\u{1F957}", "\u{1F956}", "\u{1F377}", "\u{1F9FC}", "\u{1F9FB}", "\u{1F43E}", "\u{1F476}", "\u{1F48A}"];
   var ICONES_PAR_NOM = {
     cremerie: "\u{1F9C0}",
     poisson: "\u{1F41F}",
@@ -1108,7 +1214,13 @@ button.barre-h { width: 100%; text-align: left; }
     hygiene: "\u{1F9FC}",
     animaux: "\u{1F43E}",
     bebe: "\u{1F476}",
-    pharmacie: "\u{1F48A}"
+    pharmacie: "\u{1F48A}",
+    "legumes secs": "\u{1FAD8}",
+    "ultra frais": "\u{1F95B}",
+    traiteur: "\u{1F957}",
+    "aliments pour chat": "\u{1F43E}",
+    vins: "\u{1F377}",
+    cave: "\u{1F377}"
   };
   function iconeRubrique(r) {
     if (r?.icone) return String(r.icone);
@@ -1119,7 +1231,7 @@ button.barre-h { width: 100%; text-align: left; }
   }
 
   // src/depot.js
-  var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages"];
+  var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages", "magasins"];
   var CLE = "courses.v1";
   var CLE_PHOTOS = "courses.photos.v1";
   var RUBRIQUES_DEPART = [
@@ -1227,6 +1339,7 @@ button.barre-h { width: 100%; text-align: left; }
         }
         etat2.tables[table] = [...parId.values()];
       }
+      if (reponse.tables) etat2.tablesDistantes = Object.keys(reponse.tables);
       etat2.derniereSynchro = reponse.heure ?? maintenant().toISOString();
       if (Array.isArray(reponse.admins)) etat2.admins = reponse.admins;
       if (Array.isArray(reponse.membres)) etat2.membres = reponse.membres.map((p) => String(p).trim()).filter(Boolean);
@@ -1455,6 +1568,10 @@ button.barre-h { width: 100%; text-align: left; }
       get tables() {
         return etat2.tables;
       },
+      /** Vrai si la passerelle a l'onglet `magasins` (passerelle 9), toujours vrai avec les données d'exemple. */
+      get magasinsActifs() {
+        return exemple || (etat2.tablesDistantes ?? []).includes("magasins");
+      },
       get config() {
         return etat2.config;
       },
@@ -1627,6 +1744,19 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
 
   // src/codes-test.js
   var foyerSansDonnees = { rubriques, articles: [], liste: [], recus: [], achats: [] };
+  var achatEstime = { ...foyerTest.achats.find((a) => a.id === "h23"), id: "h24", articleId: "a04", quantite: 0.5, unite: "kg", prixPaye: 11, fiabilite: "estime" };
+  var foyerEstime = { ...foyerTest, achats: [...foyerTest.achats, achatEstime] };
+  var ilYa = (n) => {
+    const d = /* @__PURE__ */ new Date();
+    d.setDate(d.getDate() - n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  var achatRythme = (id, articleId, jours, unite) => ({ id, recuId: "rc8", articleId, quantite: 1, unite, prixPaye: null, fiabilite: "valide", valide: true, date: ilYa(jours), maj: "2026-11-26T10:00:00.000Z" });
+  var foyerRacheter = {
+    ...foyerTest,
+    achats: [...foyerTest.achats, achatRythme("h25", "a22", 40, "piece"), achatRythme("h26", "a22", 20, "piece"), achatRythme("h27", "a28", 30, "L")]
+  };
+  var MAGASINS_EXEMPLE = [{ id: "m1", nom: "\xC9picerie Test", maj: "2026-11-26T10:00:00.000Z" }];
   var COPIES_EXEMPLE = [
     { id: "c1", date: "2026-11-24T02:12:00.000Z", type: "auto" },
     { id: "c2", date: "2026-11-21T17:40:00.000Z", type: "manuelle" },
@@ -1788,6 +1918,46 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ecran: { nom: "ajout", etape: 3, rubriqueId: "r6", nomNouveau: "Pois chiches", quantite: "1", unite: "kg", commentaire: "" }
     },
     { code: "T-SUIVI-TRIMESTRE-001", texte: "test.suivi_trimestre", donnees: foyerTest, ecran: { nom: "suivi", onglet: "rubriques", moisRef: "2026-11", filtres: { periode: "T2026-4" } } },
+    {
+      code: "T-VALIDER-DATE-001",
+      texte: "test.valider_date",
+      donnees: foyerTest,
+      ecran: { nom: "valider", etape: 1, date: "2026-10-01", dateAutre: true, magasin: "March\xE9 Test", lignes: ["l02", "l04", "l06", "l09"], prix: {} }
+    },
+    { code: "T-AJOUT-RACHETER-001", texte: "test.ajout_racheter", donnees: foyerRacheter, ecran: { nom: "ajout", etape: 1 } },
+    { code: "T-MAGASINS-LISTE-001", texte: "test.magasins", donnees: { ...foyerTest, magasins: MAGASINS_EXEMPLE }, meta: META_ADMIN, ecran: { nom: "magasins" } },
+    {
+      code: "T-MAGASINS-FUSION-001",
+      texte: "test.magasin_fusion",
+      donnees: foyerTest,
+      meta: META_ADMIN,
+      ecran: { nom: "magasin", magasinNom: "Halle Test", saisieMagasin: "March\xE9 test", fusionVers: "March\xE9 Test" }
+    },
+    { code: "T-ARTICLE-ESTIME-001", texte: "test.article_estime", donnees: foyerEstime, ecran: { nom: "article", articleId: "a04", retourSuivi: { nom: "suivi", onglet: "prix", moisRef: "2026-11" } } },
+    {
+      code: "T-RUBRIQUES-VIDES-001",
+      texte: "test.rubriques",
+      donnees: { ...foyerTest, rubriques: [...foyerTest.rubriques, { id: "r20", nom: "L\xE9gumes secs", ordre: 20, maj: "2026-11-26T10:00:00.000Z" }] },
+      ecran: { nom: "rubriques" }
+    },
+    {
+      code: "T-SUIVI-PERIODE-001",
+      texte: "test.suivi_periode",
+      donnees: foyerTest,
+      ecran: {
+        nom: "periode",
+        annees: [2026],
+        coches: ["2026-10", "2026-11"],
+        ouverts: ["A2026", "T2026-4"],
+        retourFiltres: { nom: "filtres", moisRef: "2026-11", f: { periode: null, rubriqueId: null, magasin: null, articleId: null } }
+      }
+    },
+    {
+      code: "T-ARTICLE-PROCHE-001",
+      texte: "test.article_proche",
+      donnees: { ...foyerTest, achats: [...foyerTest.achats, { ...foyerTest.achats.find((x) => x.id === "h23"), id: "h28", articleId: "a01", quantite: 1, unite: "L", prixPaye: 1.26 }] },
+      ecran: { nom: "article", articleId: "a01", retourSuivi: { nom: "suivi", onglet: "prix", moisRef: "2026-11" } }
+    },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -1806,7 +1976,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.12";
+  var VERSION = "0.13";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "28/11/2026";
   var NOM_MAX = 120;
@@ -1864,11 +2034,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   var h = (texte) => String(texte ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var T = (cle, v) => h(t(cle, v));
   var tables = () => depot.tables;
+  var lesMagasins = (recus2 = tables().recus) => magasinsConnus(recus2, tables().magasins ?? []);
+  var ligneMagasin = (nom) => (tables().magasins ?? []).find((m) => !m.supprime && normaliser(m.nom) === normaliser(nom));
+  function noterMagasin(nom) {
+    if (!depot.magasinsActifs || !String(nom ?? "").trim() || ligneMagasin(nom)) return;
+    depot.modifier("magasins", { id: identifiant(), nom: String(nom).trim() });
+  }
   var avecMajuscule = (x) => x ? { ...x, nom: majusculeInitiale(x.nom) } : x;
   var article = (id) => avecMajuscule(tables().articles.find((a) => a.id === id));
   var rubrique = (id) => avecMajuscule(tables().rubriques.find((r) => r.id === id));
   var articlesAffiches = () => tables().articles.map(avecMajuscule);
-  var rubriquesTriees = () => rubriquesAlpha(tables().rubriques).map(avecMajuscule);
+  var rubriquesTriees = () => rubriquesAlpha(tables().rubriques.filter((r) => !enAttente("rubriques", r.id))).map(avecMajuscule);
+  var articlesDe = (rubriqueId) => tables().articles.filter((a) => !a.supprime && a.rubriqueId === rubriqueId).length;
   var ico = (r) => `<span class="ico" aria-hidden="true">${h(iconeRubrique(r))}</span>`;
   var filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var rubriquesOuvertes = /* @__PURE__ */ new Set();
@@ -1927,6 +2104,40 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     else if (depot.derniereSynchro) texte = t("liste.synchro.ajour", { heure: new Date(depot.derniereSynchro).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) });
     else return "";
     return `<span class="petit etat-synchro ${depot.horsLigne ? "hors" : ""}" role="status">${h(texte)}</span>`;
+  }
+  function champDate() {
+    const auj = aujourdhui();
+    const hier = decalerJour(auj, -1);
+    const mode = vue.dateAutre ? "autre" : vue.date === auj ? "auj" : vue.date === hier ? "hier" : "autre";
+    const puce = (id, cle) => `<button class="puce ${mode === id ? "on" : ""}" data-a="choisirDate" data-id="${id}" aria-pressed="${mode === id}">${T(cle)}</button>`;
+    const ancienne = vue.date && vue.date <= auj && joursEntre(vue.date, auj) > 30;
+    return `<div><div class="lab" id="date-titre">${T("valider.date")}</div>
+    <div class="puces" role="group" aria-labelledby="date-titre">${puce("auj", "valider.date.aujourdhui")}${puce("hier", "valider.date.hier")}${puce("autre", "valider.date.autre")}</div></div>
+    ${mode === "autre" ? `<label class="champ"><span class="lisible-ecran">${T("valider.date")}</span>
+            <input id="date" data-champ="date" type="date" max="${auj}" value="${h(vue.date ?? "")}"></label>` : ""}
+    <p class="petit date-ancienne" data-date-ancienne ${ancienne ? "" : "hidden"}>${T("valider.date.ancienne", { jours: ancienne ? joursEntre(vue.date, auj) : 0 })}</p>`;
+  }
+  function racheter() {
+    const sugg = aRacheter(achatsVisibles(), lignesVisibles(), tables().articles, aujourdhui());
+    if (!sugg.length) return "";
+    return `<div class="racheter"><div class="lab">${T("ajout.racheter")}</div>
+    <div class="puces">${sugg.map((s) => `<button class="puce" data-a="choisirArticle" data-id="${h(s.articleId)}" aria-label="${T("ajout.racheter.aria", { article: article(s.articleId)?.nom ?? "", jours: s.depuis })}">${h(article(s.articleId)?.nom ?? "")}</button>`).join("")}</div></div>`;
+  }
+  function changerMagasin(ancien, nouveau) {
+    for (const r of tables().recus.filter((x) => !x.supprime && normaliser(String(x.magasin ?? "").trim()) === normaliser(ancien))) {
+      depot.modifier("recus", { id: r.id, magasin: nouveau });
+    }
+    if (!depot.magasinsActifs) return planifierSynchro();
+    const ligneAncien = ligneMagasin(ancien);
+    const ligneNouveau = (tables().magasins ?? []).find((m) => !m.supprime && m.id !== ligneAncien?.id && normaliser(m.nom) === normaliser(nouveau));
+    if (ligneNouveau) {
+      if (ligneAncien) depot.modifier("magasins", { id: ligneAncien.id, supprime: true });
+    } else if (ligneAncien) depot.modifier("magasins", { id: ligneAncien.id, nom: nouveau });
+    else depot.modifier("magasins", { id: identifiant(), nom: nouveau });
+    planifierSynchro();
+  }
+  function retourMagasins() {
+    aller({ nom: "magasins" });
   }
   function dernierPrixListe(articleId, unite) {
     if (!afficherPrix) return "";
@@ -2016,8 +2227,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       <button class="btn danger" data-a="supprimerCourse">${T("achats.supprimer.valider")}</button></div>
   </div></div>`;
   }
-  function periodeSuivi(ref) {
-    const p = filtres.periode ?? `mois:${ref}`;
+  function periodeSuivi(ref, p = filtres.periode ?? `mois:${ref}`) {
+    if (p.startsWith("sel:")) {
+      const mois = p.slice(4).split(",").filter(Boolean).sort();
+      const libelle = mois.length <= 2 ? mois.map((m) => moisLisible(m)).join(", ") : t("suivi.periode.selection", { n: mois.length });
+      return { debut: mois[0], fin: mois[mois.length - 1], mois: new Set(mois), libelle, unMois: false };
+    }
     if (p.startsWith("mois:")) {
       const m = p.slice(5);
       return { debut: m, fin: m, libelle: moisLisible(m), unMois: true, defaut: !filtres.periode };
@@ -2034,6 +2249,31 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       return { debut: `${a}-${m1}`, fin: `${a}-${m3}`, libelle: t("suivi.periode.trimestre", { n: q, annee: a }), unMois: false };
     }
     return { debut: null, fin: null, libelle: t("suivi.tout"), unMois: false };
+  }
+  var dansPeriode = (m, periode) => (!periode.debut || m >= periode.debut) && (!periode.fin || m <= periode.fin) && (!periode.mois || periode.mois.has(m));
+  var MOIS12 = Array.from({ length: 12 }, (_, k) => String(k + 1).padStart(2, "0"));
+  var moisDeTrimestre = (a, q) => [0, 1, 2].map((k) => `${a}-${String(3 * q - 2 + k).padStart(2, "0")}`);
+  function anneesSuivi(ref) {
+    return [.../* @__PURE__ */ new Set([Number(ref.slice(0, 4)), ...Object.keys(depensesParMois(achatsVisibles(), recusVisibles())).map((m) => Number(m.slice(0, 4)))])].sort((a, b) => b - a);
+  }
+  function moisCoches(p, annees) {
+    if (p === "tout") return new Set(annees.flatMap((a) => MOIS12.map((m) => `${a}-${m}`)));
+    const per = periodeSuivi("", p);
+    if (per.mois) return new Set(per.mois);
+    const out = /* @__PURE__ */ new Set();
+    for (const a of annees) for (const m of MOIS12) if (dansPeriode(`${a}-${m}`, per)) out.add(`${a}-${m}`);
+    return out;
+  }
+  function periodeDeMois(coches, annees) {
+    const tous = annees.flatMap((a) => MOIS12.map((m) => `${a}-${m}`));
+    if (tous.every((m) => coches.has(m))) return "tout";
+    const liste2 = [...coches].sort();
+    if (liste2.length === 1) return `mois:${liste2[0]}`;
+    for (const a of annees) {
+      if (liste2.length === 12 && MOIS12.every((m) => coches.has(`${a}-${m}`))) return `A${a}`;
+      for (const q of [1, 2, 3, 4]) if (liste2.length === 3 && moisDeTrimestre(a, q).every((m) => coches.has(m))) return `T${a}-${q}`;
+    }
+    return `sel:${liste2.join(",")}`;
   }
   function anneeDe(p) {
     const m = /(\d{4})/.exec(p ?? "");
@@ -2067,7 +2307,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     const exact = trouves.some((a) => normaliser(a.nom) === normaliser(q));
     const lignes = trouves.map(
       (a) => `<button class="choix" data-a="choisirArticle" data-id="${h(a.id)}">
-        <span class="txt"><span class="nom">${h(a.nom)}</span><span class="petit">${h(rubrique(a.rubriqueId)?.nom ?? "")}</span></span>
+        <span class="txt"><span class="nom">${h(a.nom)}</span><span class="petit">${rubrique(a.rubriqueId) ? `${ico(rubrique(a.rubriqueId))} ` : ""}${h(rubrique(a.rubriqueId)?.nom ?? "")}</span></span>
         ${dansListe.has(a.id) ? `<span class="info">${T("ajout.recherche.deja")}</span>` : ""}</button>`
     ).join("");
     const nom = majusculeInitiale(String(q).replace(/\s+/g, " ").trim());
@@ -2173,7 +2413,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     ajout() {
       const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape === "rubrique" ? 1 : vue.etape })}</span>`;
       if (vue.etape === "rubrique") {
-        return `${barre(t("rubrique.nouvelle.titre"), etape)}
+        return `${barre(t("rubrique.nouvelle.titre"), vue.creer ? etape : "")}
         <main class="corps">
           <label class="champ"><span>${T("rubrique.nouvelle.nom")}</span>
             <input id="nouvelle-rubrique" data-champ="saisieRubrique" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"
@@ -2185,10 +2425,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           ${alerteErreur()}
         </main>
         <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
-          <button class="btn principal" data-a="creerRubrique">${T("commun.suivant")}</button></footer>`;
+          <button class="btn principal" data-a="creerRubrique">${T(vue.creer ? "commun.suivant" : "rubrique.nouvelle.creer")}</button></footer>`;
       }
       if (vue.etape === 1) {
-        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}">${ico(r)}<span>${h(r.nom)}</span></button>`).join("");
+        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}" ${articlesDe(r.id) || vue.creer ? "" : 'data-appui-long="supprimerRubrique"'}>${ico(r)}<span>${h(r.nom)}</span></button>`).join("");
         const nouvelle = `<button class="carte nouvelle" data-a="nouvelleRubrique">${T("rubrique.nouvelle.tuile")}</button>`;
         if (vue.creer) {
           return `${barre(t("ajout.creer.titre", { article: vue.creer }), etape)}
@@ -2202,8 +2442,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
             <input id="recherche" data-champ="recherche" aria-label="${T("ajout.recherche")}" type="search" enterkeyhint="search" autocomplete="off"
               placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>
           <div id="resultats" ${q.trim() ? "" : "hidden"}>${resultatsRecherche(q)}</div>
-          <div class="grille" id="grille-rubriques" ${q.trim() ? "hidden" : ""}>${cartes}${nouvelle}</div>
+          <div class="grille-zone" id="grille-rubriques" ${q.trim() ? "hidden" : ""}>${racheter()}<div class="grille">${cartes}${nouvelle}</div></div>
         </main>
+        ${bandeau()}
         <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
       }
       if (vue.etape === 2) {
@@ -2256,14 +2497,13 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     valider() {
       const etape = `<span class="aide">${T("valider.etape", { n: vue.etape })}</span>`;
       if (vue.etape === 1) {
-        const puces = magasinsConnus(tables().recus).slice(0, 4).map((m) => {
+        const puces = lesMagasins().slice(0, 4).map((m) => {
           const on = normaliser(m) === normaliser(vue.magasin);
           return `<button class="puce ${on ? "on" : ""}" data-a="choisirMagasin" data-id="${h(m)}" aria-pressed="${on}">${h(m)}</button>`;
         }).join("");
         return `${barre(t(vue.recuSeul ? "recu.seul.titre" : "valider.titre"), vue.recuSeul ? "" : etape)}${etat()}
         <main class="corps">
-          <label class="champ"><span>${T("valider.date")}</span>
-            <input id="date" data-champ="date" type="date" max="${aujourdhui()}" value="${h(vue.date ?? "")}"></label>
+          ${champDate()}
           <label class="champ"><span>${T("valider.magasin")}</span>
             <input id="magasin" data-champ="magasin" type="text" autocomplete="off" autocapitalize="words" maxlength="60" enterkeyhint="next" value="${h(vue.magasin ?? "")}"></label>
           ${puces ? `<div class="puces">${puces}</div>` : ""}
@@ -2415,7 +2655,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const periode = periodeSuivi(ref);
       const base = { achats: achatsVisibles(), recus: recusVisibles(), articles: tables().articles };
       const sansPeriode = filtrerSuivi(base, { rubriqueId: filtres.rubriqueId, magasin: filtres.magasin, articleId: filtres.articleId });
-      const avecPeriode = filtrerSuivi(base, { ...filtres, debut: periode.debut, fin: periode.fin });
+      const avecPeriode = filtrerSuivi(base, { ...filtres, debut: periode.debut, fin: periode.fin, mois: periode.mois });
       const pourPrix = periode.defaut ? sansPeriode : avecPeriode;
       const segments = ["mois", "rubriques", "magasins", "prix"].map((o) => `<button data-a="ongletSuivi" data-id="${o}" aria-pressed="${o === onglet}" class="${o === onglet ? "on" : ""}">${T(`suivi.onglet.${o}`)}</button>`).join("");
       const toutesDepenses = depensesParMois(base.achats, base.recus);
@@ -2428,7 +2668,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const fin = periode.fin && periode.fin < ref ? periode.fin : ref;
         const mois = moisRecents(fin, 6);
         const avant = mois[4];
-        const total = Object.entries(parMois).filter(([m]) => (!periode.debut || m >= periode.debut) && (!periode.fin || m <= periode.fin)).reduce((acc, [, v]) => ({ centimes: acc.centimes + v.centimes, sansPrix: acc.sansPrix + v.sansPrix }), { centimes: 0, sansPrix: 0 });
+        const total = Object.entries(parMois).filter(([m]) => dansPeriode(m, periode)).reduce((acc, [, v]) => ({ centimes: acc.centimes + v.centimes, sansPrix: acc.sansPrix + v.sansPrix }), { centimes: 0, sansPrix: 0 });
         const notes = [];
         if (periode.unMois && parMois[avant]) {
           const ecart = total.centimes - parMois[avant].centimes;
@@ -2442,7 +2682,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           const v = valeurs[i];
           const x = 8 + i * 54;
           const hBar = v / haut * 118;
-          const dans = (!periode.debut || m >= periode.debut) && (!periode.fin || m <= periode.fin);
+          const dans = dansPeriode(m, periode);
           const fond = dans ? "var(--principal)" : "var(--barre-passee)";
           const valeur = v ? `<text x="${x + 18}" y="${(136 - hBar).toFixed(1)}" text-anchor="middle">${h(montantSaisie(v / 100))}</text>` : "";
           return `${v ? `<rect x="${x}" y="${(142 - hBar).toFixed(1)}" width="36" height="${hBar.toFixed(1)}" rx="4" fill="${fond}"/>` : `<rect x="${x}" y="140" width="36" height="2" fill="var(--trait)"/>`}
@@ -2504,12 +2744,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           return [`mois:${m}`, majusculeInitiale(moisNom(m))];
         })
       ];
-      const selectPeriode = `<div class="annee-l"><span class="lab">${T("suivi.filtres.annee")}</span>
-        <span class="pager"><button class="icone" data-a="anneeFiltre" data-id="-1" aria-label="${T("suivi.filtres.annee_prec")}" ${i <= 0 || choisie === "tout" ? "disabled" : ""}>${T("suivi.filtres.fleche_prec")}</button>
-        <b class="annee">${choisie === "tout" ? h(t("suivi.periode.toutes_court")) : annee}</b>
-        <button class="icone" data-a="anneeFiltre" data-id="1" aria-label="${T("suivi.filtres.annee_suiv")}" ${i >= annees.length - 1 || choisie === "tout" ? "disabled" : ""}>${T("suivi.filtres.fleche_suiv")}</button></span></div>
-      <label class="champ"><span>${T("suivi.filtres.periode")}</span>
-      <select data-filtre="periode">${periodes.map(([v, nom]) => `<option value="${h(v)}" ${v === choisie ? "selected" : ""}>${h(nom)}</option>`).join("")}</select></label>`;
+      void annee;
+      void i;
+      void periodes;
+      const selectPeriode = `<div class="champ"><span id="periode-lab">${T("suivi.filtres.periode")}</span>
+      <button class="paire rangee choix-periode" data-a="ouvrirPeriode" aria-labelledby="periode-lab periode-val">
+        <span id="periode-val">${h(choisie === "tout" ? t("suivi.periode.toutes") : periodeSuivi(ref, choisie).libelle)}</span><span class="chev" aria-hidden="true">\u203A</span></button></div>`;
       const options = (liste2, choisi, tous) => `<option value="">${h(tous)}</option>${liste2.map(([v, nom]) => `<option value="${h(v)}" ${v === choisi ? "selected" : ""}>${h(nom)}</option>`).join("")}`;
       const rubriques2 = rubriquesTriees().map((r) => [r.id, `${iconeRubrique(r)} ${r.nom}`]);
       const magasins = magasinsConnus(recusVisibles()).map((m) => [m, m]);
@@ -2532,7 +2772,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const achats2 = achatsVisibles();
       const toute = evolutionPrix(achats2, vue.articleId);
       const unite = toute.length ? toute[toute.length - 1].unite : a?.unite ?? "piece";
-      const serie = toute.filter((p) => p.unite === unite);
+      const serie = evolutionPrix(achats2, vue.articleId, { payesSeulement: true }).filter((p) => p.unite === unite);
+      const nEstimes = toute.filter((p) => p.unite === unite).length - serie.length;
       const stats = statsPrix(serie);
       let graph = "";
       if (stats) {
@@ -2543,12 +2784,13 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const x = (i) => serie.length === 1 ? 180 : 56 + i * 260 / (serie.length - 1);
         const points = serie.map((p, i) => `${x(i).toFixed(1)},${y(p.centimes).toFixed(1)}`).join(" ");
         const reperes = [stats.min, stats.max].filter((v, i, t2) => t2.indexOf(v) === i);
+        const yTexte = (v) => v === stats.max && reperes.length > 1 ? Math.min(y(v) + 5, y(stats.min) + 5 - 18) : y(v) + 5;
         graph = `<svg viewBox="0 0 332 170" role="img" aria-label="${T("article.graph", { article: a?.nom ?? "" })}">
-        ${reperes.map((v) => `<line x1="52" x2="330" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--trait)"/><text x="0" y="${(y(v) + 5).toFixed(1)}" class="axe">${h(montantSaisie(v / 100))}</text>`).join("")}
+        ${reperes.map((v) => `<line x1="52" x2="330" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--trait)"/><text x="0" y="${yTexte(v).toFixed(1)}" class="axe">${h(montantSaisie(v / 100))}</text>`).join("")}
         <polyline points="${points}" fill="none" stroke="var(--principal)" stroke-width="3" stroke-linejoin="round"/>
         ${serie.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.centimes).toFixed(1)}" r="5" fill="var(--principal)"/>`).join("")}
         <text x="${x(0).toFixed(1)}" y="160" text-anchor="${serie.length === 1 ? "middle" : "start"}" class="axe">${h(jourCourt(serie[0].date))}</text>
-        ${serie.length > 1 ? `<text x="330" y="160" text-anchor="end" class="axe">${h(jourCourt(serie[serie.length - 1].date))}</text>` : ""}
+        ${serie.length > 1 && serie[serie.length - 1].date !== serie[0].date ? `<text x="330" y="160" text-anchor="end" class="axe">${h(jourCourt(serie[serie.length - 1].date))}</text>` : ""}
       </svg>`;
       }
       const recuDe = new Map(recusVisibles().map((r) => [r.id, r]));
@@ -2560,14 +2802,14 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <span class="petit ${pu === null ? "manque" : ""}">${h(pu === null ? et(q, t("prix.manquant")) : x.fiabilite === "estime" ? et(et(q, euros(enCentimes(x.prixPaye))), t("suivi.estime")) : et(q, euros(enCentimes(x.prixPaye))))}</span></span>
           <b>${pu === null ? T("prix.manquant.court") : h(prixUnitaireLisible(pu, x.unite))}</b></div>`;
       }).join("");
-      const magasins = prixParMagasin(achats2, recusVisibles(), vue.articleId, unite);
+      const magasins = prixParMagasin(achats2.filter((x) => x.fiabilite !== "estime"), recusVisibles(), vue.articleId, unite);
       const parMagasin = magasins.length > 1 ? `<p class="petit par-magasin"><span>${T("article.par_magasin")} :</span> ${magasins.map((m, i) => `<span class="mp ${i === 0 ? "baisse" : ""}">${h(t("article.magasin_prix", { magasin: m.magasin, prix: euros(m.unitaire) }))}</span>`).join(" ")}</p>` : "";
       const chiffres = stats ? `<div class="mini3"><span><span class="petit">${T("article.bas")}</span><b>${h(euros(stats.min))}</b></span>
           <span><span class="petit">${T("article.haut")}</span><b>${h(euros(stats.max))}</b></span>
           <span><span class="petit">${T("article.dernier")}</span><b>${h(euros(stats.dernier))}</b></span></div>` : "";
       return `${barre(a?.nom ?? "", `<span class="aide">${h(t("prix.unitaire", { prix: "\u20AC", unite: t(`unite.${unite}`) }))}</span>`)}${etat()}
       <main class="corps">
-        ${stats ? `<div class="box"><div class="graph">${graph}</div>${chiffres}${parMagasin}</div>` : ""}
+        ${stats ? `<div class="box"><div class="graph">${graph}</div>${chiffres}${parMagasin}${nEstimes ? `<p class="petit estimes-exclus">${T(nEstimes === 1 ? "article.estimes_exclus.un" : "article.estimes_exclus.plusieurs", { n: nEstimes })}</p>` : ""}</div>` : ""}
         <div class="box">${lignes}</div>
       </main>
       ${bandeau()}
@@ -2640,21 +2882,23 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const ligne = (cle, valeur, classe = "") => `<div class="paire ${classe}"><span>${T(cle)}</span><span class="valeur">${h(valeur)}</span></div>`;
       const attente = depot.aEnvoyer();
       const choix = ["auto", "clair", "sombre"].map((a) => `<button data-a="apparence" data-id="${a}" role="radio" aria-checked="${apparence === a}" class="${apparence === a ? "on" : ""}">${T(`reglages.apparence.${a}`)}</button>`).join("");
-      const sauvegarde = estAdmin() ? `<div class="box"><button class="paire rangee ${copieAncienne() ? "alerte-texte" : ""}" data-a="ouvrirSauvegarde">
+      const ligneRubriques = `<button class="paire rangee" data-a="ouvrirRubriques"><span>${T("reglages.rubriques")}</span>
+          <span class="valeur">${h(nombreLisible(rubriquesTriees().length))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
+      const sauvegarde = estAdmin() ? `<div class="box">${ligneRubriques}<button class="paire rangee ${copieAncienne() ? "alerte-texte" : ""}" data-a="ouvrirSauvegarde">
           <span>${T("reglages.sauvegarde")}</span>
           <span class="valeur">${h(depot.derniereCopie ? dateHeureLisible(depot.derniereCopie) : t("reglages.copie.jamais"))}</span>
-          <span class="chev" aria-hidden="true">\u203A</span></button></div>` : "";
-      return `${barre(t("reglages.titre"))}${etat()}
+          <span class="chev" aria-hidden="true">\u203A</span></button>
+          <button class="paire rangee" data-a="ouvrirMagasins"><span>${T("reglages.magasins")}</span>
+          <span class="valeur">${h(nombreLisible(lesMagasins().length))}</span><span class="chev" aria-hidden="true">\u203A</span></button></div>` : "";
+      return `${barre(t("reglages.titre"), `<span class="aide qui-connecte" aria-label="${T("reglages.prenom")} ${h(depot.config?.prenom ?? "")}">${h(depot.config?.prenom ?? "")}</span>`)}${etat()}
       <main class="corps">
         <div class="box">
-          ${ligne("reglages.prenom", depot.config?.prenom ?? "")}
           ${attente ? ligne("reglages.attente", nombreLisible(attente)) : ""}
-        </div>
-        <div class="box"><div class="titre-box" id="apparence-titre">${T("reglages.apparence")}</div>
+          <div class="titre-box ${attente ? "sep" : ""}" id="apparence-titre">${T("reglages.apparence")}</div>
           <div class="segments" role="radiogroup" aria-labelledby="apparence-titre">${choix}</div>
           <button class="paire rangee bascule" data-a="basculerPrix" role="switch" aria-checked="${afficherPrix}">
             <span>${T("reglages.prix_liste")}</span><span class="valeur">${T(afficherPrix ? "reglages.prix_liste.oui" : "reglages.prix_liste.non")}</span></button></div>
-        ${sauvegarde}
+        ${sauvegarde || `<div class="box">${ligneRubriques}</div>`}
         ${outilsVisibles ? `<div class="rangee-btn"><button class="btn secondaire" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>
               <button class="btn secondaire" data-a="codes">${T("reglages.codes.titre")}</button></div>` : `<button class="btn secondaire large" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>`}
         ${alerteErreur()}
@@ -2664,6 +2908,93 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ${bandeau()}
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         ${depot.exemple ? `<button class="btn secondaire etire" data-a="quitterExemple">${T("reglages.exemple.quitter")}</button>` : `<button class="btn secondaire etire" data-a="demanderDeconnexion">${T("reglages.deconnecter")}</button>`}</footer>`;
+    },
+    // Période : arbre années › trimestres › mois, à cocher (plusieurs mois possibles).
+    periode() {
+      const annees = vue.annees;
+      const coches = new Set(vue.coches);
+      const etat2 = (mois) => {
+        const n = mois.filter((m) => coches.has(m)).length;
+        return n === 0 ? "false" : n === mois.length ? "true" : "mixed";
+      };
+      const ouvert = (cle) => vue.ouverts.includes(cle);
+      const ligne = (cle, niveau, libelle, mois, enfants) => {
+        const e = etat2(mois);
+        const fleche = enfants ? `<button class="icone pli" data-a="plierPeriode" data-id="${cle}" aria-expanded="${ouvert(cle)}" aria-label="${T(ouvert(cle) ? "suivi.periode.replier" : "suivi.periode.deplier", { periode: libelle })}">${ouvert(cle) ? "\u2212" : "+"}</button>` : niveau ? '<span class="pli"></span>' : "";
+        return `<div class="noeud n${niveau}">${fleche}<button class="coche-p" role="checkbox" aria-checked="${e}" data-a="cocherPeriode" data-id="${cle}">
+        <span class="case-p ${e === "true" ? "on" : e === "mixed" ? "partiel" : ""}" aria-hidden="true"></span><span>${h(libelle)}</span></button></div>`;
+      };
+      const tous = annees.flatMap((a) => MOIS12.map((m) => `${a}-${m}`));
+      let arbre = ligne("tout", 0, t("suivi.periode.toutes"), tous, false);
+      for (const a of annees) {
+        const moisA = MOIS12.map((m) => `${a}-${m}`);
+        arbre += ligne(`A${a}`, 1, String(a), moisA, true);
+        if (!ouvert(`A${a}`)) continue;
+        for (const q of [1, 2, 3, 4]) {
+          const moisT = moisDeTrimestre(a, q);
+          arbre += ligne(`T${a}-${q}`, 2, t("suivi.periode.trimestre", { n: q, annee: a }), moisT, true);
+          if (!ouvert(`T${a}-${q}`)) continue;
+          for (const m of moisT) arbre += ligne(`M${m}`, 3, moisLisible(m), [m], false);
+        }
+      }
+      return `${barre(t("suivi.periode.titre"))}
+      <main class="corps"><div class="box arbre">${arbre}</div>${alerteErreur()}</main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="validerPeriode">${T("suivi.periode.valider")}</button></footer>`;
+    },
+    // Rubriques (28/11) : nombre d'articles ; une rubrique vide se supprime (avec « Annuler »).
+    rubriques() {
+      const lignes = rubriquesTriees().map((r) => {
+        const n = articlesDe(r.id);
+        return `<div class="paire rubrique-r">${ico(r)}<span class="nom">${h(r.nom)}</span>
+          ${n ? `<span class="valeur">${T(n === 1 ? "rubriques.articles.un" : "rubriques.articles.plusieurs", { n })}</span>` : `<button class="lien-btn danger" data-a="supprimerRubrique" data-id="${h(r.id)}" aria-label="${T("rubriques.supprimer.aria", { rubrique: r.nom })}">${T("rubriques.supprimer")}</button>`}</div>`;
+      }).join("");
+      return `${barre(t("rubriques.titre"))}${etat()}
+      <main class="corps">
+        <div class="box">${lignes}</div>
+        <p class="petit">${T("rubriques.aide")}</p>
+      </main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="nouvelleRubriqueReglages">${T("rubriques.nouvelle")}</button></footer>`;
+    },
+    // Magasins (administrateur, 0.13) : liste, puis renommer ou fusionner.
+    magasins() {
+      const n = coursesParMagasin(tables().recus);
+      const noms = [...lesMagasins()].sort((a, b) => a.localeCompare(b, "fr"));
+      const lignes = noms.map((m) => {
+        const c = n.get(normaliser(m)) ?? 0;
+        return `<button class="paire rangee" data-a="editerMagasin" data-id="${h(m)}"><span>${h(m)}</span>
+          <span class="valeur">${T(c === 1 ? "magasins.courses.un" : "magasins.courses.plusieurs", { n: c })}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
+      }).join("");
+      return `${barre(t("magasins.titre"))}${etat()}
+      <main class="corps">
+        ${noms.length ? `<div class="box">${lignes}</div>` : `<p class="aide centre">${T("magasins.aucun")}</p>`}
+        <p class="petit">${T("magasins.aide")}</p>
+      </main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+    },
+    // Un magasin : nouveau nom ; un nom déjà pris = fusion, confirmée.
+    magasin() {
+      const n = coursesParMagasin(tables().recus).get(normaliser(vue.magasinNom)) ?? 0;
+      const cible = vue.fusionVers;
+      const confirmer = cible ? `<div class="alerte" role="status"><b>${T("magasins.fusion.titre")}</b>${T(n === 1 ? "magasins.fusion.texte.un" : "magasins.fusion.texte.plusieurs", {
+        n,
+        magasin: vue.magasinNom,
+        cible
+      })}</div>` : "";
+      return `${barre(vue.magasinNom)}${etat()}
+      <main class="corps">
+        <label class="champ"><span>${T("magasins.nom")}</span>
+          <input id="nom-magasin" data-champ="saisieMagasin" type="text" autocomplete="off" autocapitalize="words" maxlength="60" enterkeyhint="done"
+            value="${h(vue.saisieMagasin ?? vue.magasinNom)}"></label>
+        <p class="petit">${T(n === 1 ? "magasins.courses_touchees.un" : "magasins.courses_touchees.plusieurs", { n })}</p>
+        ${confirmer}
+        ${alerteErreur()}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        ${cible ? `<button class="btn principal" data-a="fusionnerMagasin">${T("magasins.fusionner")}</button>` : `<button class="btn principal" data-a="renommerMagasin">${T("commun.enregistrer")}</button>`}</footer>`;
     },
     // Sauvegarde (administrateur) : dernière copie, copier maintenant, restaurer, vérifier la base.
     sauvegarde() {
@@ -2757,7 +3088,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     }
   };
-  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion", "restaurer"]);
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "magasin", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion", "restaurer"]);
   function rendre() {
     if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
     racine.dataset.ecran = vue.nom + (vue.etape ?? "");
@@ -2891,6 +3222,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       }
       aller({ nom: "ajout", etape: 2, rubriqueId: id });
     },
+    supprimerRubrique({ id }) {
+      const r = rubrique(id);
+      if (!r || articlesDe(id)) return;
+      proposerSuppression("rubriques", id, t("rubrique.supprimee", { rubrique: r.nom }), 5e3);
+      rendre();
+    },
+    ouvrirRubriques() {
+      aller({ nom: "rubriques" });
+    },
+    nouvelleRubriqueReglages() {
+      aller({ nom: "ajout", etape: "rubrique", depuisReglages: true });
+    },
     nouvelleRubrique() {
       aller({ nom: "ajout", etape: "rubrique", saisieRubrique: "", creer: vue.creer ?? null });
     },
@@ -2906,7 +3249,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         vue = { nom: "ajout", etape: 2, rubriqueId: r.id, saisie: vue.creer, viaRecherche: vue.creer };
         return actions.validerNom();
       }
-      aller({ nom: "ajout", etape: 2, rubriqueId: r.id });
+      annoncer(t("rubrique.creee", { rubrique: r.nom }));
+      aller(vue.depuisReglages ? { nom: "rubriques" } : { nom: "ajout", etape: 1 });
     },
     choisirIcone({ id }) {
       const champ = racine.querySelector("#nouvelle-rubrique");
@@ -3024,6 +3368,41 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     effacerFiltres() {
       aller({ ...vue, f: { periode: null, rubriqueId: null, magasin: null, articleId: null } });
     },
+    ouvrirPeriode() {
+      const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
+      const annees = anneesSuivi(ref);
+      const p = vue.f.periode ?? `mois:${ref}`;
+      const coches = moisCoches(p, annees);
+      const ouverts = [];
+      for (const a of annees) {
+        const n = MOIS12.filter((m) => coches.has(`${a}-${m}`)).length;
+        if (n && n < 12) {
+          ouverts.push(`A${a}`);
+          for (const q of [1, 2, 3, 4]) {
+            const k = moisDeTrimestre(a, q).filter((m) => coches.has(m)).length;
+            if (k && k < 3) ouverts.push(`T${a}-${q}`);
+          }
+        }
+      }
+      if (!ouverts.length) ouverts.push(`A${annees[0]}`);
+      aller({ nom: "periode", retourFiltres: vue, annees, coches: [...coches], ouverts });
+    },
+    plierPeriode({ id }) {
+      const ouverts = vue.ouverts.includes(id) ? vue.ouverts.filter((x) => x !== id) : [...vue.ouverts, id];
+      aller({ ...vue, ouverts });
+    },
+    cocherPeriode({ id }) {
+      const mois = id === "tout" ? vue.annees.flatMap((a) => MOIS12.map((m) => `${a}-${m}`)) : id.startsWith("A") ? MOIS12.map((m) => `${id.slice(1)}-${m}`) : id.startsWith("T") ? moisDeTrimestre(id.slice(1, 5), Number(id.slice(-1))) : [id.slice(1)];
+      const coches = new Set(vue.coches);
+      const tousCoches = mois.every((m) => coches.has(m));
+      for (const m of mois) tousCoches ? coches.delete(m) : coches.add(m);
+      aller({ ...vue, coches: [...coches] });
+    },
+    validerPeriode() {
+      if (!vue.coches.length) return montrerErreur("periode_vide");
+      const r = vue.retourFiltres;
+      aller({ ...r, f: { ...r.f, periode: periodeDeMois(new Set(vue.coches), vue.annees) } });
+    },
     anneeFiltre({ id }) {
       const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
       const actuelle = vue.f.periode ?? `mois:${ref}`;
@@ -3061,7 +3440,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         etape: 1,
         recuSeul: true,
         date: aujourdhui(),
-        magasin: magasinsConnus(tables().recus)[0] ?? "",
+        magasin: lesMagasins()[0] ?? "",
         lignes: [],
         prix: {},
         photo: null,
@@ -3079,6 +3458,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (total === null && !vue.photo) return montrerErreur("recu_vide");
       const recuId = identifiant();
       depot.modifier("recus", { id: recuId, date: vue.date, magasin, total, photoId: null });
+      noterMagasin(magasin);
       if (vue.photo) depot.ajouterPhoto(recuId, vue.photo);
       planifierSynchro(300);
       aller({ nom: "fini", resume: { recuSeul: true, total: total === null ? null : enCentimes(total) } });
@@ -3090,7 +3470,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         return (ordre.get(ax.rubriqueId) ?? 99) - (ordre.get(ay.rubriqueId) ?? 99) || parNom(ax, ay);
       }).map((l) => l.id);
       if (!ids.length) return;
-      aller({ nom: "valider", etape: 1, date: aujourdhui(), magasin: magasinsConnus(tables().recus)[0] ?? "", lignes: ids, prix: {} });
+      aller({ nom: "valider", etape: 1, date: aujourdhui(), magasin: lesMagasins()[0] ?? "", lignes: ids, prix: {} });
     },
     choisirMagasin({ id }) {
       aller({ ...vue, magasin: id });
@@ -3137,6 +3517,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const recuId = identifiant();
       const ticket = lireMontant(vue.totalTicket);
       depot.modifier("recus", { id: recuId, date: vue.date, magasin: vue.magasin, total: Number.isNaN(ticket) ? null : ticket, photoId: null });
+      noterMagasin(vue.magasin);
       if (vue.photo) depot.ajouterPhoto(recuId, vue.photo);
       let centimes = 0;
       let sansPrix = 0;
@@ -3260,6 +3641,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         if (vue.etape === 3 && vue.recherche !== void 0 && vue.recherche !== null && !vue.viaRecherche)
           return aller({ nom: "ajout", etape: 1, recherche: vue.recherche });
         if (vue.etape === 3) return aller({ nom: "ajout", etape: 2, rubriqueId: vue.rubriqueId, depuis: vue.depuis, saisie: vue.saisie });
+        if (vue.etape === "rubrique" && vue.depuisReglages) return aller({ nom: "rubriques" });
         if (vue.etape === "rubrique") return aller({ nom: "ajout", etape: 1, creer: vue.creer ?? null, recherche: vue.recherche ?? "" });
         if (vue.etape === 1 && vue.creer) return aller({ nom: "ajout", etape: 1, recherche: vue.recherche ?? "" });
         if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
@@ -3270,12 +3652,14 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (vue.nom === "valider" && vue.recuSeul) return aller({ nom: "achats" });
       if (vue.nom === "article") return aller(vue.retourSuivi ?? { nom: "suivi", onglet: "prix" });
       if (vue.nom === "filtres") return aller(vue.retourSuivi ?? { nom: "suivi" });
+      if (vue.nom === "periode") return aller(vue.retourFiltres);
       if (vue.nom === "detail") return aller({ nom: "achats" });
       if (vue.nom === "achat" || vue.nom === "recu") return aller({ nom: "detail", recuId: vue.recuId });
       if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
       if (vue.nom === "restaurer" && vue.etape === 2) return aller({ ...vue, etape: 1 });
       if (vue.nom === "restaurer" || vue.nom === "verifier") return aller({ nom: estAdmin() || depot.exemple ? "sauvegarde" : "reglages" });
-      if (vue.nom === "sauvegarde") return aller({ nom: "reglages" });
+      if (vue.nom === "sauvegarde" || vue.nom === "magasins" || vue.nom === "rubriques") return aller({ nom: "reglages" });
+      if (vue.nom === "magasin") return vue.fusionVers ? aller({ ...vue, fusionVers: null }) : retourMagasins();
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
       aller({ nom: "liste" });
     },
@@ -3302,6 +3686,29 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       } catch {
       }
       rendre();
+    },
+    ouvrirMagasins() {
+      aller({ nom: "magasins" });
+    },
+    editerMagasin({ id }) {
+      aller({ nom: "magasin", magasinNom: id, saisieMagasin: id, fusionVers: null });
+    },
+    renommerMagasin() {
+      const nouveau = String(vue.saisieMagasin ?? "").replace(/\s+/g, " ").trim();
+      if (!nouveau) return montrerErreur("magasin_manquant");
+      if (nouveau === vue.magasinNom) return retourMagasins();
+      const autre = lesMagasins().find((m) => normaliser(m) === normaliser(nouveau) && normaliser(m) !== normaliser(vue.magasinNom));
+      if (autre) return aller({ ...vue, fusionVers: autre });
+      changerMagasin(vue.magasinNom, nouveau);
+      retourMagasins();
+    },
+    fusionnerMagasin() {
+      changerMagasin(vue.magasinNom, vue.fusionVers);
+      retourMagasins();
+    },
+    choisirDate({ id }) {
+      if (id === "autre") return aller({ ...vue, dateAutre: true });
+      aller({ ...vue, dateAutre: false, date: id === "hier" ? decalerJour(aujourdhui(), -1) : aujourdhui() });
     },
     ouvrirSauvegarde() {
       aller({ nom: "sauvegarde" });
@@ -3539,6 +3946,16 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   racine.addEventListener("input", (e) => {
     const champ = e.target.dataset?.champ;
     if (champ) vue[champ] = e.target.value;
+    if (champ === "date" && vue.nom === "valider") {
+      const zone = racine.querySelector("[data-date-ancienne]");
+      const auj = aujourdhui();
+      const jours = vue.date && vue.date <= auj ? joursEntre(vue.date, auj) : 0;
+      if (zone) {
+        zone.hidden = jours <= 30;
+        zone.textContent = t("valider.date.ancienne", { jours });
+      }
+    }
+    if (champ === "saisieMagasin" && vue.fusionVers) vue.fusionVers = null;
     if (champ === "saisie" && vue.nom === "ajout" && vue.etape === 2) {
       const q = normaliser(e.target.value);
       for (const b of racine.querySelectorAll(".choix[data-nom]")) b.hidden = Boolean(q) && !b.dataset.nom.includes(q);
