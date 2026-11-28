@@ -116,6 +116,41 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 @media (prefers-reduced-motion: no-preference) {
   .btn:active, .carte:active, .rond:active { transform: scale(0.98); }
 }
+
+/* Lot 3 : onglets, validation des courses, historique, détail */
+.nav { flex: none; display: flex; background: var(--box); border-top: 1px solid var(--trait); }
+.nav button { flex: 1; height: 56px; text-align: center; font-size: 15px; }
+.nav button[aria-current="page"] { font-weight: 700; box-shadow: inset 0 3px 0 var(--principal); }
+
+.petit { color: var(--aide); font-size: 15px; overflow-wrap: anywhere; }
+.manque, .petit.manque { color: var(--decision); }
+.hausse { color: var(--hausse); font-weight: 700; }
+.baisse { color: var(--principal); font-weight: 700; }
+
+.puces { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.puce { min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 22px; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--texte); font-size: 15px; overflow-wrap: anywhere; }
+.puce.on { background: var(--texte); color: #fff; font-weight: 700; }
+
+.achat-v { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 10px 6px 14px; }
+.achat-v .txt, .course .txt, .ligne-detail .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.prix { flex: none; width: 108px; height: 48px; border: 1.5px solid var(--texte); border-radius: 10px; background: var(--box); text-align: right; padding: 0 12px; font-variant-numeric: tabular-nums; }
+.total { flex: none; display: flex; justify-content: space-between; gap: var(--esp); padding: 0 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mois { flex: none; color: var(--aide); font-size: 15px; font-weight: 700; padding: 0 4px; }
+.course { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--esp); padding: 6px 14px; }
+.course .tot { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chev { flex: none; color: var(--aide); }
+
+.ligne-detail { display: flex; align-items: stretch; min-height: 64px; }
+.ligne-detail .detail { padding: 6px 4px 6px 14px; }
+.remettre { flex: none; width: 52px; min-height: 52px; display: grid; place-items: center; font-size: 26px; font-weight: 700; color: var(--principal); }
+
+.choix .info { flex: none; color: var(--aide); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.fini { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 24px; }
+.fini .ok { width: 64px; height: 64px; border-radius: 32px; background: var(--principal); display: grid; place-items: center; }
+.fini .ok::after { content: ""; width: 26px; height: 13px; border-left: 5px solid #fff; border-bottom: 5px solid #fff; transform: rotate(-45deg) translate(2px, -3px); }
+.fini span { color: var(--aide); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -204,7 +239,50 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   var provisoire_default = {
     "connexion.qui.titre": "Qui \xEAtes-vous ?",
     "test.connexion_qui": "Choix du pr\xE9nom apr\xE8s le code du foyer",
-    "erreur.membres_vides": "Aucun pr\xE9nom n'est enregistr\xE9 pour ce foyer. Pr\xE9venez la personne qui a install\xE9 l'appli."
+    "erreur.membres_vides": "Aucun pr\xE9nom n'est enregistr\xE9 pour ce foyer. Pr\xE9venez la personne qui a install\xE9 l'appli.",
+    "commun.et": "{a} \xB7 {b}",
+    "nav.liste": "Liste",
+    "nav.achats": "Achats",
+    "prix.unitaire": "{prix}/{unite}",
+    "prix.manquant": "prix manquant",
+    "prix.manquant.court": "\u2014",
+    "liste.valider": "Valider {n}",
+    "valider.titre": "Valider les courses",
+    "valider.etape": "{n} sur 2",
+    "valider.date": "Date",
+    "valider.magasin": "Magasin",
+    "valider.prix": "Prix pay\xE9 : {article}",
+    "valider.total": "Total",
+    "valider.enregistrer": "Enregistrer",
+    "valider.fini.titre": "Courses enregistr\xE9es",
+    "valider.fini.retour": "Retour \xE0 la liste",
+    "valider.manquants.un": "1 prix manquant",
+    "valider.manquants.plusieurs": "{n} prix manquants",
+    "achats.titre": "Achats",
+    "achats.mois": "{mois} \xB7 {total}",
+    "achats.course": "{date} \xB7 {magasin}",
+    "achats.articles.un": "1 article",
+    "achats.articles.plusieurs": "{n} articles",
+    "achats.sansprix": "{n} sans prix",
+    "achats.vide.titre": "Aucun achat pour l'instant.",
+    "achats.vide.aide": "En magasin, cochez les articles achet\xE9s, puis touchez \xAB Valider \xBB.",
+    "detail.remettre": "Remettre dans la liste : {article}",
+    "detail.remis": "Ajout\xE9 \xE0 la liste : {article}",
+    "detail.remis.double": "Ajout\xE9 \xE0 la liste, o\xF9 il \xE9tait d\xE9j\xE0 : {article}",
+    "detail.modifier": "Modifier l'achat : {article}",
+    "detail.hausse": "Hausse depuis l'achat pr\xE9c\xE9dent",
+    "detail.baisse": "Baisse depuis l'achat pr\xE9c\xE9dent",
+    "achat.prix": "Prix pay\xE9",
+    "achat.supprime": "Achat supprim\xE9 : {article}",
+    "ajout.jamais": "jamais achet\xE9",
+    "ajout.sansprix": "sans prix",
+    "test.valider_prix": "Validation de 4 articles coch\xE9s : saisie des prix",
+    "test.achats_historique": "Historique du Foyer Test, par course",
+    "test.achats_detail": "D\xE9tail d'une course : hausses et prix manquant",
+    "erreur.prix_invalide": "Ce prix n'est pas valable. Tapez un montant, par exemple 3,50.",
+    "erreur.magasin_manquant": "Indiquez le magasin.",
+    "erreur.date_manquante": "Indiquez la date des courses.",
+    "erreur.date_future": "Cette date est dans le futur. Indiquez la date des courses."
   };
 
   // src/textes.js
@@ -229,6 +307,35 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     const jour = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
     const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     return t("commun.date_heure", { date: jour, heure });
+  }
+  var euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+  var deuxDecimales = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function euros(centimes) {
+    return euro.format(centimes / 100);
+  }
+  function montantSaisie(euros2) {
+    return euros2 === null || euros2 === void 0 ? "" : deuxDecimales.format(euros2);
+  }
+  function ecartLisible(centimes) {
+    return (centimes > 0 ? "+" : "\u2212") + deuxDecimales.format(Math.abs(centimes) / 100);
+  }
+  function prixUnitaireLisible(centimes, unite) {
+    return t("prix.unitaire", { prix: euros(centimes), unite: t(`unite.${unite}`) });
+  }
+  var enDate = (jour) => {
+    const [a, m, j] = String(jour).split("-").map(Number);
+    return new Date(a, m - 1, j);
+  };
+  var majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  function jourCourt(jour) {
+    return enDate(jour).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+  }
+  function jourCourse(jour) {
+    const d = enDate(jour);
+    return `${majuscule(d.toLocaleDateString("fr-FR", { weekday: "short" }))} ${jourCourt(jour)}`;
+  }
+  function moisLisible(mois) {
+    return majuscule(enDate(`${mois}-01`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
   }
 
   // src/depot.js
@@ -456,6 +563,12 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 
   // src/modele.js
   var UNITES = ["kg", "L", "piece"];
+  function enCentimes(euros2) {
+    if (euros2 === null || euros2 === void 0 || euros2 === "") return null;
+    const n = Number(euros2);
+    if (!Number.isFinite(n)) return null;
+    return Math.round(n * 100);
+  }
   function normaliser(nom) {
     return String(nom ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   }
@@ -474,6 +587,69 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   function doublonArticle(articles2, nom, rubriqueId) {
     const cle = normaliser(nom);
     return articles2.find((a) => a.rubriqueId === rubriqueId && normaliser(a.nom) === cle) ?? null;
+  }
+  function prixUnitaireCentimes(achat) {
+    const prix = enCentimes(achat.prixPaye);
+    const q = Number(achat.quantite);
+    if (prix === null || !Number.isFinite(q) || q <= 0) return null;
+    return Math.round(prix / q);
+  }
+  var compte = (achat) => achat.valide === true && !achat.supprime;
+  function evolutionPrix(achats2, articleId) {
+    return achats2.filter((a) => compte(a) && a.articleId === articleId).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  }
+  function ecartPrixPrecedent(achats2, achat) {
+    const actuel = prixUnitaireCentimes(achat);
+    if (actuel === null) return null;
+    const avant = (a) => a.date < achat.date || a.date === achat.date && String(a.maj) < String(achat.maj);
+    let precedent = null;
+    for (const a of achats2) {
+      if (a.id === achat.id || !compte(a) || a.articleId !== achat.articleId || a.unite !== achat.unite || !avant(a)) continue;
+      if (prixUnitaireCentimes(a) === null) continue;
+      if (!precedent || a.date > precedent.date || a.date === precedent.date && String(a.maj) > String(precedent.maj)) precedent = a;
+    }
+    return precedent ? actuel - prixUnitaireCentimes(precedent) : null;
+  }
+  function courses(recus2, achats2) {
+    const parRecu = /* @__PURE__ */ new Map();
+    for (const a of achats2) {
+      if (!compte(a) || !a.recuId) continue;
+      if (!parRecu.has(a.recuId)) parRecu.set(a.recuId, []);
+      parRecu.get(a.recuId).push(a);
+    }
+    return recus2.filter((r) => !r.supprime && parRecu.has(r.id)).map((r) => {
+      const lignes = parRecu.get(r.id);
+      let centimes = 0;
+      let sansPrix = 0;
+      for (const a of lignes) {
+        const p = enCentimes(a.prixPaye);
+        if (p === null) sansPrix += 1;
+        else centimes += p;
+      }
+      return { recu: r, achats: lignes, centimes, sansPrix };
+    }).sort((x, y) => x.recu.date < y.recu.date ? 1 : x.recu.date > y.recu.date ? -1 : String(y.recu.maj).localeCompare(String(x.recu.maj)));
+  }
+  function magasinsConnus(recus2) {
+    const vus = /* @__PURE__ */ new Set();
+    const liste2 = [];
+    for (const r of [...recus2].filter((x) => !x.supprime).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) {
+      const nom = String(r.magasin ?? "").trim();
+      const cle = normaliser(nom);
+      if (!nom || vus.has(cle)) continue;
+      vus.add(cle);
+      liste2.push(nom);
+    }
+    return liste2;
+  }
+  function lireMontant(saisie) {
+    const propre = String(saisie ?? "").trim().replace(/\s|€/g, "").replace(",", ".");
+    if (propre === "") return null;
+    if (!/^\d{1,4}(\.\d{1,2})?$/.test(propre)) return NaN;
+    return Number(propre);
+  }
+  function dernierPrix(achats2, articleId) {
+    const serie = evolutionPrix(achats2, articleId);
+    return serie.length ? serie[serie.length - 1] : null;
   }
 
   // src/donnees-test.js
@@ -555,7 +731,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     // sert au cas « photographié deux fois »
     ["rc7", "2026-11-21", 16],
     // une ligne illisible, pas encore validée
-    ["rc8", "2026-11-28", 8]
+    ["rc8", "2026-11-26", 8]
     // total différent de la somme des lignes (7,50)
   ].map(([id, date, total]) => ({ id, date, magasin: "March\xE9 Test", total, photoId: null, maj: MAJ }));
   var achats = [
@@ -611,6 +787,21 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       donnees: foyerTest,
       ecran: { nom: "ajout", etape: 3, rubriqueId: "r1", articleId: "a01", quantite: "1", unite: "L" }
     },
+    {
+      code: "T-VALIDER-PRIX-001",
+      texte: "test.valider_prix",
+      donnees: foyerTest,
+      ecran: {
+        nom: "valider",
+        etape: 2,
+        date: "2026-11-27",
+        magasin: "March\xE9 Test",
+        lignes: ["l02", "l04", "l06", "l09"],
+        prix: { l02: "10,00", l04: "3,90", l06: "2,40" }
+      }
+    },
+    { code: "T-ACHATS-HISTO-001", texte: "test.achats_historique", donnees: foyerTest, ecran: { nom: "achats" } },
+    { code: "T-ACHATS-DETAIL-001", texte: "test.achats_detail", donnees: foyerTest, ecran: { nom: "detail", recuId: "rc5" } },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -629,7 +820,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   }
 
   // src/app.js
-  var VERSION = "0.2";
+  var VERSION = "0.3";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
@@ -666,6 +857,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   var erreurEcran = null;
   var enEnvoi = false;
   var annulation = null;
+  var annonce = null;
   var outilsVisibles = false;
   var dernierTapVersion = 0;
   var h = (texte) => String(texte ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -674,7 +866,21 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   var article = (id) => tables().articles.find((a) => a.id === id);
   var rubrique = (id) => tables().rubriques.find((r) => r.id === id);
   var rubriquesTriees = () => tables().rubriques.filter((r) => !r.supprime).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
-  var lignesVisibles = () => tables().liste.filter((l) => !l.supprime && l.id !== annulation?.id && article(l.articleId));
+  var enAttente = (table, id) => annulation?.table === table && annulation.id === id;
+  var lignesVisibles = () => tables().liste.filter((l) => !l.supprime && !enAttente("liste", l.id) && article(l.articleId));
+  var achatsVisibles = () => tables().achats.filter((a) => !enAttente("achats", a.id));
+  var et = (a, b) => t("commun.et", { a, b });
+  function aujourdhui() {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  var nombreArticles = (n) => t(n === 1 ? "achats.articles.un" : "achats.articles.plusieurs", { n });
+  function infoArticle(a) {
+    const dp = dernierPrix(tables().achats, a.id);
+    if (dp) return et(prixUnitaireLisible(dp.centimes, dp.unite), jourCourt(dp.date));
+    const achete = tables().achats.some((x) => compte(x) && x.articleId === a.id);
+    return et(t(`unite.${a.unite}`), t(achete ? "ajout.sansprix" : "ajout.jamais"));
+  }
   var parNom = (a, b) => normaliser(a.nom).localeCompare(normaliser(b.nom), "fr");
   function lireQuantite(saisie) {
     const propre = String(saisie ?? "").trim().replace(",", ".");
@@ -692,6 +898,38 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   }
   function alerteErreur() {
     return `<p class="erreur" role="alert" ${erreurEcran ? "" : "hidden"}>${erreurEcran ? T(erreurEcran) : ""}</p>`;
+  }
+  function nav(ici) {
+    const onglet = (id, cle) => `<button data-a="onglet" data-id="${id}" ${ici === id ? 'aria-current="page"' : ""}>${T(cle)}</button>`;
+    return `<nav class="nav">${onglet("liste", "nav.liste")}${onglet("achats", "nav.achats")}</nav>`;
+  }
+  function bandeau() {
+    if (annulation) {
+      return `<div class="bandeau" role="status"><span>${h(annulation.texte)}</span>
+      <button class="lien" data-a="annulerSuppression">${T("commun.annuler")}</button></div>`;
+    }
+    if (annonce) return `<div class="bandeau" role="status"><span>${h(annonce.texte)}</span></div>`;
+    return "";
+  }
+  function annoncer(texte) {
+    clearTimeout(annonce?.minuterie);
+    annonce = { texte, minuterie: setTimeout(() => {
+      annonce = null;
+      rendre();
+    }, 2500) };
+  }
+  function infoValider(ligne) {
+    const q = quantiteLisible(ligne.quantite, ligne.unite);
+    const prix = lireMontant(vue.prix?.[ligne.id]);
+    if (prix === null || Number.isNaN(prix)) return { texte: et(q, t("prix.manquant")), manque: prix === null };
+    const pu = prixUnitaireCentimes({ prixPaye: prix, quantite: ligne.quantite });
+    return { texte: et(q, prixUnitaireLisible(pu, ligne.unite)), manque: false };
+  }
+  function totalValider() {
+    return (vue.lignes ?? []).reduce((s, id) => {
+      const p = lireMontant(vue.prix?.[id]);
+      return p === null || Number.isNaN(p) ? s : s + enCentimes(p);
+    }, 0);
   }
   function ligneVersion() {
     return `<button class="version" data-a="version">${T("reglages.version", { version: VERSION, date: DATE_VERSION })}</button>
@@ -738,12 +976,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         }).join("");
         corps = `<div class="box">${blocs}</div>`;
       }
-      const bandeau = annulation ? `<div class="bandeau" role="status"><span>${T("modif.supprime", { article: annulation.nom })}</span>
-           <button class="lien" data-a="annulerSuppression">${T("commun.annuler")}</button></div>` : "";
+      const coches = lignes.filter((l) => l.etat === "achete").length;
+      const valider = coches ? `<button class="btn secondaire" data-a="valider">${T("liste.valider", { n: coches })}</button>` : "";
       return `${barre(t("liste.titre"), droite)}${etat()}
       <main class="corps">${corps}</main>
-      ${bandeau}
-      <footer class="bas"><button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button></footer>`;
+      ${bandeau()}
+      <footer class="bas">${valider}<button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button></footer>
+      ${nav("liste")}`;
     },
     ajout() {
       const etape = `<span class="aide">${T("ajout.etape", { n: vue.etape })}</span>`;
@@ -757,7 +996,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         const connus = tables().articles.filter((a) => !a.supprime && a.rubriqueId === vue.rubriqueId).sort(parNom);
         const liste2 = connus.length ? `<div class="box">${connus.map(
           (a) => `<button class="choix" data-a="choisirArticle" data-id="${h(a.id)}">
-                <span class="nom">${h(a.nom)}</span><span class="qte">${T(`unite.${a.unite}`)}</span></button>`
+                <span class="nom">${h(a.nom)}</span><span class="info">${h(infoArticle(a))}</span></button>`
         ).join("")}</div>` : `<p class="aide centre">${T("ajout.aucun")}</p>`;
         return `${barre(rubrique(vue.rubriqueId)?.nom ?? t("ajout.titre"), etape)}
         <main class="corps">
@@ -796,6 +1035,128 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="validerLigne">${T(vue.ligneId ? "modif.valider" : "ajout.valider")}</button></footer>`;
+    },
+    // Valider les courses : 1. date et magasin ; 2. prix payé par article.
+    valider() {
+      const etape = `<span class="aide">${T("valider.etape", { n: vue.etape })}</span>`;
+      if (vue.etape === 1) {
+        const puces = magasinsConnus(tables().recus).slice(0, 4).map((m) => {
+          const on = normaliser(m) === normaliser(vue.magasin);
+          return `<button class="puce ${on ? "on" : ""}" data-a="choisirMagasin" data-id="${h(m)}" aria-pressed="${on}">${h(m)}</button>`;
+        }).join("");
+        return `${barre(t("valider.titre"), etape)}${etat()}
+        <main class="corps">
+          <label class="champ"><span>${T("valider.date")}</span>
+            <input id="date" data-champ="date" type="date" max="${aujourdhui()}" value="${h(vue.date ?? "")}"></label>
+          <label class="champ"><span>${T("valider.magasin")}</span>
+            <input id="magasin" data-champ="magasin" type="text" autocomplete="off" autocapitalize="words" maxlength="60" enterkeyhint="next" value="${h(vue.magasin ?? "")}"></label>
+          ${puces ? `<div class="puces">${puces}</div>` : ""}
+          ${alerteErreur()}
+        </main>
+        <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+          <button class="btn principal" data-a="validerEtape1">${T("commun.suivant")}</button></footer>`;
+      }
+      const lignes = (vue.lignes ?? []).map((id) => tables().liste.find((l) => l.id === id)).filter(Boolean);
+      const blocs = lignes.map((l) => {
+        const a = article(l.articleId);
+        const info = infoValider(l);
+        return `<div class="achat-v">
+          <div class="txt"><span class="nom">${h(a?.nom ?? "")}</span><span class="petit ${info.manque ? "manque" : ""}" data-info="${h(l.id)}">${h(info.texte)}</span></div>
+          <input class="prix" data-prix="${h(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${T("valider.prix", { article: a?.nom ?? "" })}" value="${h(vue.prix?.[l.id] ?? "")}">
+        </div>`;
+      }).join("");
+      return `${barre(t("achats.course", { date: jourCourt(vue.date), magasin: vue.magasin }), etape)}${etat()}
+      <main class="corps">
+        <div class="box">${blocs}</div>
+        <div class="total"><span>${T("valider.total")}</span><span data-total>${h(euros(totalValider()))}</span></div>
+        ${alerteErreur()}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="enregistrerCourse">${T("valider.enregistrer")}</button></footer>`;
+    },
+    // Fin d'étape : un seul bouton.
+    fini() {
+      const { n, centimes, sansPrix } = vue.resume;
+      let resume = et(nombreArticles(n), euros(centimes));
+      if (sansPrix) resume = et(resume, t(sansPrix === 1 ? "valider.manquants.un" : "valider.manquants.plusieurs", { n: sansPrix }));
+      return `${barre(t("valider.titre"))}
+      <main class="corps"><div class="fini" role="status"><div class="ok" aria-hidden="true"></div>
+        <b>${T("valider.fini.titre")}</b><span>${h(resume)}</span></div></main>
+      <footer class="bas"><button class="btn principal" data-a="onglet" data-id="liste">${T("valider.fini.retour")}</button></footer>`;
+    },
+    // Historique par course, groupé par mois.
+    achats() {
+      const liste2 = courses(tables().recus, achatsVisibles());
+      let corps;
+      if (!liste2.length) {
+        corps = `<div class="vide"><b>${T("achats.vide.titre")}</b><span>${T("achats.vide.aide")}</span></div>`;
+      } else {
+        const mois = [];
+        for (const c of liste2) {
+          const cle = c.recu.date.slice(0, 7);
+          if (!mois.length || mois[mois.length - 1].cle !== cle) mois.push({ cle, courses: [] });
+          mois[mois.length - 1].courses.push(c);
+        }
+        corps = mois.map(({ cle, courses: cs }) => {
+          const total = cs.reduce((s, c) => s + c.centimes, 0);
+          const lignes = cs.map((c) => {
+            let resume = nombreArticles(c.achats.length);
+            if (c.sansPrix) resume = et(resume, t("achats.sansprix", { n: c.sansPrix }));
+            return `<button class="course" data-a="ouvrirCourse" data-id="${h(c.recu.id)}">
+                <span class="txt"><span>${T("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin })}</span><span class="petit">${h(resume)}</span></span>
+                <span class="tot">${h(euros(c.centimes))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
+          }).join("");
+          return `<h2 class="mois">${T("achats.mois", { mois: moisLisible(cle), total: euros(total) })}</h2><div class="box">${lignes}</div>`;
+        }).join("");
+      }
+      return `${barre(t("achats.titre"))}${etat()}
+      <main class="corps">${corps}</main>
+      ${bandeau()}
+      ${nav("achats")}`;
+    },
+    // Détail d'une course : prix payé, prix à l'unité, écart avec l'achat précédent ; « + » remet dans la liste.
+    detail() {
+      const tous = achatsVisibles();
+      const c = courses(tables().recus, tous).find((x) => x.recu.id === vue.recuId);
+      if (!c) return ecrans.achats();
+      const lignes = [...c.achats].sort((x, y) => parNom(article(x.articleId) ?? { nom: "" }, article(y.articleId) ?? { nom: "" })).map((a) => {
+        const nom = article(a.articleId)?.nom ?? "";
+        const q = quantiteLisible(a.quantite, a.unite);
+        const pu = prixUnitaireCentimes(a);
+        let info;
+        if (pu === null) info = `<span class="petit manque">${h(et(q, t("prix.manquant")))}</span>`;
+        else {
+          const ecart = ecartPrixPrecedent(tous, a);
+          const marque = ecart ? ` <span class="${ecart > 0 ? "hausse" : "baisse"}" title="${T(ecart > 0 ? "detail.hausse" : "detail.baisse")}">${h(ecartLisible(ecart))}</span>` : "";
+          info = `<span class="petit">${h(et(q, prixUnitaireLisible(pu, a.unite)))}${marque}</span>`;
+        }
+        const prix = pu === null ? `<span class="qte manque">${T("prix.manquant.court")}</span>` : `<span class="qte">${h(euros(enCentimes(a.prixPaye)))}</span>`;
+        return `<div class="ligne-detail">
+          <button class="detail" data-a="ouvrirAchat" data-id="${h(a.id)}" aria-label="${T("detail.modifier", { article: nom })}">
+            <span class="txt"><span class="nom">${h(nom)}</span>${info}</span>${prix}</button>
+          <button class="remettre" data-a="remettre" data-id="${h(a.id)}" aria-label="${T("detail.remettre", { article: nom })}">+</button>
+        </div>`;
+      }).join("");
+      return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
+      <main class="corps"><div class="box">${lignes}</div></main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
+    },
+    // Modifier un achat : quantité et prix payé ; supprimer avec « Annuler ».
+    achat() {
+      const a = tables().achats.find((x) => x.id === vue.achatId);
+      const nom = article(a?.articleId)?.nom ?? "";
+      return `${barre(nom)}${etat()}
+      <main class="corps">
+        <label class="champ"><span>${h(et(t("ajout.quantite"), t(`unite.${a?.unite ?? "piece"}`)))}</span>
+          <input id="quantite-achat" data-champ="quantiteAchat" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.quantiteAchat ?? "")}"></label>
+        <label class="champ"><span>${T("achat.prix")}</span>
+          <input id="prix-achat" data-champ="prixAchat" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.prixAchat ?? "")}"></label>
+        ${alerteErreur()}
+        <button class="btn secondaire large" data-a="supprimerAchat">${T("modif.supprimer")}</button>
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="enregistrerAchat">${T("modif.valider")}</button></footer>`;
     },
     // Connexion, étape 1 : le code du foyer (et l'adresse, seulement si elle n'est pas fixée à l'assemblage).
     connexion() {
@@ -864,7 +1225,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     }
   };
-  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "connexion", "qui", "codes", "deconnexion"]);
+  var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "valider", "achat", "connexion", "qui", "codes", "deconnexion"]);
   function rendre() {
     if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
     racine.dataset.ecran = vue.nom + (vue.etape ?? "");
@@ -892,9 +1253,16 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   function validerSuppression() {
     if (!annulation) return;
     clearTimeout(annulation.minuterie);
-    depot.modifier("liste", { id: annulation.id, supprime: true });
+    depot.modifier(annulation.table, { id: annulation.id, supprime: true });
     annulation = null;
     planifierSynchro();
+  }
+  function proposerSuppression(table, id, texte) {
+    validerSuppression();
+    annulation = { table, id, texte, minuterie: setTimeout(() => {
+      validerSuppression();
+      rendre();
+    }, 2e3) };
   }
   var actions = {
     basculer({ id }) {
@@ -969,14 +1337,103 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       });
     },
     supprimer() {
-      validerSuppression();
       const ligne = tables().liste.find((l) => l.id === vue.ligneId);
       const a = article(ligne.articleId);
-      annulation = { id: ligne.id, nom: a.nom, minuterie: setTimeout(() => {
-        validerSuppression();
-        rendre();
-      }, 2e3) };
+      proposerSuppression("liste", ligne.id, t("modif.supprime", { article: a.nom }));
       aller({ nom: "liste", rubriqueOuverte: a.rubriqueId });
+    },
+    onglet({ id }) {
+      aller({ nom: id === "achats" ? "achats" : "liste", rubriqueOuverte: null });
+    },
+    valider() {
+      const ordre = new Map(rubriquesTriees().map((r, i) => [r.id, i]));
+      const ids = lignesVisibles().filter((l) => l.etat === "achete").sort((x, y) => {
+        const [ax, ay] = [article(x.articleId), article(y.articleId)];
+        return (ordre.get(ax.rubriqueId) ?? 99) - (ordre.get(ay.rubriqueId) ?? 99) || parNom(ax, ay);
+      }).map((l) => l.id);
+      if (!ids.length) return;
+      aller({ nom: "valider", etape: 1, date: aujourdhui(), magasin: magasinsConnus(tables().recus)[0] ?? "", lignes: ids, prix: {} });
+    },
+    choisirMagasin({ id }) {
+      aller({ ...vue, magasin: id });
+    },
+    validerEtape1() {
+      const magasin = String(vue.magasin ?? "").replace(/\s+/g, " ").trim();
+      if (!vue.date) return montrerErreur("date_manquante");
+      if (vue.date > aujourdhui()) return montrerErreur("date_future");
+      if (!magasin) return montrerErreur("magasin_manquant");
+      aller({ ...vue, etape: 2, magasin });
+    },
+    enregistrerCourse() {
+      if (vue.nom !== "valider" || vue.etape !== 2) return;
+      const lignes = vue.lignes.map((id) => tables().liste.find((l) => l.id === id && !l.supprime)).filter(Boolean);
+      const prix = new Map(lignes.map((l) => [l.id, lireMontant(vue.prix[l.id])]));
+      const illisible = lignes.find((l) => Number.isNaN(prix.get(l.id)));
+      if (illisible) {
+        montrerErreur("prix_invalide");
+        racine.querySelector(`[data-prix="${CSS.escape(illisible.id)}"]`)?.focus();
+        return;
+      }
+      if (!lignes.length) return aller({ nom: "liste", rubriqueOuverte: null });
+      const recuId = identifiant();
+      depot.modifier("recus", { id: recuId, date: vue.date, magasin: vue.magasin, total: null, photoId: null });
+      let centimes = 0;
+      let sansPrix = 0;
+      for (const l of lignes) {
+        const p = prix.get(l.id);
+        if (p === null) sansPrix += 1;
+        else centimes += enCentimes(p);
+        depot.modifier("achats", {
+          id: identifiant(),
+          recuId,
+          articleId: l.articleId,
+          quantite: l.quantite,
+          unite: l.unite,
+          prixPaye: p,
+          date: vue.date,
+          fiabilite: "main",
+          valide: true
+        });
+        depot.modifier("liste", { id: l.id, supprime: true });
+      }
+      planifierSynchro(300);
+      aller({ nom: "fini", resume: { n: lignes.length, centimes, sansPrix } });
+    },
+    ouvrirCourse({ id }) {
+      aller({ nom: "detail", recuId: id });
+    },
+    remettre({ id }) {
+      const a = tables().achats.find((x) => x.id === id);
+      const art = article(a?.articleId);
+      if (!art) return;
+      const double = doublonListe(lignesVisibles(), art.id);
+      depot.modifier("liste", { id: identifiant(), articleId: art.id, quantite: a.quantite, unite: a.unite, etat: "a_acheter" });
+      annoncer(t(double ? "detail.remis.double" : "detail.remis", { article: art.nom }));
+      planifierSynchro();
+      rendre();
+    },
+    ouvrirAchat({ id }) {
+      const a = tables().achats.find((x) => x.id === id);
+      if (!a) return;
+      aller({ nom: "achat", achatId: id, recuId: a.recuId, quantiteAchat: nombreLisible(a.quantite), prixAchat: montantSaisie(a.prixPaye) });
+    },
+    enregistrerAchat() {
+      const a = tables().achats.find((x) => x.id === vue.achatId);
+      if (!a) return aller({ nom: "achats" });
+      const quantite = lireQuantite(vue.quantiteAchat);
+      const erreurs = controlerLigne({ articleId: a.articleId, quantite, unite: a.unite });
+      if (erreurs.length) return montrerErreur(erreurs[0]);
+      const prixPaye = lireMontant(vue.prixAchat);
+      if (Number.isNaN(prixPaye)) return montrerErreur("prix_invalide");
+      depot.modifier("achats", { id: a.id, quantite, prixPaye, fiabilite: "main" });
+      planifierSynchro();
+      aller({ nom: "detail", recuId: a.recuId });
+    },
+    supprimerAchat() {
+      const a = tables().achats.find((x) => x.id === vue.achatId);
+      if (!a) return;
+      proposerSuppression("achats", a.id, t("achat.supprime", { article: article(a.articleId)?.nom ?? "" }));
+      aller({ nom: "detail", recuId: a.recuId });
     },
     annulerSuppression() {
       clearTimeout(annulation?.minuterie);
@@ -991,6 +1448,9 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
         return aller({ nom: "liste", rubriqueOuverte: vue.depuis ?? null });
       }
       if (vue.nom === "qui") return aller({ nom: "connexion", adresse: vue.adresse, code: vue.code });
+      if (vue.nom === "valider" && vue.etape === 2) return aller({ ...vue, etape: 1 });
+      if (vue.nom === "detail") return aller({ nom: "achats" });
+      if (vue.nom === "achat") return aller({ nom: "detail", recuId: vue.recuId });
       if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
       aller({ nom: "liste", rubriqueOuverte: null });
@@ -1068,7 +1528,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     validerSuppression();
     if (c.donnees) depot.ouvrirExemple(c.donnees);
     else if (depot.exemple) depot.quitterExemple();
-    const { nom, ...reste } = c.ecran;
+    const { nom, ...reste } = JSON.parse(JSON.stringify(c.ecran));
     aller({ nom, rubriqueOuverte: null, ...reste });
   }
   racine.addEventListener("click", (e) => {
@@ -1076,17 +1536,38 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     if (!cible || cible.disabled) return;
     const action = actions[cible.dataset.a];
     if (!action) return;
-    if (annulation && !["annulerSuppression", "cocher", "basculer"].includes(cible.dataset.a)) validerSuppression();
+    if (annulation && !["annulerSuppression", "cocher", "basculer", "remettre"].includes(cible.dataset.a)) validerSuppression();
     action(cible.dataset);
   });
   racine.addEventListener("input", (e) => {
     const champ = e.target.dataset?.champ;
     if (champ) vue[champ] = e.target.value;
+    const prix = e.target.dataset?.prix;
+    if (prix && vue.prix) {
+      vue.prix[prix] = e.target.value;
+      const ligne = tables().liste.find((l) => l.id === prix);
+      const zone = racine.querySelector(`[data-info="${CSS.escape(prix)}"]`);
+      if (ligne && zone) {
+        const info = infoValider(ligne);
+        zone.textContent = info.texte;
+        zone.classList.toggle("manque", info.manque);
+      }
+      const total = racine.querySelector("[data-total]");
+      if (total) total.textContent = euros(totalValider());
+    }
   });
   racine.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
     e.preventDefault();
-    const suite = { saisie: "validerNom", quantite: "validerLigne", codeTest: "saisirCode", code: "verifierCode" }[e.target.dataset.champ];
+    const suite = {
+      saisie: "validerNom",
+      quantite: "validerLigne",
+      codeTest: "saisirCode",
+      code: "verifierCode",
+      magasin: "validerEtape1",
+      quantiteAchat: "enregistrerAchat",
+      prixAchat: "enregistrerAchat"
+    }[e.target.dataset.champ];
     if (suite) actions[suite]();
   });
   depot.abonner(() => {
