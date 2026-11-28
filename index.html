@@ -376,6 +376,30 @@ button.barre-h { width: 100%; text-align: left; }
 .titre-rub .nom { flex: 1; }
 .titre-rub .plus { width: 24px; text-align: center; }
 .lien-l { flex: none; display: flex; justify-content: flex-end; margin: -8px 0; }
+
+/* 0.17 */
+.faq-q { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 8px 14px; }
+.faq-q .plus { flex: none; width: 24px; text-align: center; }
+.faq-r { margin: 0; padding: 0 14px 12px; color: var(--aide); }
+.rangee-btn .btn { padding: 0 8px; }
+/* « Restants » et « Tout replier » ne se coupent jamais ; c'est l'état de synchronisation qui passe à la ligne (28/11). */
+.reste-ligne .reste-bloc { flex: 1; min-width: 0; }
+.liens-liste { flex: none; }
+.liens-liste .puce, .liens-liste .lien-btn { white-space: nowrap; }
+
+.lien-droite { margin-left: auto; white-space: nowrap; }
+.box .art { padding-left: 28px; }
+
+/* Période : même aspect que les listes déroulantes, flèche vers le bas (28/11). */
+.champ .choix-periode { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; }
+.champ select { appearance: none; -webkit-appearance: none; padding: 0 44px 0 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px; }
+.chev-bas { flex: none; color: #888; }
+
+/* Nombre d'articles dans chaque carte de rubrique (28/11) : petit cercle en haut à droite. */
+.grille .carte { position: relative; padding-right: 34px; overflow-wrap: normal; hyphens: auto; }
+.carte .pastille.mini { position: absolute; top: 6px; right: 6px; width: 24px; min-width: 0; height: 24px; padding: 0; border-radius: 50%; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -864,7 +888,44 @@ button.barre-h { width: 100%; text-align: left; }
     "test.liste_restants": "Liste : restants seulement",
     "test.suivi_prix_rubriques": "Suivi, Prix : rubriques repliables",
     "test.valider_ajout": "Valider : article pris en plus (Caf\xE9) ajout\xE9",
-    "liste.restants": "Restants"
+    "liste.restants": "Restants",
+    "reglages.tutoriel_court": "Tutoriel",
+    "reglages.faq": "Questions",
+    "reglages.codes.court": "Codes",
+    "faq.titre": "Questions fr\xE9quentes",
+    "faq.theme.articles": "Articles",
+    "faq.theme.courses": "Courses et re\xE7us",
+    "faq.theme.reseau": "R\xE9seau et acc\xE8s",
+    "faq.theme.suivi": "Suivi et magasins",
+    "faq.1.q": "Comment ajouter un article ?",
+    "faq.1.r": "Liste \u203A \xAB Ajouter un article \xBB : cherchez-le par son nom ou choisissez sa rubrique, puis indiquez la quantit\xE9.",
+    "faq.2.q": "Un article est mal \xE9crit ou dans la mauvaise rubrique ?",
+    "faq.2.r": "Touchez le crayon de sa ligne dans la liste, puis \xAB Modifier l'article \xBB. C'est aussi possible dans R\xE9glages \u203A Rubriques.",
+    "faq.3.q": "Comment supprimer un article ?",
+    "faq.3.r": "R\xE9glages \u203A Rubriques \u203A sa rubrique \u203A crayon de l'article. Possible seulement s'il n'a jamais \xE9t\xE9 achet\xE9 et n'est pas dans la liste.",
+    "faq.4.q": "Je me suis tromp\xE9 de prix ?",
+    "faq.4.r": "Achats \u203A la course \u203A crayon de l'article : corrigez la quantit\xE9, le prix ou la note.",
+    "faq.5.q": "Comment noter \xAB pack de 8 \xBB ?",
+    "faq.5.r": "\xC0 la validation, touchez \xAB + Note \xBB sous l'article. Ensuite, le crayon de l'achat permet de la modifier.",
+    "faq.6.q": "Comment retrouver un re\xE7u ?",
+    "faq.6.r": "Achats \u203A \xAB Filtrer \xBB : choisissez une p\xE9riode, un magasin, une rubrique ou un article.",
+    "faq.7.q": "Comment supprimer une course ?",
+    "faq.7.r": "Achats \u203A la course \u203A \xAB Supprimer la course \xBB, ou appui long sur la course. \xAB Annuler \xBB reste possible quelques secondes.",
+    "faq.8.q": "\xAB Pas de r\xE9seau \xBB : que faire ?",
+    "faq.8.r": "Rien : vous pouvez continuer \xE0 cocher et \xE0 ajouter. Tout part d\xE8s que le r\xE9seau revient, appli ouverte.",
+    "faq.9.q": "\xAB Nouvelle version de l'appli \xBB ?",
+    "faq.9.r": "Touchez \xAB Recharger \xBB. Si rien ne change, fermez compl\xE8tement l'appli puis rouvrez-la.",
+    "faq.10.q": "\xAB Le code du foyer a chang\xE9 \xBB ?",
+    "faq.10.r": "Demandez le nouveau code \xE0 l'administrateur et saisissez-le : rien n'est perdu sur ce t\xE9l\xE9phone.",
+    "faq.11.q": "Comment choisir la p\xE9riode du suivi ?",
+    "faq.11.r": "Suivi \u203A \xAB Filtrer \xBB \u203A P\xE9riode : cochez une ann\xE9e, un trimestre ou plusieurs mois.",
+    "faq.12.q": "Que veut dire \xAB estim\xE9 \xBB ?",
+    "faq.12.r": "Un prix pr\xE9-rempli d'apr\xE8s le dernier achat dans ce magasin, gard\xE9 tel quel. Il compte dans les totaux mais pas dans la courbe des prix.",
+    "faq.13.q": "Comment renommer ou r\xE9unir des magasins ?",
+    "faq.13.r": "R\xE9glages \u203A Magasins : touchez un magasin et changez son nom. Un nom d\xE9j\xE0 pris r\xE9unit les deux, apr\xE8s confirmation.",
+    "test.faq": "Questions fr\xE9quentes, r\xE9ponse \xAB pack de 8 \xBB ouverte",
+    "test.sombre_filtres": "Filtrer le suivi en mode sombre",
+    "ajout.rubrique.aria": "{rubrique}, {n} articles"
   };
 
   // src/textes.js
@@ -2116,6 +2177,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     { code: "T-ACHATS-FILTRES-001", texte: "test.achats_filtres", donnees: foyerTest, filtresAchats: { periode: "mois:2026-10", magasin: "Halle Test" }, ecran: { nom: "achats" } },
     { code: "T-LISTE-RESTANTS-001", texte: "test.liste_restants", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1", "r3"], restants: true } },
+    { code: "T-FAQ-REPONSE-001", texte: "test.faq", donnees: foyerTest, ecran: { nom: "faq", ouverte: 5 } },
+    { code: "T-SOMBRE-FILTRES-001", texte: "test.sombre_filtres", donnees: foyerTest, ecran: { nom: "filtres", moisRef: "2026-11", f: { periode: null, rubriqueId: null, magasin: null, articleId: null }, theme: "sombre" } },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -2134,7 +2197,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.16";
+  var VERSION = "0.17";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "28/11/2026";
   var NOM_MAX = 120;
@@ -2218,6 +2281,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   var filtresAchats = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var rubriquesOuvertes = /* @__PURE__ */ new Set();
   var prixFermees = /* @__PURE__ */ new Set();
+  var FAQ = [
+    { theme: "articles", questions: [1, 2, 3] },
+    { theme: "courses", questions: [4, 5, 6, 7] },
+    { theme: "reseau", questions: [8, 9, 10] },
+    { theme: "suivi", questions: [11, 12, 13] }
+  ];
   var JOURS_ALERTE_COPIE = 30;
   var tuto = null;
   var estAdmin = () => depot.admins.some((p) => normaliser(p) === normaliser(depot.config?.prenom));
@@ -2525,6 +2594,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       { total: euros(ticketC) }
     )}</div>`;
   }
+  var CHEVRON_BAS = '<svg class="chev-bas" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   var ROUAGE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
   var ecrans = {
     // Liste : les rubriques se déplient sur place pour cocher (décision du 27/11, 20:20) ; plusieurs peuvent être ouvertes.
@@ -2604,7 +2674,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <button class="btn principal" data-a="creerRubrique">${T(vue.creer ? "commun.suivant" : "rubrique.nouvelle.creer")}</button></footer>`;
       }
       if (vue.etape === 1) {
-        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}" ${articlesDe(r.id) || vue.creer ? "" : 'data-appui-long="supprimerRubrique"'}>${ico(r)}<span>${h(r.nom)}</span></button>`).join("");
+        const cartes = rubriquesTriees().map((r) => `<button class="carte" data-a="choisirRubrique" data-id="${h(r.id)}" ${articlesDe(r.id) || vue.creer ? "" : 'data-appui-long="supprimerRubrique"'}
+          aria-label="${T("ajout.rubrique.aria", { rubrique: r.nom, n: articlesDe(r.id) })}">${ico(r)}<span class="nom-carte">${h(r.nom)}</span><span class="pastille zero mini" aria-hidden="true">${articlesDe(r.id)}</span></button>`).join("");
         const nouvelle = `<button class="carte nouvelle" data-a="nouvelleRubrique">${T("rubrique.nouvelle.tuile")}</button>`;
         if (vue.creer) {
           return `${barre(t("ajout.creer.titre", { article: vue.creer }), etape)}
@@ -2919,14 +2990,17 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           const siens = suivis.filter((x) => rubDe(x) === r.id).sort((p, q) => normaliser(p.nom).localeCompare(normaliser(q.nom), "fr"));
           if (!siens.length) return "";
           const ouvert = !prixFermees.has(r.id);
-          return `<button class="titre-rub" data-a="plierPrix" data-id="${h(r.id)}" aria-expanded="${ouvert}">${ico(r)}<span class="nom">${h(r.nom)}</span>
-              <span class="petit">${h(String(siens.length))}</span><span class="plus" aria-hidden="true">${ouvert ? "\u2212" : "+"}</span></button>
-            ${ouvert ? `<div class="box">${siens.map(ligneArt).join("")}</div>` : ""}`;
+          return `<button class="rubrique" data-a="plierPrix" data-id="${h(r.id)}" aria-expanded="${ouvert}"
+              aria-label="${T(ouvert ? "liste.rubrique.fermer" : "liste.rubrique.ouvrir", { rubrique: r.nom })}">
+              ${ico(r)}<span class="nom">${h(r.nom)}</span><span class="pastille zero">${siens.length}</span><span class="plus" aria-hidden="true">${ouvert ? "\u2212" : "+"}</span>
+            </button>${ouvert ? siens.map(ligneArt).join("") : ""}`;
         }).join("");
         const avecPrix = rubriquesTriees().filter((r) => suivis.some((x) => rubDe(x) === r.id));
         const toutFerme = avecPrix.every((r) => prixFermees.has(r.id));
-        const lien = avecPrix.length > 1 ? `<div class="lien-l"><button class="lien-btn" data-a="${toutFerme ? "prixToutDeplier" : "prixToutReplier"}">${T(toutFerme ? "liste.tout_deplier" : "liste.tout_replier")}</button></div>` : "";
-        corps = groupes ? `${lien}${groupes}` : `<p class="petit centre">${T("suivi.prix.vide")}</p>`;
+        if (avecPrix.length > 1) {
+          totalLigne = `<button class="lien-btn lien-droite" data-a="${toutFerme ? "prixToutDeplier" : "prixToutReplier"}">${T(toutFerme ? "liste.tout_deplier" : "liste.tout_replier")}</button>`;
+        }
+        corps = groupes ? `<div class="box">${groupes}</div>` : `<p class="petit centre">${T("suivi.prix.vide")}</p>`;
       }
       return `${barre(t("suivi.titre"), droiteOnglets())}${etat()}
       <main class="corps"><div class="seg" role="group">${segments}</div>${ligneFiltres(periode, totalLigne)}${corps}</main>
@@ -2954,7 +3028,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       void periodes;
       const selectPeriode = `<div class="champ"><span id="periode-lab">${T("suivi.filtres.periode")}</span>
       <button class="paire rangee choix-periode" data-a="ouvrirPeriode" aria-labelledby="periode-lab periode-val">
-        <span id="periode-val">${h(choisie === "tout" ? t("suivi.periode.toutes") : periodeSuivi(ref, choisie).libelle)}</span><span class="chev" aria-hidden="true">\u203A</span></button></div>`;
+        <span id="periode-val">${h(choisie === "tout" ? t("suivi.periode.toutes") : periodeSuivi(ref, choisie).libelle)}</span>${CHEVRON_BAS}</button></div>`;
       const options = (liste2, choisi, tous) => `<option value="">${h(tous)}</option>${liste2.map(([v, nom]) => `<option value="${h(v)}" ${v === choisi ? "selected" : ""}>${h(nom)}</option>`).join("")}`;
       const rubriques2 = rubriquesTriees().map((r) => [r.id, `${iconeRubrique(r)} ${r.nom}`]);
       const magasins = magasinsConnus(recusVisibles()).map((m) => [m, m]);
@@ -3107,8 +3181,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <button class="paire rangee bascule" data-a="basculerPrix" role="switch" aria-checked="${afficherPrix}">
             <span>${T("reglages.prix_liste")}</span><span class="valeur">${T(afficherPrix ? "reglages.prix_liste.oui" : "reglages.prix_liste.non")}</span></button></div>
         ${sauvegarde || `<div class="box">${ligneRubriques}</div>`}
-        ${outilsVisibles ? `<div class="rangee-btn"><button class="btn secondaire" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>
-              <button class="btn secondaire" data-a="codes">${T("reglages.codes.titre")}</button></div>` : `<button class="btn secondaire large" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>`}
+        <div class="rangee-btn"><button class="btn secondaire" data-a="lancerTutoriel" aria-label="${T("reglages.tutoriel")}">${T("reglages.tutoriel_court")}</button>
+          <button class="btn secondaire" data-a="ouvrirFaq" aria-label="${T("faq.titre")}">${T("reglages.faq")}</button>${outilsVisibles ? `<button class="btn secondaire" data-a="codes" aria-label="${T("reglages.codes.titre")}">${T("reglages.codes.court")}</button>` : ""}</div>
         ${alerteErreur()}
         <div class="pousse"></div>
         ${ligneVersion(false)}
@@ -3166,6 +3240,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ${bandeau()}
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="nouvelleRubriqueReglages">${T("rubriques.nouvelle")}</button></footer>`;
+    },
+    // Questions fréquentes (28/11, comme dans Gestion APF) : par thème, la réponse s'ouvre au toucher.
+    faq() {
+      const blocs = FAQ.map(
+        ({ theme, questions }) => `<h2 class="titre-sec">${T(`faq.theme.${theme}`)}</h2><div class="box">${questions.map((n) => {
+          const ouverte = vue.ouverte === n;
+          return `<button class="faq-q" data-a="basculerFaq" data-id="${n}" aria-expanded="${ouverte}"><span>${T(`faq.${n}.q`)}</span><span class="plus" aria-hidden="true">${ouverte ? "\u2212" : "+"}</span></button>${ouverte ? `<p class="faq-r">${T(`faq.${n}.r`)}</p>` : ""}`;
+        }).join("")}</div>`
+      ).join("");
+      return `${barre(t("faq.titre"))}
+      <main class="corps">${blocs}</main>
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     },
     // Une rubrique (28/11) : nom, icône, et ses articles avec un crayon pour les corriger.
     editRubrique() {
@@ -3628,6 +3714,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ajoutPourValider = { ...vue, lignes: [...vue.lignes ?? []], prix: { ...vue.prix ?? {} } };
       aller({ nom: "ajout", etape: 1 });
     },
+    ouvrirFaq() {
+      aller({ nom: "faq", ouverte: null });
+    },
+    basculerFaq({ id }) {
+      aller({ ...vue, ouverte: vue.ouverte === Number(id) ? null : Number(id) });
+    },
     plierPrix({ id }) {
       if (prixFermees.has(id)) prixFermees.delete(id);
       else prixFermees.add(id);
@@ -3988,6 +4080,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (vue.nom === "sauvegarde" || vue.nom === "magasins" || vue.nom === "rubriques") return aller({ nom: "reglages" });
       if (vue.nom === "changerCode") return aller({ nom: "sauvegarde" });
       if (vue.nom === "nouveauCode") return aller({ nom: "nouveauCode" });
+      if (vue.nom === "faq") return aller({ nom: "reglages" });
       if (vue.nom === "editRubrique") return aller({ nom: "rubriques" });
       if (vue.nom === "editArticle") return aller(vue.retourEdition ?? { nom: "liste" });
       if (vue.nom === "magasin") return vue.fusionVers ? aller({ ...vue, fusionVers: null }) : retourMagasins();
