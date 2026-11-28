@@ -283,7 +283,6 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     "achats.vide.aide": "En magasin, cochez les articles achet\xE9s, puis touchez \xAB Valider \xBB.",
     "detail.remettre": "Remettre dans la liste : {article}",
     "detail.remis": "Ajout\xE9 \xE0 la liste : {article}",
-    "detail.remis.double": "Ajout\xE9 \xE0 la liste, o\xF9 il \xE9tait d\xE9j\xE0 : {article}",
     "detail.modifier": "Modifier l'achat : {article}",
     "detail.hausse": "Hausse depuis l'achat pr\xE9c\xE9dent",
     "detail.baisse": "Baisse depuis l'achat pr\xE9c\xE9dent",
@@ -323,7 +322,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     "erreur.photo_refusee": "Une photo de re\xE7u a \xE9t\xE9 refus\xE9e par le Drive. Reprenez-la depuis le d\xE9tail de la course.",
     "test.recu_photo": "Validation, \xE9tape 1 : re\xE7u photographi\xE9, total du ticket saisi",
     "test.recu_ecart": "Validation, \xE9tape 2 : \xE9cart de 0,50 \u20AC avec le ticket",
-    "test.recu_voir": "Photo du re\xE7u du 07/11 (ticket fictif)"
+    "test.recu_voir": "Photo du re\xE7u du 07/11 (ticket fictif)",
+    "ajout.deja.titre": "D\xE9j\xE0 dans la liste",
+    "ajout.deja.texte": "{article} : modifiez la quantit\xE9 si besoin.",
+    "ajout.deja.coche": "{article} est coch\xE9 : il sera remis \xE0 acheter.",
+    "detail.deja": "D\xE9j\xE0 dans la liste : {article}",
+    "detail.remis_achat": "Remis \xE0 acheter : {article}",
+    "test.ajout_deja": "Lait d\xE9j\xE0 dans la liste : on modifie sa quantit\xE9"
   };
 
   // src/textes.js
@@ -377,6 +382,120 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   }
   function moisLisible(mois) {
     return majuscule(enDate(`${mois}-01`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
+  }
+
+  // src/modele.js
+  var UNITES = ["kg", "L", "piece"];
+  function enCentimes(euros2) {
+    if (euros2 === null || euros2 === void 0 || euros2 === "") return null;
+    const n = Number(euros2);
+    if (!Number.isFinite(n)) return null;
+    return Math.round(n * 100);
+  }
+  function normaliser(nom) {
+    return String(nom ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function controlerLigne(ligne) {
+    const erreurs = [];
+    if (!ligne.articleId) erreurs.push("article_manquant");
+    const q = Number(ligne.quantite);
+    if (!Number.isFinite(q) || q <= 0) erreurs.push("quantite_invalide");
+    else if (q > 999) erreurs.push("quantite_trop_grande");
+    if (!UNITES.includes(ligne.unite)) erreurs.push("unite_invalide");
+    return erreurs;
+  }
+  function ligneDeLArticle(lignes, articleId) {
+    return lignes.find((l) => !l.supprime && l.articleId === articleId) ?? null;
+  }
+  function doublonsDeLigne(lignes) {
+    const parArticle = /* @__PURE__ */ new Map();
+    for (const l of lignes) {
+      if (l.supprime) continue;
+      if (!parArticle.has(l.articleId)) parArticle.set(l.articleId, []);
+      parArticle.get(l.articleId).push(l);
+    }
+    const resultat = [];
+    for (const groupe of parArticle.values()) {
+      if (groupe.length < 2) continue;
+      const tri = [...groupe].sort((a, b) => a.id < b.id ? -1 : 1);
+      const quantite = Math.max(...tri.map((l) => Number(l.quantite) || 0));
+      resultat.push({ garder: tri[0], quantite, retirer: tri.slice(1) });
+    }
+    return resultat;
+  }
+  function doublonArticle(articles2, nom, rubriqueId) {
+    const cle = normaliser(nom);
+    return articles2.find((a) => a.rubriqueId === rubriqueId && normaliser(a.nom) === cle) ?? null;
+  }
+  function doublonRecu(recus2, candidat) {
+    const magasin = normaliser(candidat.magasin);
+    const total = enCentimes(candidat.total);
+    return recus2.find(
+      (r) => normaliser(r.magasin) === magasin && r.date === candidat.date && enCentimes(r.total) === total
+    ) ?? null;
+  }
+  function prixUnitaireCentimes(achat) {
+    const prix = enCentimes(achat.prixPaye);
+    const q = Number(achat.quantite);
+    if (prix === null || !Number.isFinite(q) || q <= 0) return null;
+    return Math.round(prix / q);
+  }
+  var compte = (achat) => achat.valide === true && !achat.supprime;
+  function evolutionPrix(achats2, articleId) {
+    return achats2.filter((a) => compte(a) && a.articleId === articleId).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  }
+  function ecartPrixPrecedent(achats2, achat) {
+    const actuel = prixUnitaireCentimes(achat);
+    if (actuel === null) return null;
+    const avant = (a) => a.date < achat.date || a.date === achat.date && String(a.maj) < String(achat.maj);
+    let precedent = null;
+    for (const a of achats2) {
+      if (a.id === achat.id || !compte(a) || a.articleId !== achat.articleId || a.unite !== achat.unite || !avant(a)) continue;
+      if (prixUnitaireCentimes(a) === null) continue;
+      if (!precedent || a.date > precedent.date || a.date === precedent.date && String(a.maj) > String(precedent.maj)) precedent = a;
+    }
+    return precedent ? actuel - prixUnitaireCentimes(precedent) : null;
+  }
+  function courses(recus2, achats2) {
+    const parRecu = /* @__PURE__ */ new Map();
+    for (const a of achats2) {
+      if (!compte(a) || !a.recuId) continue;
+      if (!parRecu.has(a.recuId)) parRecu.set(a.recuId, []);
+      parRecu.get(a.recuId).push(a);
+    }
+    return recus2.filter((r) => !r.supprime && parRecu.has(r.id)).map((r) => {
+      const lignes = parRecu.get(r.id);
+      let centimes = 0;
+      let sansPrix = 0;
+      for (const a of lignes) {
+        const p = enCentimes(a.prixPaye);
+        if (p === null) sansPrix += 1;
+        else centimes += p;
+      }
+      return { recu: r, achats: lignes, centimes, sansPrix };
+    }).sort((x, y) => x.recu.date < y.recu.date ? 1 : x.recu.date > y.recu.date ? -1 : String(y.recu.maj).localeCompare(String(x.recu.maj)));
+  }
+  function magasinsConnus(recus2) {
+    const vus = /* @__PURE__ */ new Set();
+    const liste2 = [];
+    for (const r of [...recus2].filter((x) => !x.supprime).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) {
+      const nom = String(r.magasin ?? "").trim();
+      const cle = normaliser(nom);
+      if (!nom || vus.has(cle)) continue;
+      vus.add(cle);
+      liste2.push(nom);
+    }
+    return liste2;
+  }
+  function lireMontant(saisie) {
+    const propre = String(saisie ?? "").trim().replace(/\s|€/g, "").replace(",", ".");
+    if (propre === "") return null;
+    if (!/^\d{1,4}(\.\d{1,2})?$/.test(propre)) return NaN;
+    return Number(propre);
+  }
+  function dernierPrix(achats2, articleId) {
+    const serie = evolutionPrix(achats2, articleId);
+    return serie.length ? serie[serie.length - 1] : null;
   }
 
   // src/depot.js
@@ -514,6 +633,12 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       erreur = null;
       return reponse;
     }
+    function fusionnerDoublons() {
+      for (const { garder, quantite, retirer } of doublonsDeLigne(etat2.tables.liste)) {
+        if (Number(garder.quantite) !== quantite) modifier("liste", { id: garder.id, quantite });
+        for (const l of retirer) modifier("liste", { id: l.id, supprime: true });
+      }
+    }
     async function envoyerPhotos() {
       for (const p of [...photos]) {
         const reponse = await appel("photo", { envoiId: p.envoiId, recuId: p.recuId, type: p.type, base64: p.base64 });
@@ -533,6 +658,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       if (enCours) return enCours;
       enCours = (async () => {
         let reponse = await synchroniserUneFois();
+        if (reponse.ok) fusionnerDoublons();
         if (reponse.ok && photos.length) {
           const envoi = await envoyerPhotos();
           if (!envoi.ok) return envoi;
@@ -666,104 +792,6 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     };
   }
 
-  // src/modele.js
-  var UNITES = ["kg", "L", "piece"];
-  function enCentimes(euros2) {
-    if (euros2 === null || euros2 === void 0 || euros2 === "") return null;
-    const n = Number(euros2);
-    if (!Number.isFinite(n)) return null;
-    return Math.round(n * 100);
-  }
-  function normaliser(nom) {
-    return String(nom ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  }
-  function controlerLigne(ligne) {
-    const erreurs = [];
-    if (!ligne.articleId) erreurs.push("article_manquant");
-    const q = Number(ligne.quantite);
-    if (!Number.isFinite(q) || q <= 0) erreurs.push("quantite_invalide");
-    else if (q > 999) erreurs.push("quantite_trop_grande");
-    if (!UNITES.includes(ligne.unite)) erreurs.push("unite_invalide");
-    return erreurs;
-  }
-  function doublonListe(lignes, articleId) {
-    return lignes.find((l) => !l.supprime && l.articleId === articleId && l.etat === "a_acheter") ?? null;
-  }
-  function doublonArticle(articles2, nom, rubriqueId) {
-    const cle = normaliser(nom);
-    return articles2.find((a) => a.rubriqueId === rubriqueId && normaliser(a.nom) === cle) ?? null;
-  }
-  function doublonRecu(recus2, candidat) {
-    const magasin = normaliser(candidat.magasin);
-    const total = enCentimes(candidat.total);
-    return recus2.find(
-      (r) => normaliser(r.magasin) === magasin && r.date === candidat.date && enCentimes(r.total) === total
-    ) ?? null;
-  }
-  function prixUnitaireCentimes(achat) {
-    const prix = enCentimes(achat.prixPaye);
-    const q = Number(achat.quantite);
-    if (prix === null || !Number.isFinite(q) || q <= 0) return null;
-    return Math.round(prix / q);
-  }
-  var compte = (achat) => achat.valide === true && !achat.supprime;
-  function evolutionPrix(achats2, articleId) {
-    return achats2.filter((a) => compte(a) && a.articleId === articleId).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
-  }
-  function ecartPrixPrecedent(achats2, achat) {
-    const actuel = prixUnitaireCentimes(achat);
-    if (actuel === null) return null;
-    const avant = (a) => a.date < achat.date || a.date === achat.date && String(a.maj) < String(achat.maj);
-    let precedent = null;
-    for (const a of achats2) {
-      if (a.id === achat.id || !compte(a) || a.articleId !== achat.articleId || a.unite !== achat.unite || !avant(a)) continue;
-      if (prixUnitaireCentimes(a) === null) continue;
-      if (!precedent || a.date > precedent.date || a.date === precedent.date && String(a.maj) > String(precedent.maj)) precedent = a;
-    }
-    return precedent ? actuel - prixUnitaireCentimes(precedent) : null;
-  }
-  function courses(recus2, achats2) {
-    const parRecu = /* @__PURE__ */ new Map();
-    for (const a of achats2) {
-      if (!compte(a) || !a.recuId) continue;
-      if (!parRecu.has(a.recuId)) parRecu.set(a.recuId, []);
-      parRecu.get(a.recuId).push(a);
-    }
-    return recus2.filter((r) => !r.supprime && parRecu.has(r.id)).map((r) => {
-      const lignes = parRecu.get(r.id);
-      let centimes = 0;
-      let sansPrix = 0;
-      for (const a of lignes) {
-        const p = enCentimes(a.prixPaye);
-        if (p === null) sansPrix += 1;
-        else centimes += p;
-      }
-      return { recu: r, achats: lignes, centimes, sansPrix };
-    }).sort((x, y) => x.recu.date < y.recu.date ? 1 : x.recu.date > y.recu.date ? -1 : String(y.recu.maj).localeCompare(String(x.recu.maj)));
-  }
-  function magasinsConnus(recus2) {
-    const vus = /* @__PURE__ */ new Set();
-    const liste2 = [];
-    for (const r of [...recus2].filter((x) => !x.supprime).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) {
-      const nom = String(r.magasin ?? "").trim();
-      const cle = normaliser(nom);
-      if (!nom || vus.has(cle)) continue;
-      vus.add(cle);
-      liste2.push(nom);
-    }
-    return liste2;
-  }
-  function lireMontant(saisie) {
-    const propre = String(saisie ?? "").trim().replace(/\s|€/g, "").replace(",", ".");
-    if (propre === "") return null;
-    if (!/^\d{1,4}(\.\d{1,2})?$/.test(propre)) return NaN;
-    return Number(propre);
-  }
-  function dernierPrix(achats2, articleId) {
-    const serie = evolutionPrix(achats2, articleId);
-    return serie.length ? serie[serie.length - 1] : null;
-  }
-
   // src/donnees-test.js
   var MAJ = "2026-11-27T09:00:00.000Z";
   var rubriques = [
@@ -821,7 +849,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     ["l09", "a26", 1, "L", "achete"],
     ["l10", "a30", 1, "piece", "a_acheter"],
     ["l11", "a21", 1, "L", "a_acheter"],
-    ["l12", "a01", 1, "L", "a_acheter"]
+    ["l12", "a03", 4, "piece", "a_acheter"]
   ].map(([id, articleId, quantite, unite, etat2]) => ({
     id,
     articleId,
@@ -911,9 +939,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     { code: "T-LISTE-LONG-001", texte: "test.liste_long", donnees: foyerTest, ecran: { nom: "rubrique", rubriqueId: "r6" } },
     {
       code: "T-AJOUT-DOUBLON-001",
-      texte: "test.ajout_doublon",
+      texte: "test.ajout_deja",
       donnees: foyerTest,
-      ecran: { nom: "ajout", etape: 3, rubriqueId: "r1", articleId: "a01", quantite: "1", unite: "L" }
+      ecran: { nom: "ajout", etape: 3, rubriqueId: "r1", articleId: "a01", ligneId: "l01", reprise: "a_acheter", quantite: "2", unite: "L" }
     },
     {
       code: "T-VALIDER-PRIX-001",
@@ -978,7 +1006,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.4";
+  var VERSION = "0.5";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
@@ -1212,11 +1240,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <button class="btn principal" data-a="validerNom">${T("commun.suivant")}</button></footer>`;
       }
       const nom = vue.articleId ? article(vue.articleId)?.nom : vue.nomNouveau;
-      const double = !vue.ligneId && vue.articleId ? doublonListe(lignesVisibles(), vue.articleId) : null;
-      const alerte = double ? `<div class="alerte" role="status"><b>${T("ajout.doublon.titre")}</b>${T("ajout.doublon.texte", {
-        article: nom,
-        quantite: quantiteLisible(double.quantite, double.unite)
-      })}</div>` : "";
+      const alerte = vue.reprise ? `<div class="alerte" role="status"><b>${T("ajout.deja.titre")}</b>${T(
+        vue.reprise === "achete" ? "ajout.deja.coche" : "ajout.deja.texte",
+        { article: nom }
+      )}</div>` : "";
       const segments = UNITES.map(
         (u) => `<button data-a="unite" data-id="${u}" role="radio" aria-checked="${vue.unite === u}" class="${vue.unite === u ? "on" : ""}">${T(`unite.${u}`)}</button>`
       ).join("");
@@ -1233,7 +1260,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <div class="segments" role="radiogroup" aria-label="${T("ajout.unite")}">${segments}</div>
         </div>
         ${alerteErreur()}
-        ${vue.ligneId ? `<button class="btn secondaire large" data-a="supprimer">${T("modif.supprimer")}</button>` : ""}
+        ${vue.ligneId && !vue.reprise ? `<button class="btn secondaire large" data-a="supprimer">${T("modif.supprimer")}</button>` : ""}
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="validerLigne">${T(vue.ligneId ? "modif.valider" : "ajout.valider")}</button></footer>`;
@@ -1529,7 +1556,20 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     choisirArticle({ id }) {
       const a = article(id);
-      aller({ ...vue, etape: 3, articleId: id, nomNouveau: null, quantite: "1", unite: a.unite });
+      const existante = ligneDeLArticle(lignesVisibles(), id);
+      if (existante) {
+        return aller({
+          ...vue,
+          etape: 3,
+          articleId: id,
+          nomNouveau: null,
+          ligneId: existante.id,
+          reprise: existante.etat,
+          quantite: nombreLisible(existante.quantite),
+          unite: existante.unite
+        });
+      }
+      aller({ ...vue, etape: 3, articleId: id, nomNouveau: null, ligneId: null, reprise: null, quantite: "1", unite: a.unite });
     },
     validerNom() {
       const nom = String(vue.saisie ?? "").replace(/\s+/g, " ").trim();
@@ -1563,7 +1603,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (!articleId) {
         articleId = depot.modifier("articles", { id: identifiant(), nom: vue.nomNouveau, rubriqueId: vue.rubriqueId, unite: vue.unite }).id;
       }
-      if (vue.ligneId) depot.modifier("liste", { id: vue.ligneId, quantite, unite: vue.unite });
+      if (vue.ligneId && vue.reprise) depot.modifier("liste", { id: vue.ligneId, quantite, unite: vue.unite, etat: "a_acheter" });
+      else if (vue.ligneId) depot.modifier("liste", { id: vue.ligneId, quantite, unite: vue.unite });
       else depot.modifier("liste", { id: identifiant(), articleId, quantite, unite: vue.unite, etat: "a_acheter" });
       planifierSynchro();
       aller({ nom: "rubrique", rubriqueId: article(articleId).rubriqueId });
@@ -1664,9 +1705,15 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const a = tables().achats.find((x) => x.id === id);
       const art = article(a?.articleId);
       if (!art) return;
-      const double = doublonListe(lignesVisibles(), art.id);
-      depot.modifier("liste", { id: identifiant(), articleId: art.id, quantite: a.quantite, unite: a.unite, etat: "a_acheter" });
-      annoncer(t(double ? "detail.remis.double" : "detail.remis", { article: art.nom }));
+      const existante = ligneDeLArticle(lignesVisibles(), art.id);
+      if (existante?.etat === "a_acheter") annoncer(t("detail.deja", { article: art.nom }));
+      else if (existante) {
+        depot.modifier("liste", { id: existante.id, etat: "a_acheter" });
+        annoncer(t("detail.remis_achat", { article: art.nom }));
+      } else {
+        depot.modifier("liste", { id: identifiant(), articleId: art.id, quantite: a.quantite, unite: a.unite, etat: "a_acheter" });
+        annoncer(t("detail.remis", { article: art.nom }));
+      }
       planifierSynchro();
       rendre();
     },
@@ -1700,7 +1747,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     retour() {
       if (vue.nom === "ajout") {
-        if (vue.ligneId) return aller({ nom: "rubrique", rubriqueId: vue.rubriqueId });
+        if (vue.ligneId && !vue.reprise) return aller({ nom: "rubrique", rubriqueId: vue.rubriqueId });
         if (vue.etape === 3) return aller({ nom: "ajout", etape: 2, rubriqueId: vue.rubriqueId, depuis: vue.depuis, saisie: vue.saisie });
         if (vue.etape === 2 && !vue.depuis) return aller({ nom: "ajout", etape: 1 });
         return aller(vue.depuis ? { nom: "rubrique", rubriqueId: vue.depuis } : { nom: "liste" });
