@@ -22,6 +22,9 @@
   --decision: #B25E09;
   --info: #1D5FA8;
   --trait: #D9DCD4;
+  --sur-couleur: #FFFFFF; /* texte posé sur le vert, le bleu, l'orange ou le rouge */
+  --puce: #EEF0EB;
+  --voile: rgba(20, 24, 28, 0.55);
   --esp: 12px;
   --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -43,7 +46,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .centre { text-align: center; padding: 0 var(--esp); }
 .icone { width: 48px; height: 48px; display: grid; place-items: center; }
 
-.etat { flex: none; align-self: center; margin-top: var(--esp); padding: 4px 12px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #fff; }
+.etat { flex: none; align-self: center; margin-top: var(--esp); padding: 4px 12px; border-radius: 14px; font-size: 15px; font-weight: 700; color: var(--sur-couleur); }
 .etat.info { background: var(--info); }
 .etat.decision { background: var(--decision); }
 
@@ -56,14 +59,14 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .rubrique[aria-expanded="true"] .nom { font-weight: 700; }
 .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .plus { flex: none; width: 20px; text-align: center; font-size: 24px; line-height: 1; }
-.pastille { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--principal); color: #fff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.pastille { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--principal); color: var(--sur-couleur); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .pastille.zero { background: var(--box); color: var(--principal); box-shadow: inset 0 0 0 1.5px var(--principal); }
 
 .ligne { display: flex; align-items: stretch; min-height: 52px; background: var(--fond); }
 .case { flex: none; width: 52px; min-height: 52px; display: grid; place-items: center; }
 .case i { width: 28px; height: 28px; border: 2px solid var(--texte); border-radius: 8px; display: grid; place-items: center; background: var(--box); }
 .achete .case i { background: var(--principal); border-color: var(--principal); }
-.achete .case i::after { content: ""; width: 13px; height: 7px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.achete .case i::after { content: ""; width: 13px; height: 7px; border-left: 3px solid var(--sur-couleur); border-bottom: 3px solid var(--sur-couleur); transform: rotate(-45deg) translate(1px, -1px); }
 .detail { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--esp); padding: 8px 14px 8px 0; }
 .achete .detail .nom { text-decoration: line-through; }
 .qte { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -73,14 +76,14 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 
 .bas { flex: none; display: flex; gap: var(--esp); padding: var(--esp); background: var(--fond); }
 .btn { height: 52px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px; white-space: nowrap; }
-.btn.principal { flex: 1; background: var(--principal); color: #fff; }
+.btn.principal { flex: 1; background: var(--principal); color: var(--sur-couleur); }
 .btn.principal:disabled { opacity: 1; background: var(--aide); }
 .btn.secondaire { flex: none; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--texte); }
 .btn.large { width: 100%; }
 
-.bandeau { flex: none; margin: 0 var(--esp); min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 0 4px 0 14px; border-radius: 12px; background: var(--texte); color: #fff; }
+.bandeau { flex: none; margin: 0 var(--esp); min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--esp); padding: 0 4px 0 14px; border-radius: 12px; background: var(--texte); color: var(--box); }
 .bandeau span { min-width: 0; overflow-wrap: anywhere; padding: 8px 0; }
-.lien { flex: none; min-height: 48px; padding: 0 12px; font-weight: 700; color: #fff; text-decoration: underline; }
+.lien { flex: none; min-height: 48px; padding: 0 12px; font-weight: 700; color: var(--box); text-decoration: underline; }
 
 .grille { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp); }
 .carte { min-height: 52px; background: var(--box); border: 1px solid var(--trait); border-radius: 12px; display: flex; align-items: center; padding: 8px 14px; overflow-wrap: anywhere; }
@@ -102,7 +105,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .segments { display: flex; margin: 0 14px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--texte); overflow: hidden; height: 52px; border-top: 0 !important; }
 .segments button { flex: 1; text-align: center; }
 .segments button + button { box-shadow: inset 1.5px 0 0 var(--texte); }
-.segments .on { background: var(--texte); color: #fff; font-weight: 700; }
+.segments .on { background: var(--texte); color: var(--box); font-weight: 700; }
 
 .alerte { flex: none; border: 1.5px solid var(--decision); border-left-width: 6px; border-radius: 12px; background: var(--box); padding: 12px 14px; overflow-wrap: anywhere; }
 .alerte b { color: var(--decision); display: block; }
@@ -129,7 +132,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 
 .puces { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .puce { min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 22px; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--texte); font-size: 15px; overflow-wrap: anywhere; }
-.puce.on { background: var(--texte); color: #fff; font-weight: 700; }
+.puce.on { background: var(--texte); color: var(--box); font-weight: 700; }
 
 .achat-v { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 10px 6px 14px; }
 .achat-v .txt, .course .txt, .ligne-detail .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -149,7 +152,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 
 .fini { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 24px; }
 .fini .ok { width: 64px; height: 64px; border-radius: 32px; background: var(--principal); display: grid; place-items: center; }
-.fini .ok::after { content: ""; width: 26px; height: 13px; border-left: 5px solid #fff; border-bottom: 5px solid #fff; transform: rotate(-45deg) translate(2px, -3px); }
+.fini .ok::after { content: ""; width: 26px; height: 13px; border-left: 5px solid var(--sur-couleur); border-bottom: 5px solid var(--sur-couleur); transform: rotate(-45deg) translate(2px, -3px); }
 .fini span { color: var(--aide); font-size: 15px; }
 
 /* Lot 4 : liste par rubrique, reçus */
@@ -171,7 +174,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .seg { flex: none; display: flex; height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--texte); overflow: hidden; }
 .seg button { flex: 1; text-align: center; font-size: 15px; }
 .seg button + button { box-shadow: inset 1.5px 0 0 var(--texte); }
-.seg button.on { background: var(--texte); color: #fff; font-weight: 700; }
+.seg button.on { background: var(--texte); color: var(--box); font-weight: 700; }
 .chiffre { display: flex; flex-direction: column; gap: 2px; padding: 14px; }
 .chiffre .gros { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; transform-origin: left; }
 .graph { padding: 10px 12px; }
@@ -213,11 +216,11 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .rond-choix.on { box-shadow: inset 0 0 0 7px var(--principal); }
 .ok-l { display: flex; align-items: center; gap: 12px; padding: 14px; }
 .ok-l .ok { flex: none; width: 28px; height: 28px; border-radius: 14px; background: var(--principal); display: grid; place-items: center; }
-.ok-l .ok::after { content: ""; width: 11px; height: 6px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.ok-l .ok::after { content: ""; width: 11px; height: 6px; border-left: 3px solid var(--sur-couleur); border-bottom: 3px solid var(--sur-couleur); transform: rotate(-45deg) translate(1px, -1px); }
 .anom { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; }
 .tuto { position: fixed; inset: 0; z-index: 10; }
-.tuto-cible { position: absolute; border-radius: 12px; box-shadow: 0 0 0 4px #fff, 0 0 0 9999px rgba(20, 24, 28, 0.6); pointer-events: none; }
-.tuto:has(.tuto-cible[hidden]) { background: rgba(20, 24, 28, 0.6); }
+.tuto-cible { position: absolute; border-radius: 12px; box-shadow: 0 0 0 4px var(--box), 0 0 0 9999px var(--voile); pointer-events: none; }
+.tuto:has(.tuto-cible[hidden]) { background: var(--voile); }
 .tuto-bulle { position: absolute; left: 50%; transform: translateX(-50%); width: min(358px, calc(100% - 32px)); background: var(--box); border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 10px; }
 .tuto-haut { display: flex; align-items: center; justify-content: space-between; }
 .tuto-passer { min-width: 48px; min-height: 44px; display: grid; place-items: center; font-size: 17px; }
@@ -244,17 +247,48 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
 .choix .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
 .choix.creer { color: var(--principal); font-weight: 700; justify-content: flex-start; }
 .carte.nouvelle { border: 1.5px dashed var(--principal); color: var(--principal); font-weight: 700; }
-.ini { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 11px; background: #EEF0EB; color: var(--aide); font-size: 15px; font-weight: 700; }
+.ini { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--puce); color: var(--aide); font-size: 15px; font-weight: 700; }
 .sous { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sous .commentaire { min-width: 0; }
-.voile-conf { position: fixed; inset: 0; z-index: 10; background: rgba(20, 24, 28, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.voile-conf { position: fixed; inset: 0; z-index: 10; background: var(--voile); display: flex; align-items: flex-end; justify-content: center; }
 .feuille { width: min(100%, 480px); background: var(--box); border-radius: 16px 16px 0 0; padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
 .feuille .petit { color: var(--aide); }
 .feuille .rangee-btn .btn { flex: 1; }
-.btn.danger { background: var(--hausse); color: #fff; border: 0; }
+.btn.danger { background: var(--hausse); color: var(--sur-couleur); border: 0; }
 .btn.secondaire.danger-txt { color: var(--hausse); border-color: var(--hausse); }
 .estime-info { color: var(--info); }
 .prix.estime { color: var(--aide); font-style: italic; }
+
+/* 0.9 : mode sombre (Auto suit le téléphone ; choix gardé sur ce téléphone). Contrastes ≥ 4,5 vérifiés par le parcours. */
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --fond: #121614;
+  --box: #1D221F;
+  --texte: #E7EAE5;
+  --aide: #A8B0AA;
+  --principal: #5BBE8A;
+  --hausse: #FF8F86;
+  --decision: #F0A55B;
+  --info: #8EB9F2;
+  --trait: #353C37;
+  --sur-couleur: #0F1612;
+  --puce: #2A302C;
+  --voile: rgba(0, 0, 0, 0.65);
+  --barre-passee: #4E6B5C;
+}
+:root[data-theme="sombre"] .mini-recu { background: repeating-linear-gradient(#d9ddd6 0 6px, #9aa29b 6px 7px); }
+.paire.rangee { width: 100%; text-align: left; }
+.paire.rangee .valeur { flex: 1; }
+.filtres-l { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn-filtre { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--texte); font-weight: 700; }
+.filtre-actif { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; border-radius: 22px; background: var(--texte); color: var(--box); font-size: 15px; font-weight: 700; }
+.filtre-actif span { font-size: 20px; line-height: 1; }
+button.barre-h { width: 100%; text-align: left; }
+.champ select { height: 52px; width: 100%; background: var(--box); color: var(--texte); border: 1.5px solid var(--texte); border-radius: 12px; padding: 0 14px; font: inherit; }
+.par-magasin { padding: 0 14px 12px; }
+.par-magasin .baisse { font-size: 15px; }
+.par-magasin .mp + .mp::before { content: "· "; color: var(--aide); font-weight: 400; }
+.filtre-actif span { font-size: inherit; }
 </style>
 </head>
 <body>
@@ -560,7 +594,38 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     "test.ajout_rubrique": "Nouvelle rubrique : saisie du nom",
     "test.achats_supprimer": "Achats : confirmation de suppression de la course du 21/11",
     "test.detail_qui": "D\xE9tail d'une course : valid\xE9 par, supprimer la course",
-    "test.valider_estime": "Valider : prix pr\xE9-remplis depuis le dernier achat au March\xE9 Test"
+    "test.valider_estime": "Valider : prix pr\xE9-remplis depuis le dernier achat au March\xE9 Test",
+    "reglages.apparence": "Apparence",
+    "reglages.apparence.auto": "Auto",
+    "reglages.apparence.clair": "Clair",
+    "reglages.apparence.sombre": "Sombre",
+    "suivi.onglet.magasins": "Magasins",
+    "suivi.magasins.une": "1 course",
+    "suivi.magasins.plusieurs": "{n} courses",
+    "suivi.periode.3": "3 derniers mois",
+    "suivi.periode.12": "12 derniers mois",
+    "suivi.filtrer": "Filtrer",
+    "suivi.filtres.titre": "Filtrer le suivi",
+    "suivi.filtres.periode": "P\xE9riode",
+    "suivi.filtres.rubrique": "Rubrique",
+    "suivi.filtres.magasin": "Magasin",
+    "suivi.filtres.article": "Article",
+    "suivi.filtres.toutes": "Toutes",
+    "suivi.filtres.tous": "Tous",
+    "suivi.filtres.effacer": "Effacer",
+    "suivi.filtres.appliquer": "Appliquer",
+    "suivi.filtres.enlever": "Enlever le filtre {filtre}",
+    "article.par_magasin": "Dernier prix",
+    "test.suivi_magasins": "Suivi, Magasins : tout, March\xE9 Test puis Halle Test",
+    "test.suivi_filtres": "Filtrer le suivi : 3 derniers mois, cr\xE9merie",
+    "test.suivi_filtre_actif": "Suivi, Mois : cr\xE9merie au March\xE9 Test",
+    "test.suivi_article_magasins": "Comt\xE9 : dernier prix par magasin",
+    "test.sauvegarde": "Sauvegarde : outils de l'administrateur",
+    "test.sombre_liste": "Mode sombre : liste, cr\xE9merie d\xE9pli\xE9e",
+    "test.sombre_detail": "Mode sombre : d\xE9tail d'une course",
+    "test.sombre_suivi": "Mode sombre : suivi du mois",
+    "test.sombre_reglages": "Mode sombre : r\xE9glages",
+    "article.magasin_prix": "{magasin} {prix}"
   };
 
   // src/textes.js
@@ -903,6 +968,46 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     const x = achatsAvecPrix(achats2, recus2, articleId).find((y) => !memeMagasin(y.magasin, magasin) && y.achat.unite === unite);
     return x ? { unitaire: prixUnitaireCentimes(x.achat), magasin: x.magasin, date: x.achat.date } : null;
   }
+  function filtrerSuivi({ achats: achats2, recus: recus2, articles: articles2 }, f = {}) {
+    const dansPeriode = (jour) => {
+      const m = String(jour ?? "").slice(0, 7);
+      return (!f.debut || m >= f.debut) && (!f.fin || m <= f.fin);
+    };
+    const rubriqueDe = new Map(articles2.map((a2) => [a2.id, a2.rubriqueId]));
+    let r = recus2.filter((x) => !x.supprime && dansPeriode(x.date) && (!f.magasin || memeMagasin(x.magasin, f.magasin)));
+    const ids = new Set(r.map((x) => x.id));
+    const a = achats2.filter(
+      (x) => compte(x) && ids.has(x.recuId) && (!f.rubriqueId || rubriqueDe.get(x.articleId) === f.rubriqueId) && (!f.articleId || x.articleId === f.articleId)
+    );
+    if (f.rubriqueId || f.articleId) {
+      const avecAchat = new Set(a.map((x) => x.recuId));
+      r = r.filter((x) => avecAchat.has(x.id));
+    }
+    return { achats: a, recus: r };
+  }
+  function depensesParMagasin(recus2, achats2) {
+    const parCle = /* @__PURE__ */ new Map();
+    for (const c of courses(recus2, achats2)) {
+      const cle = normaliser(c.recu.magasin);
+      if (!parCle.has(cle)) parCle.set(cle, { magasin: c.recu.magasin, centimes: 0, courses: 0 });
+      const m = parCle.get(cle);
+      m.centimes += c.centimes;
+      m.courses += 1;
+    }
+    return [...parCle.values()].sort((x, y) => y.centimes - x.centimes || x.magasin.localeCompare(y.magasin, "fr"));
+  }
+  function prixParMagasin(achats2, recus2, articleId, unite) {
+    const vus = /* @__PURE__ */ new Set();
+    const liste2 = [];
+    for (const x of achatsAvecPrix(achats2, recus2, articleId)) {
+      if (x.achat.unite !== unite) continue;
+      const cle = normaliser(x.magasin);
+      if (vus.has(cle)) continue;
+      vus.add(cle);
+      liste2.push({ magasin: x.magasin, unitaire: prixUnitaireCentimes(x.achat), date: x.achat.date });
+    }
+    return liste2.sort((x, y) => x.unitaire - y.unitaire || x.magasin.localeCompare(y.magasin, "fr"));
+  }
 
   // src/depot.js
   var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages"];
@@ -923,7 +1028,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
   function adresseValide(adresse) {
     return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(adresse).trim());
   }
-  function creerDepot({ stockage, envoyer: envoyer2, maintenant, identifiant: identifiant2 }) {
+  function creerDepot({ stockage: stockage2, envoyer: envoyer2, maintenant, identifiant: identifiant2 }) {
     let etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
     let exemple = false;
     let photos = [];
@@ -936,14 +1041,14 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     function sauver() {
       if (exemple) return;
       try {
-        stockage.setItem(CLE, JSON.stringify(etat2));
+        stockage2.setItem(CLE, JSON.stringify(etat2));
       } catch {
       }
     }
     function sauverPhotos() {
       if (exemple) return true;
       try {
-        stockage.setItem(CLE_PHOTOS, JSON.stringify(photos));
+        stockage2.setItem(CLE_PHOTOS, JSON.stringify(photos));
         return true;
       } catch {
         return false;
@@ -951,13 +1056,13 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     }
     function charger() {
       try {
-        const brutes = stockage.getItem(CLE_PHOTOS);
+        const brutes = stockage2.getItem(CLE_PHOTOS);
         if (brutes) photos = JSON.parse(brutes);
       } catch {
         photos = [];
       }
       try {
-        const brut = stockage.getItem(CLE);
+        const brut = stockage2.getItem(CLE);
         if (brut) {
           const lu = JSON.parse(brut);
           etat2 = { ...etat2, ...lu, tables: { ...tablesVides(), ...lu.tables ?? {} } };
@@ -1166,7 +1271,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     function deconnecter() {
       photos = [];
       try {
-        stockage.removeItem(CLE_PHOTOS);
+        stockage2.removeItem(CLE_PHOTOS);
       } catch {
       }
       etat2 = { config: null, tables: tablesVides(), enAttente: null, derniereSynchro: null };
@@ -1174,7 +1279,7 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
       horsLigne = false;
       erreur = null;
       try {
-        stockage.removeItem(CLE);
+        stockage2.removeItem(CLE);
       } catch {
       }
       notifier();
@@ -1344,9 +1449,10 @@ button { background: none; border: 0; padding: 0; text-align: left; cursor: poin
     ["rc8", "2026-11-26", 8]
     // total différent de la somme des lignes (7,50)
   ].map(([id, date, total], i) => ({
+    // Deux magasins (0.9) : rc1 et rc7 à la Halle Test.
     id,
     date,
-    magasin: "March\xE9 Test",
+    magasin: id === "rc1" || id === "rc7" ? "Halle Test" : "March\xE9 Test",
     total,
     photoId: id === "rc5" ? "exemple" : null,
     maj: MAJ,
@@ -1546,6 +1652,25 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: foyerTest,
       ecran: { nom: "valider", etape: 1, estimer: true, date: "2026-11-27", magasin: "March\xE9 Test", lignes: ["l01", "l02", "l05", "l08"], prix: {}, totalTicket: "" }
     },
+    { code: "T-SUIVI-MAGASINS-001", texte: "test.suivi_magasins", donnees: foyerTest, ecran: { nom: "suivi", onglet: "magasins", moisRef: "2026-11", filtres: { periode: "tout" } } },
+    {
+      code: "T-SUIVI-FILTRES-001",
+      texte: "test.suivi_filtres",
+      donnees: foyerTest,
+      ecran: { nom: "filtres", moisRef: "2026-11", f: { periode: "3", rubriqueId: "r1", magasin: null, articleId: null } }
+    },
+    {
+      code: "T-SUIVI-ACTIF-001",
+      texte: "test.suivi_filtre_actif",
+      donnees: foyerTest,
+      ecran: { nom: "suivi", onglet: "mois", moisRef: "2026-11", filtres: { rubriqueId: "r1", magasin: "March\xE9 Test" } }
+    },
+    { code: "T-ARTICLE-MAGASINS-001", texte: "test.suivi_article_magasins", donnees: foyerTest, ecran: { nom: "article", articleId: "a04" } },
+    { code: "T-SAUVEGARDE-OUTILS-001", texte: "test.sauvegarde", donnees: foyerTest, meta: META_ADMIN, ecran: { nom: "sauvegarde" } },
+    { code: "T-SOMBRE-LISTE-001", texte: "test.sombre_liste", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1"], theme: "sombre" } },
+    { code: "T-SOMBRE-DETAIL-001", texte: "test.sombre_detail", donnees: foyerTest, ecran: { nom: "detail", recuId: "rc5", theme: "sombre" } },
+    { code: "T-SOMBRE-SUIVI-001", texte: "test.sombre_suivi", donnees: foyerTest, ecran: { nom: "suivi", onglet: "mois", moisRef: "2026-11", theme: "sombre" } },
+    { code: "T-SOMBRE-REGLAGES-001", texte: "test.sombre_reglages", donnees: foyerTest, meta: META_ADMIN, ecran: { nom: "reglages", theme: "sombre" } },
     { code: "T-CONNEXION-PREMIER-001", texte: "test.connexion", donnees: null, ecran: { nom: "connexion" } },
     {
       code: "T-CONNEXION-QUI-001",
@@ -1564,7 +1689,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.8";
+  var VERSION = "0.9";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "27/11/2026";
   var NOM_MAX = 120;
@@ -1596,7 +1721,18 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
     }
   }
-  var depot = creerDepot({ stockage: stockageSur(), envoyer, maintenant: () => /* @__PURE__ */ new Date(), identifiant });
+  var stockage = stockageSur();
+  var depot = creerDepot({ stockage, envoyer, maintenant: () => /* @__PURE__ */ new Date(), identifiant });
+  var CLE_APPARENCE = "courses.apparence";
+  var apparence = ["auto", "clair", "sombre"].includes(stockage.getItem(CLE_APPARENCE)) ? stockage.getItem(CLE_APPARENCE) : "auto";
+  var sombreTelephone = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function appliquerApparence() {
+    const sombre = apparence === "sombre" || apparence === "auto" && Boolean(sombreTelephone?.matches);
+    document.documentElement.dataset.theme = sombre ? "sombre" : "clair";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sombre ? "#121614" : "#FAFAF7");
+  }
+  appliquerApparence();
+  sombreTelephone?.addEventListener?.("change", appliquerApparence);
   var vue = { nom: "liste" };
   var COMMENTAIRE_MAX = 80;
   var erreurEcran = null;
@@ -1613,6 +1749,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   var rubrique = (id) => avecMajuscule(tables().rubriques.find((r) => r.id === id));
   var articlesAffiches = () => tables().articles.map(avecMajuscule);
   var rubriquesTriees = () => tables().rubriques.filter((r) => !r.supprime).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0)).map(avecMajuscule);
+  var filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var rubriquesOuvertes = /* @__PURE__ */ new Set();
   var JOURS_ALERTE_COPIE = 30;
   var tuto = null;
@@ -1726,6 +1863,26 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       <button class="btn danger" data-a="supprimerCourse">${T("achats.supprimer.valider")}</button></div>
   </div></div>`;
   }
+  function periodeSuivi(ref) {
+    const p = filtres.periode ?? `mois:${ref}`;
+    if (p.startsWith("mois:")) {
+      const m = p.slice(5);
+      return { debut: m, fin: m, libelle: moisLisible(m), unMois: true, defaut: !filtres.periode };
+    }
+    if (p === "3" || p === "12") return { debut: moisRecents(ref, Number(p))[0], fin: ref, libelle: t(`suivi.periode.${p}`), unMois: false };
+    return { debut: null, fin: null, libelle: t("suivi.tout"), unMois: false };
+  }
+  function ligneFiltres(periode) {
+    const pastille = (cle, libelle) => `<button class="filtre-actif" data-a="enleverFiltre" data-id="${cle}" aria-label="${T("suivi.filtres.enlever", { filtre: libelle })}">${h(libelle)}${CROIX}</button>`;
+    const actifs = [
+      periode.defaut ? "" : pastille("periode", periode.libelle),
+      filtres.rubriqueId ? pastille("rubriqueId", rubrique(filtres.rubriqueId)?.nom ?? "") : "",
+      filtres.magasin ? pastille("magasin", filtres.magasin) : "",
+      filtres.articleId ? pastille("articleId", article(filtres.articleId)?.nom ?? "") : ""
+    ].join("");
+    return `<div class="filtres-l"><button class="btn-filtre" data-a="ouvrirFiltres">${FILTRE}${T("suivi.filtrer")}</button>
+    ${actifs || `<span class="aide">${h(periode.libelle)}</span>`}</div>`;
+  }
   function pastilleIni(prenom) {
     const i = initiales(prenom, depot.listeMembres);
     return i ? `<span class="ini" title="${h(prenom)}" aria-label="${T("qui.par", { prenom })}">${h(i)}</span>` : "";
@@ -1743,6 +1900,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     const creer = exact ? "" : `<button class="choix creer" data-a="creerDepuisRecherche">${T("ajout.recherche.creer", { article: majusculeInitiale(String(q).replace(/\s+/g, " ").trim()) })}</button>`;
     return `<div class="box">${lignes}${creer}</div>${trouves.length ? "" : `<p class="petit centre">${T("ajout.recherche.aucun")}</p>`}`;
   }
+  var CROIX = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var FILTRE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
   var CRAYON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   var APPAREIL = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   var CHAMP_PHOTO = '<input type="file" id="photo-fichier" accept="image/*" capture="environment" hidden>';
@@ -1986,7 +2145,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     // Historique par course, groupé par mois.
     achats() {
-      const liste2 = lesCourses();
+      const liste2 = lesCourses().filter((c) => !vue.magasin || normaliser(c.recu.magasin) === normaliser(vue.magasin));
       let corps;
       if (!liste2.length) {
         corps = `<div class="vide"><b>${T("achats.vide.titre")}</b><span>${T("achats.vide.aide")}</span></div>`;
@@ -2009,8 +2168,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           return `<h2 class="mois">${T("achats.mois", { mois: moisLisible(cle), total: euros(total) })}</h2><div class="box">${lignes}</div>`;
         }).join("");
       }
+      const filtreMagasin = vue.magasin ? `<div class="filtres-l"><button class="filtre-actif" data-a="toutesLesCourses" aria-label="${T("suivi.filtres.enlever", { filtre: vue.magasin })}">${h(vue.magasin)}${CROIX}</button></div>` : "";
       return `${barre(t("achats.titre"))}${etat()}
-      <main class="corps">${corps}</main>
+      <main class="corps">${filtreMagasin}${corps}</main>
       ${bandeau()}
       <footer class="bas"><button class="btn principal" data-a="ajouterRecu">${T("achats.ajouter_recu")}</button></footer>
       ${nav("achats")}
@@ -2058,76 +2218,115 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         <button class="btn secondaire etire danger-txt" data-a="demanderSupprCourse" data-id="${h(c.recu.id)}">${T("detail.supprimer_course")}</button></footer>
       ${confirmationCourse()}`;
     },
-    // Suivi : dépenses par mois, par rubrique, et prix des articles. Tout est calculé, rien n'est saisi.
+    // Suivi : dépenses par mois, par rubrique, par magasin, et prix des articles. Filtres communs aux 4 onglets.
     suivi() {
       const onglet = vue.onglet ?? "mois";
       const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
-      const achats2 = achatsVisibles();
-      const recus2 = recusVisibles();
-      const segments = ["mois", "rubriques", "prix"].map((o) => `<button data-a="ongletSuivi" data-id="${o}" aria-pressed="${o === onglet}" class="${o === onglet ? "on" : ""}">${T(`suivi.onglet.${o}`)}</button>`).join("");
-      const parMois = depensesParMois(achats2, recus2);
+      const periode = periodeSuivi(ref);
+      const base = { achats: achatsVisibles(), recus: recusVisibles(), articles: tables().articles };
+      const sansPeriode = filtrerSuivi(base, { rubriqueId: filtres.rubriqueId, magasin: filtres.magasin, articleId: filtres.articleId });
+      const avecPeriode = filtrerSuivi(base, { ...filtres, debut: periode.debut, fin: periode.fin });
+      const pourPrix = periode.defaut ? sansPeriode : avecPeriode;
+      const segments = ["mois", "rubriques", "magasins", "prix"].map((o) => `<button data-a="ongletSuivi" data-id="${o}" aria-pressed="${o === onglet}" class="${o === onglet ? "on" : ""}">${T(`suivi.onglet.${o}`)}</button>`).join("");
+      const toutesDepenses = depensesParMois(base.achats, base.recus);
+      const parMois = depensesParMois(sansPeriode.achats, sansPeriode.recus);
       let corps;
       let droite = "";
-      if (!Object.keys(parMois).length) {
+      if (!Object.keys(toutesDepenses).length) {
         corps = `<div class="vide"><b>${T("suivi.vide.titre")}</b><span>${T("suivi.vide.aide")}</span></div>`;
       } else if (onglet === "mois") {
-        const mois = moisRecents(ref, 6);
+        const fin = periode.unMois ? periode.fin : ref;
+        const mois = moisRecents(fin, 6);
         const avant = mois[4];
-        const actuel = parMois[ref] ?? { centimes: 0, sansPrix: 0 };
+        const total = Object.entries(parMois).filter(([m]) => (!periode.debut || m >= periode.debut) && (!periode.fin || m <= periode.fin)).reduce((acc, [, v]) => ({ centimes: acc.centimes + v.centimes, sansPrix: acc.sansPrix + v.sansPrix }), { centimes: 0, sansPrix: 0 });
         const notes = [];
-        if (parMois[avant]) {
-          const ecart = actuel.centimes - parMois[avant].centimes;
+        if (periode.unMois && parMois[avant]) {
+          const ecart = total.centimes - parMois[avant].centimes;
           const cle = ecart < 0 ? "suivi.moins" : ecart > 0 ? "suivi.plus" : "suivi.autant";
           notes.push(t(cle, { ecart: euros(Math.abs(ecart)), mois: moisNom(avant) }));
         }
-        if (actuel.sansPrix) notes.push(t(actuel.sansPrix === 1 ? "suivi.sansprix.un" : "suivi.sansprix.plusieurs", { n: actuel.sansPrix }));
+        if (total.sansPrix) notes.push(t(total.sansPrix === 1 ? "suivi.sansprix.un" : "suivi.sansprix.plusieurs", { n: total.sansPrix }));
         const valeurs = mois.map((m) => parMois[m]?.centimes ?? 0);
         const haut = Math.max(...valeurs, 1) * 1.18;
         const barres = mois.map((m, i) => {
           const v = valeurs[i];
           const x = 8 + i * 54;
           const hBar = v / haut * 118;
-          const fond = m === ref ? "var(--principal)" : "var(--barre-passee)";
+          const dans = (!periode.debut || m >= periode.debut) && (!periode.fin || m <= periode.fin);
+          const fond = dans ? "var(--principal)" : "var(--barre-passee)";
           const valeur = v ? `<text x="${x + 18}" y="${(136 - hBar).toFixed(1)}" text-anchor="middle">${h(montantSaisie(v / 100))}</text>` : "";
           return `${v ? `<rect x="${x}" y="${(142 - hBar).toFixed(1)}" width="36" height="${hBar.toFixed(1)}" rx="4" fill="${fond}"/>` : `<rect x="${x}" y="140" width="36" height="2" fill="var(--trait)"/>`}
             ${valeur}<text x="${x + 18}" y="164" text-anchor="middle" class="axe">${h(moisCourt(m))}</text>`;
         }).join("");
-        corps = `<div class="box"><div class="chiffre"><span class="petit">${h(moisLisible(ref))}</span><span class="gros">${h(euros(actuel.centimes))}</span>
-          ${notes.length ? `<span class="petit">${h(notes.reduce((a, b) => et(a, b)))}</span>` : ""}</div></div>
+        corps = `<div class="box"><div class="chiffre"><span class="petit">${h(periode.libelle)}</span><span class="gros">${h(euros(total.centimes))}</span>
+          ${notes.length ? `<span class="petit">${h(notes.reduce((x, y) => et(x, y)))}</span>` : ""}</div></div>
         <div class="box"><div class="graph"><svg viewBox="0 0 332 174" role="img" aria-label="${T("suivi.graph.mois")}">
           <line x1="2" y1="142" x2="330" y2="142" stroke="var(--trait)"/>${barres}</svg></div></div>`;
-      } else if (onglet === "rubriques") {
-        const disponibles = Object.keys(parMois).sort().reverse();
-        const choisi = vue.mois ?? (parMois[ref] ? ref : disponibles[0]);
-        const puces = [...disponibles.slice(0, 3), "tout"].map((m) => {
-          const on = m === choisi;
-          const nom = m === "tout" ? t("suivi.tout") : moisLisible(m).replace(/ \d{4}$/, "");
-          return `<button class="puce ${on ? "on" : ""}" data-a="choisirMoisSuivi" data-id="${m}" aria-pressed="${on}">${h(nom)}</button>`;
-        }).join("");
-        const parRubrique = depensesParRubrique(achats2, tables().articles, choisi === "tout" ? null : choisi, recus2);
-        const lignes = Object.entries(parRubrique).sort((a, b) => b[1] - a[1]);
-        const max = Math.max(...lignes.map(([, v]) => v), 1);
-        const total = lignes.reduce((s, [, v]) => s + v, 0);
-        const rangs = lignes.map(([id, v]) => {
-          const nom = id === "_seuls" ? t("suivi.sans_rubrique") : rubrique(id)?.nom ?? "";
-          return `<div class="barre-h"><span>${h(nom)}</span><span class="v">${h(euros(v))}</span>
-            <span class="piste" aria-hidden="true"><span class="plein" style="width:${Math.max(2, Math.round(v / max * 100))}%"></span></span></div>`;
+      } else if (onglet === "rubriques" || onglet === "magasins") {
+        let lignes;
+        if (onglet === "rubriques") {
+          lignes = Object.entries(depensesParRubrique(avecPeriode.achats, tables().articles, null, avecPeriode.recus)).sort((x, y) => y[1] - x[1]).map(([id, v]) => ({ nom: id === "_seuls" ? t("suivi.sans_rubrique") : rubrique(id)?.nom ?? "", v }));
+        } else {
+          lignes = depensesParMagasin(avecPeriode.recus, avecPeriode.achats).map((m) => ({
+            nom: m.magasin,
+            v: m.centimes,
+            info: t(m.courses === 1 ? "suivi.magasins.une" : "suivi.magasins.plusieurs", { n: m.courses }),
+            magasin: m.magasin
+          }));
+        }
+        const max = Math.max(...lignes.map((l) => l.v), 1);
+        const total = lignes.reduce((x, l) => x + l.v, 0);
+        const rangs = lignes.map((l) => {
+          const contenu = `<span>${h(l.nom)}${l.info ? ` <span class="petit">${h(l.info)}</span>` : ""}</span><span class="v">${h(euros(l.v))}</span>
+            <span class="piste" aria-hidden="true"><span class="plein" style="width:${Math.max(2, Math.round(l.v / max * 100))}%"></span></span>`;
+          return l.magasin ? `<button class="barre-h" data-a="ouvrirMagasin" data-id="${h(l.magasin)}">${contenu}</button>` : `<div class="barre-h">${contenu}</div>`;
         }).join("");
         if (rangs) droite = `<span class="aide">${T("valider.total")}</span><span class="aide total-barre">${h(euros(total))}</span>`;
-        corps = `<div class="puces">${puces}</div>${rangs ? `<div class="box">${rangs}</div>` : `<p class="petit centre">${T("suivi.rubriques.vide")}</p>`}`;
+        corps = rangs ? `<div class="box">${rangs}</div>` : `<p class="petit centre">${T("suivi.rubriques.vide")}</p>`;
       } else {
-        const suivis = articlesSuivis(achats2, articlesAffiches());
-        const rangs = suivis.map((s) => {
-          const variation = s.ecart ? `<span class="${s.ecart > 0 ? "hausse" : "baisse"}">${T(s.ecart > 0 ? "suivi.ecart.hausse" : "suivi.ecart.baisse", { ecart: ecartLisible(s.ecart) })}</span>` : "";
-          return `<button class="art" data-a="ouvrirArticle" data-id="${h(s.articleId)}" aria-label="${T("suivi.ouvrir", { article: s.nom })}">
-            <span class="txt"><span class="nom">${h(s.nom)}</span><span class="petit">${h(et(quantiteLisible(s.achat.quantite, s.unite), jourCourt(s.achat.date)))}</span></span>
-            <span class="d"><span>${h(prixUnitaireLisible(s.centimes, s.unite))}</span>${variation}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
+        const suivis = articlesSuivis(pourPrix.achats, articlesAffiches());
+        const rangs = suivis.map((x) => {
+          const variation = x.ecart ? `<span class="${x.ecart > 0 ? "hausse" : "baisse"}">${T(x.ecart > 0 ? "suivi.ecart.hausse" : "suivi.ecart.baisse", { ecart: ecartLisible(x.ecart) })}</span>` : "";
+          return `<button class="art" data-a="ouvrirArticle" data-id="${h(x.articleId)}" aria-label="${T("suivi.ouvrir", { article: x.nom })}">
+            <span class="txt"><span class="nom">${h(x.nom)}</span><span class="petit">${h(et(quantiteLisible(x.achat.quantite, x.unite), jourCourt(x.achat.date)))}</span></span>
+            <span class="d"><span>${h(prixUnitaireLisible(x.centimes, x.unite))}</span>${variation}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
         }).join("");
         corps = rangs ? `<div class="box">${rangs}</div>` : `<p class="petit centre">${T("suivi.prix.vide")}</p>`;
       }
       return `${barre(t("suivi.titre"), droite)}${etat()}
-      <main class="corps"><div class="seg" role="group">${segments}</div>${corps}</main>
+      <main class="corps"><div class="seg" role="group">${segments}</div>${ligneFiltres(periode)}${corps}</main>
       ${nav("suivi")}`;
+    },
+    // Filtres du Suivi : période, rubrique, magasin, article ; une valeur chacun.
+    filtres() {
+      const f = vue.f;
+      const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
+      const moisAvecDonnees = Object.keys(depensesParMois(achatsVisibles(), recusVisibles())).sort().reverse().slice(0, 6);
+      const puce = (id, libelle) => {
+        const on = (f.periode ?? `mois:${ref}`) === id;
+        return `<button class="puce ${on ? "on" : ""}" data-a="choisirPeriode" data-id="${h(id)}" aria-pressed="${on}">${h(libelle)}</button>`;
+      };
+      const puces = [
+        ...moisAvecDonnees.map((m) => puce(`mois:${m}`, majusculeInitiale(moisNom(m)))),
+        puce("3", t("suivi.periode.3")),
+        puce("12", t("suivi.periode.12")),
+        puce("tout", t("suivi.tout"))
+      ].join("");
+      const options = (liste2, choisi, tous) => `<option value="">${h(tous)}</option>${liste2.map(([v, nom]) => `<option value="${h(v)}" ${v === choisi ? "selected" : ""}>${h(nom)}</option>`).join("")}`;
+      const rubriques2 = rubriquesTriees().map((r) => [r.id, r.nom]);
+      const magasins = magasinsConnus(recusVisibles()).map((m) => [m, m]);
+      const arts = articlesAffiches().filter((a) => !a.supprime && (!f.rubriqueId || a.rubriqueId === f.rubriqueId) && tables().achats.some((x) => x.articleId === a.id)).sort(parNom).map((a) => [a.id, a.nom]);
+      const choix = (cle, champ, liste2, tous) => `<label class="champ"><span>${T(cle)}</span>
+      <select data-filtre="${champ}">${options(liste2, f[champ] ?? "", tous)}</select></label>`;
+      return `${barre(t("suivi.filtres.titre"))}
+      <main class="corps">
+        <div><div class="lab">${T("suivi.filtres.periode")}</div><div class="puces">${puces}</div></div>
+        ${choix("suivi.filtres.rubrique", "rubriqueId", rubriques2, t("suivi.filtres.toutes"))}
+        ${choix("suivi.filtres.magasin", "magasin", magasins, t("suivi.filtres.tous"))}
+        ${choix("suivi.filtres.article", "articleId", arts, t("suivi.filtres.tous"))}
+      </main>
+      <footer class="bas"><button class="btn secondaire" data-a="effacerFiltres">${T("suivi.filtres.effacer")}</button>
+        <button class="btn principal" data-a="appliquerFiltres">${T("suivi.filtres.appliquer")}</button></footer>`;
     },
     // Évolution du prix d'un article : un point par achat, dans l'unité de son dernier achat.
     article() {
@@ -2163,12 +2362,14 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <span class="petit ${pu === null ? "manque" : ""}">${h(pu === null ? et(q, t("prix.manquant")) : x.fiabilite === "estime" ? et(et(q, euros(enCentimes(x.prixPaye))), t("suivi.estime")) : et(q, euros(enCentimes(x.prixPaye))))}</span></span>
           <b>${pu === null ? T("prix.manquant.court") : h(prixUnitaireLisible(pu, x.unite))}</b></div>`;
       }).join("");
+      const magasins = prixParMagasin(achats2, recusVisibles(), vue.articleId, unite);
+      const parMagasin = magasins.length > 1 ? `<p class="petit par-magasin"><span>${T("article.par_magasin")} :</span> ${magasins.map((m, i) => `<span class="mp ${i === 0 ? "baisse" : ""}">${h(t("article.magasin_prix", { magasin: m.magasin, prix: euros(m.unitaire) }))}</span>`).join(" ")}</p>` : "";
       const chiffres = stats ? `<div class="mini3"><span><span class="petit">${T("article.bas")}</span><b>${h(euros(stats.min))}</b></span>
           <span><span class="petit">${T("article.haut")}</span><b>${h(euros(stats.max))}</b></span>
           <span><span class="petit">${T("article.dernier")}</span><b>${h(euros(stats.dernier))}</b></span></div>` : "";
       return `${barre(a?.nom ?? "", `<span class="aide">${h(t("prix.unitaire", { prix: "\u20AC", unite: t(`unite.${unite}`) }))}</span>`)}${etat()}
       <main class="corps">
-        ${stats ? `<div class="box"><div class="graph">${graph}</div>${chiffres}</div>` : ""}
+        ${stats ? `<div class="box"><div class="graph">${graph}</div>${chiffres}${parMagasin}</div>` : ""}
         <div class="box">${lignes}</div>
       </main>
       ${bandeau()}
@@ -2240,20 +2441,11 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     reglages() {
       const ligne = (cle, valeur, classe = "") => `<div class="paire ${classe}"><span>${T(cle)}</span><span class="valeur">${h(valeur)}</span></div>`;
       const attente = depot.aEnvoyer();
-      let sauvegarde = "";
-      if (estAdmin()) {
-        const ancienne = copieAncienne();
-        sauvegarde = `<h2 class="titre-sec">${T("reglages.sauvegarde")}</h2>
-        <div class="box">
-          <div class="paire ${ancienne ? "alerte-texte" : ""}">
-            <span class="deux"><span>${T("reglages.copie")}</span><span class="petit">${T(depot.copieAuto ? "reglages.copie_auto.oui" : "reglages.copie_auto.non")}</span></span>
-            <span class="valeur">${h(depot.derniereCopie ? dateHeureLisible(depot.derniereCopie) : t("reglages.copie.jamais"))}</span>
-          </div>
-        </div>
-        <button class="btn secondaire large" data-a="sauvegarder" ${enEnvoi ? "disabled" : ""}>${T(enEnvoi ? "reglages.sauvegarder.encours" : "reglages.sauvegarder")}</button>
-        <div class="rangee-btn"><button class="btn secondaire" data-a="ouvrirRestaurer">${T("reglages.restaurer")}</button>
-          <button class="btn secondaire" data-a="ouvrirVerifier">${T("reglages.verifier")}</button></div>`;
-      }
+      const choix = ["auto", "clair", "sombre"].map((a) => `<button data-a="apparence" data-id="${a}" role="radio" aria-checked="${apparence === a}" class="${apparence === a ? "on" : ""}">${T(`reglages.apparence.${a}`)}</button>`).join("");
+      const sauvegarde = estAdmin() ? `<div class="box"><button class="paire rangee ${copieAncienne() ? "alerte-texte" : ""}" data-a="ouvrirSauvegarde">
+          <span>${T("reglages.sauvegarde")}</span>
+          <span class="valeur">${h(depot.derniereCopie ? dateHeureLisible(depot.derniereCopie) : t("reglages.copie.jamais"))}</span>
+          <span class="chev" aria-hidden="true">\u203A</span></button></div>` : "";
       return `${barre(t("reglages.titre"))}${etat()}
       <main class="corps">
         <div class="box">
@@ -2261,6 +2453,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           ${ligne("reglages.synchro", depot.derniereSynchro ? dateHeureLisible(depot.derniereSynchro) : t("reglages.synchro.jamais"))}
           ${attente ? ligne("reglages.attente", nombreLisible(attente)) : ""}
         </div>
+        <div class="box"><div class="titre-box" id="apparence-titre">${T("reglages.apparence")}</div>
+          <div class="segments" role="radiogroup" aria-labelledby="apparence-titre">${choix}</div></div>
         ${sauvegarde}
         ${outilsVisibles ? `<div class="rangee-btn"><button class="btn secondaire" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>
               <button class="btn secondaire" data-a="codes">${T("reglages.codes.titre")}</button></div>` : `<button class="btn secondaire large" data-a="lancerTutoriel">${T("reglages.tutoriel")}</button>`}
@@ -2271,6 +2465,25 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       ${bandeau()}
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         ${depot.exemple ? `<button class="btn secondaire etire" data-a="quitterExemple">${T("reglages.exemple.quitter")}</button>` : `<button class="btn secondaire etire" data-a="demanderDeconnexion">${T("reglages.deconnecter")}</button>`}</footer>`;
+    },
+    // Sauvegarde (administrateur) : dernière copie, copier maintenant, restaurer, vérifier la base.
+    sauvegarde() {
+      const ancienne = copieAncienne();
+      return `${barre(t("reglages.sauvegarde"))}${etat()}
+      <main class="corps">
+        <div class="box">
+          <div class="paire ${ancienne ? "alerte-texte" : ""}">
+            <span class="deux"><span>${T("reglages.copie")}</span><span class="petit">${T(depot.copieAuto ? "reglages.copie_auto.oui" : "reglages.copie_auto.non")}</span></span>
+            <span class="valeur">${h(depot.derniereCopie ? dateHeureLisible(depot.derniereCopie) : t("reglages.copie.jamais"))}</span>
+          </div>
+        </div>
+        <button class="btn secondaire large" data-a="sauvegarder" ${enEnvoi ? "disabled" : ""}>${T(enEnvoi ? "reglages.sauvegarder.encours" : "reglages.sauvegarder")}</button>
+        <button class="btn secondaire large" data-a="ouvrirRestaurer">${T("reglages.restaurer")}</button>
+        <button class="btn secondaire large" data-a="ouvrirVerifier">${T("reglages.verifier")}</button>
+        ${alerteErreur()}
+      </main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
     },
     // Restaurer : 1. choisir une copie ; 2. confirmer (tout ou rien).
     restaurer() {
@@ -2598,8 +2811,29 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     ongletSuivi({ id }) {
       aller({ ...vue, nom: "suivi", onglet: id });
     },
-    choisirMoisSuivi({ id }) {
-      aller({ ...vue, mois: id });
+    ouvrirFiltres() {
+      aller({ nom: "filtres", f: { ...filtres }, moisRef: vue.moisRef, retourSuivi: { ...vue } });
+    },
+    choisirPeriode({ id }) {
+      aller({ ...vue, f: { ...vue.f, periode: id } });
+    },
+    effacerFiltres() {
+      aller({ ...vue, f: { periode: null, rubriqueId: null, magasin: null, articleId: null } });
+    },
+    appliquerFiltres() {
+      const ref = vue.moisRef ?? aujourdhui().slice(0, 7);
+      filtres = { ...vue.f, periode: vue.f.periode === `mois:${ref}` ? null : vue.f.periode };
+      aller(vue.retourSuivi ?? { nom: "suivi" });
+    },
+    enleverFiltre({ id }) {
+      filtres = { ...filtres, [id]: null };
+      rendre();
+    },
+    ouvrirMagasin({ id }) {
+      aller({ nom: "achats", magasin: id });
+    },
+    toutesLesCourses() {
+      aller({ nom: "achats" });
     },
     ouvrirArticle({ id }) {
       aller({ nom: "article", articleId: id, retourSuivi: { ...vue } });
@@ -2793,16 +3027,30 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       if (vue.nom === "valider" && vue.etape === 2) return aller({ ...vue, etape: 1 });
       if (vue.nom === "valider" && vue.recuSeul) return aller({ nom: "achats" });
       if (vue.nom === "article") return aller(vue.retourSuivi ?? { nom: "suivi", onglet: "prix" });
+      if (vue.nom === "filtres") return aller(vue.retourSuivi ?? { nom: "suivi" });
       if (vue.nom === "detail") return aller({ nom: "achats" });
       if (vue.nom === "achat" || vue.nom === "recu") return aller({ nom: "detail", recuId: vue.recuId });
       if (vue.nom === "deconnexion") return aller({ nom: "reglages" });
       if (vue.nom === "restaurer" && vue.etape === 2) return aller({ ...vue, etape: 1 });
-      if (vue.nom === "restaurer" || vue.nom === "verifier") return aller({ nom: "reglages" });
+      if (vue.nom === "restaurer" || vue.nom === "verifier") return aller({ nom: estAdmin() || depot.exemple ? "sauvegarde" : "reglages" });
+      if (vue.nom === "sauvegarde") return aller({ nom: "reglages" });
       if (vue.nom === "codes") return aller({ nom: depot.config || depot.exemple ? "reglages" : "connexion" });
       aller({ nom: "liste" });
     },
     reglages() {
       aller({ nom: "reglages" });
+    },
+    apparence({ id }) {
+      apparence = id;
+      try {
+        stockage.setItem(CLE_APPARENCE, id);
+      } catch {
+      }
+      appliquerApparence();
+      rendre();
+    },
+    ouvrirSauvegarde() {
+      aller({ nom: "sauvegarde" });
     },
     async sauvegarder() {
       if (enEnvoi) return;
@@ -2813,7 +3061,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       enEnvoi = false;
       if (reponse.ok) annoncer(t("reglages.sauvegarde_faite"));
       else erreurEcran = erreurTexte(reponse.erreur);
-      if (vue.nom === "reglages") rendre();
+      if (vue.nom === "sauvegarde") rendre();
     },
     async ouvrirRestaurer() {
       if (depot.exemple) return aller({ nom: "restaurer", etape: 1, copies: depot.copiesExemple, choix: null });
@@ -2974,7 +3222,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     tuto = null;
     if (c.donnees) depot.ouvrirExemple(c.donnees, void 0, c.meta ?? {});
     else if (depot.exemple) depot.quitterExemple();
-    const { nom, ouvrir, estimer, ...reste } = JSON.parse(JSON.stringify(c.ecran));
+    const { nom, ouvrir, estimer, filtres: f, theme, ...reste } = JSON.parse(JSON.stringify(c.ecran));
+    filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null, ...f ?? {} };
+    apparence = theme ?? (["auto", "clair", "sombre"].includes(stockage.getItem(CLE_APPARENCE)) ? stockage.getItem(CLE_APPARENCE) : "auto");
+    appliquerApparence();
     rubriquesOuvertes.clear();
     for (const id of ouvrir ?? []) rubriquesOuvertes.add(id);
     if (nom === "recu") return ouvrirRecu(reste.recuId);
@@ -3067,6 +3318,13 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const zoneEcart = racine.querySelector("[data-ecart]");
       if (zoneEcart) zoneEcart.innerHTML = ecartTicket();
     }
+  });
+  racine.addEventListener("change", (e) => {
+    const champ = e.target.dataset?.filtre;
+    if (!champ || vue.nom !== "filtres") return;
+    vue.f = { ...vue.f, [champ]: e.target.value || null };
+    if (champ === "rubriqueId" && vue.f.articleId && article(vue.f.articleId)?.rubriqueId !== vue.f.rubriqueId && vue.f.rubriqueId) vue.f.articleId = null;
+    if (champ === "rubriqueId") rendre();
   });
   racine.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
