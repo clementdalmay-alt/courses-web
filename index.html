@@ -925,7 +925,13 @@ button.barre-h { width: 100%; text-align: left; }
     "faq.13.r": "R\xE9glages \u203A Magasins : touchez un magasin et changez son nom. Un nom d\xE9j\xE0 pris r\xE9unit les deux, apr\xE8s confirmation.",
     "test.faq": "Questions fr\xE9quentes, r\xE9ponse \xAB pack de 8 \xBB ouverte",
     "test.sombre_filtres": "Filtrer le suivi en mode sombre",
-    "ajout.rubrique.aria": "{rubrique}, {n} articles"
+    "ajout.rubrique.aria": "{rubrique}, {n} articles",
+    "article.unites": "Unit\xE9 du prix",
+    "valider.unite_change": "Dernier achat en {avant} : nouvelle courbe en {unite}",
+    "suivi.non_detailles": "dont {montant} non d\xE9taill\xE9s",
+    "test.suivi_unites": "Suivi, saumon : une courbe \xE0 la pi\xE8ce, une au kg",
+    "test.valider_unite": "Valider : saumon au kg, dernier achat \xE0 la pi\xE8ce",
+    "test.ajout_quantite": "Ajouter : croissants, 4 propos\xE9s (dernier achat)"
   };
 
   // src/textes.js
@@ -1056,7 +1062,7 @@ button.barre-h { width: 100%; text-align: left; }
     return Math.round(prix / q);
   }
   var compte = (achat) => achat.valide === true && !achat.supprime;
-  function depensesParMois(achats2, recus2 = []) {
+  function depensesParMois(achats2, recus2 = [], { nonDetailles = false } = {}) {
     const mois = {};
     for (const a of achats2) {
       if (!compte(a)) continue;
@@ -1072,6 +1078,17 @@ button.barre-h { width: 100%; text-align: left; }
       const cle = String(r.date).slice(0, 7);
       mois[cle] ?? (mois[cle] = { centimes: 0, sansPrix: 0 });
       mois[cle].centimes += total;
+    }
+    if (nonDetailles) {
+      for (const c of courses(recus2, achats2)) {
+        if (c.seul) continue;
+        const total = enCentimes(c.recu.total);
+        if (total === null || total <= c.centimes) continue;
+        const cle = String(c.recu.date).slice(0, 7);
+        mois[cle] ?? (mois[cle] = { centimes: 0, sansPrix: 0 });
+        mois[cle].centimes += total - c.centimes;
+        mois[cle].nonDetailles = (mois[cle].nonDetailles ?? 0) + total - c.centimes;
+      }
     }
     return mois;
   }
@@ -1131,6 +1148,14 @@ button.barre-h { width: 100%; text-align: left; }
   }
   function evolutionPrix(achats2, articleId, { payesSeulement = false } = {}) {
     return achats2.filter((a) => compte(a) && a.articleId === articleId && !(payesSeulement && a.fiabilite === "estime")).map((a) => ({ date: a.date, unite: a.unite, centimes: prixUnitaireCentimes(a) })).filter((p) => p.centimes !== null).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  }
+  function uniteChangee(achats2, articleId, unite) {
+    let dernier = null;
+    for (const a of achats2) {
+      if (!compte(a) || a.articleId !== articleId) continue;
+      if (!dernier || a.date > dernier.date || a.date === dernier.date && String(a.maj) > String(dernier.maj)) dernier = a;
+    }
+    return dernier && dernier.unite !== unite ? dernier.unite : null;
   }
   function ecartPrixPrecedent(achats2, achat) {
     const actuel = prixUnitaireCentimes(achat);
@@ -1223,6 +1248,14 @@ button.barre-h { width: 100%; text-align: left; }
   function dernierPrix(achats2, articleId) {
     const serie = evolutionPrix(achats2, articleId);
     return serie.length ? serie[serie.length - 1] : null;
+  }
+  function derniereQuantite(achats2, articleId) {
+    let dernier = null;
+    for (const a of achats2) {
+      if (!compte(a) || a.articleId !== articleId || !(Number(a.quantite) > 0)) continue;
+      if (!dernier || a.date > dernier.date || a.date === dernier.date && String(a.maj) > String(dernier.maj)) dernier = a;
+    }
+    return dernier ? { quantite: Number(dernier.quantite), unite: dernier.unite } : null;
   }
   function verifierBase({ rubriques: rubriques2, articles: articles2, liste: liste2, recus: recus2, achats: achats2 }) {
     const anomalies = [];
@@ -1947,6 +1980,19 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     ...foyerTest,
     achats: [...foyerTest.achats, achatRythme("h25", "a22", 40, "piece"), achatRythme("h26", "a22", 20, "piece"), achatRythme("h27", "a28", 30, "L")]
   };
+  var achatSaumon = (id, recuId, quantite, unite, prixPaye) => ({
+    id,
+    recuId,
+    articleId: "a06",
+    quantite,
+    unite,
+    prixPaye,
+    fiabilite: "valide",
+    valide: true,
+    date: foyerTest.recus.find((r) => r.id === recuId).date,
+    maj: "2026-11-26T10:00:00.000Z"
+  });
+  var foyerUnites = { ...foyerTest, achats: [...foyerTest.achats, achatSaumon("h28", "rc7", 0.3, "kg", 7.5), achatSaumon("h29", "rc8", 1, "piece", 4.5)] };
   var MAGASINS_EXEMPLE = [{ id: "m1", nom: "\xC9picerie Test", maj: "2026-11-26T10:00:00.000Z" }];
   var COPIES_EXEMPLE = [
     { id: "c1", date: "2026-11-24T02:12:00.000Z", type: "auto" },
@@ -2045,6 +2091,19 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: foyerTest,
       ecran: { nom: "article", articleId: "a04", retourSuivi: { nom: "suivi", onglet: "prix", moisRef: "2026-11" } }
     },
+    {
+      code: "T-SUIVI-UNITES-001",
+      texte: "test.suivi_unites",
+      donnees: foyerUnites,
+      ecran: { nom: "article", articleId: "a06", retourSuivi: { nom: "suivi", onglet: "prix", moisRef: "2026-11" } }
+    },
+    {
+      code: "T-VALIDER-UNITE-001",
+      texte: "test.valider_unite",
+      donnees: foyerUnites,
+      ecran: { nom: "valider", etape: 2, date: "2026-11-27", magasin: "March\xE9 Test", lignes: ["l03", "l01"], prix: {} }
+    },
+    { code: "T-AJOUT-QUANTITE-001", texte: "test.ajout_quantite", donnees: foyerTest, ecran: { nom: "ajout", etape: 1, recherche: "croi" } },
     { code: "T-SUIVI-VIDE-001", texte: "test.suivi_vide", donnees: foyerSansDonnees, ecran: { nom: "suivi", onglet: "mois", moisRef: "2026-11" } },
     {
       code: "T-REGLAGES-ADMIN-001",
@@ -2197,9 +2256,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.17";
+  var VERSION = "0.18";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
-  var DATE_VERSION = "28/11/2026";
+  var DATE_VERSION = "29/11/2026";
   var NOM_MAX = 120;
   var racine = document.getElementById("appli");
   function identifiant() {
@@ -2389,7 +2448,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     <span class="aide version-haut">${T("entete.version", { version: VERSION })}</span>
     <button class="icone" data-a="reglages" aria-label="${T("liste.reglages")}${alerte ? ` \xB7 ${T("reglages.alerte_copie")}` : ""}">${ROUAGE}${alerte ? '<span class="pastille-alerte" aria-hidden="true"></span>' : ""}</button>`;
   }
-  var PASSERELLE_ATTENDUE = 12;
+  var PASSERELLE_ATTENDUE = 13;
   var passerelleAncienne = () => estAdmin() && depot.versionPasserelle !== null && depot.versionPasserelle < PASSERELLE_ATTENDUE;
   function etat() {
     const vieille = passerelleAncienne() ? `<p class="etat decision">${T("etat.passerelle", { version: depot.versionPasserelle, attendue: PASSERELLE_ATTENDUE })}</p>` : "";
@@ -2775,6 +2834,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         return `<div class="achat-v">
           <div class="txt"><span class="nom">${h(a?.nom ?? "")}</span><span class="petit ${info.manque ? "manque" : ""}" data-info="${h(l.id)}" ${info.texte ? "" : "hidden"}>${h(info.texte)}</span>
             <span class="petit ${indic.estime ? "estime-info" : ""}" data-indic="${h(l.id)}" ${indic.texte ? "" : "hidden"}>${h(indic.texte)}</span>
+            ${(() => {
+          const avant = uniteChangee(achatsVisibles(), l.articleId, l.unite);
+          return avant ? `<span class="petit estime-info unite-change">${T("valider.unite_change", { avant: t(`unite.${avant}`), unite: t(`unite.${l.unite}`) })}</span>` : "";
+        })()}
             ${(vue.notesOuvertes ?? []).includes(l.id) || vue.notes?.[l.id] ? `<input class="note-v" data-note="${h(l.id)}" type="text" autocomplete="off" autocapitalize="sentences" maxlength="${COMMENTAIRE_MAX}"
                     aria-label="${T("valider.note", { article: a?.nom ?? "" })}" placeholder="${T("valider.note.aide")}" value="${h(vue.notes?.[l.id] ?? "")}">` : `<button class="lien-btn note-btn" data-a="ouvrirNote" data-id="${h(l.id)}" aria-label="${T("valider.note", { article: a?.nom ?? "" })}">${T("valider.note.ajouter")}</button>`}</div>
           <label class="qte-v"><input data-qte="${h(l.id)}" type="text" inputmode="decimal" autocomplete="off"
@@ -2923,7 +2986,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const pourPrix = periode.defaut ? sansPeriode : avecPeriode;
       const segments = ["mois", "rubriques", "magasins", "prix"].map((o) => `<button data-a="ongletSuivi" data-id="${o}" aria-pressed="${o === onglet}" class="${o === onglet ? "on" : ""}">${T(`suivi.onglet.${o}`)}</button>`).join("");
       const toutesDepenses = depensesParMois(base.achats, base.recus);
-      const parMois = depensesParMois(sansPeriode.achats, sansPeriode.recus);
+      const parMois = depensesParMois(sansPeriode.achats, sansPeriode.recus, { nonDetailles: !filtres.rubriqueId && !filtres.articleId });
       let corps;
       let totalLigne = "";
       if (!Object.keys(toutesDepenses).length) {
@@ -2932,8 +2995,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const fin = periode.fin && periode.fin < ref ? periode.fin : ref;
         const mois = moisRecents(fin, 6);
         const avant = mois[4];
-        const total = Object.entries(parMois).filter(([m]) => dansPeriode(m, periode)).reduce((acc, [, v]) => ({ centimes: acc.centimes + v.centimes, sansPrix: acc.sansPrix + v.sansPrix }), { centimes: 0, sansPrix: 0 });
+        const total = Object.entries(parMois).filter(([m]) => dansPeriode(m, periode)).reduce(
+          (acc, [, v]) => ({ centimes: acc.centimes + v.centimes, sansPrix: acc.sansPrix + v.sansPrix, nonDetailles: acc.nonDetailles + (v.nonDetailles ?? 0) }),
+          { centimes: 0, sansPrix: 0, nonDetailles: 0 }
+        );
         const notes = [];
+        if (total.nonDetailles) notes.push(t("suivi.non_detailles", { montant: euros(total.nonDetailles) }));
         if (periode.unMois && parMois[avant]) {
           const ecart = total.centimes - parMois[avant].centimes;
           const cle = ecart < 0 ? "suivi.moins" : ecart > 0 ? "suivi.plus" : "suivi.autant";
@@ -3050,7 +3117,10 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       const a = article(vue.articleId);
       const achats2 = achatsVisibles();
       const toute = evolutionPrix(achats2, vue.articleId);
-      const unite = toute.length ? toute[toute.length - 1].unite : a?.unite ?? "piece";
+      const unites = [...new Set(toute.map((p) => p.unite))].sort((u, w) => UNITES.indexOf(u) - UNITES.indexOf(w));
+      const derniere = toute.length ? toute[toute.length - 1].unite : a?.unite ?? "piece";
+      const unite = unites.includes(vue.unite) ? vue.unite : derniere;
+      const ongletsUnite = unites.length > 1 ? `<div class="seg seg-unite" role="group" aria-label="${T("article.unites")}">${unites.map((u) => `<button data-a="uniteSuivi" data-id="${u}" aria-pressed="${u === unite}" class="${u === unite ? "on" : ""}">${T(`unite.${u}`)}</button>`).join("")}</div>` : "";
       const serie = evolutionPrix(achats2, vue.articleId, { payesSeulement: true }).filter((p) => p.unite === unite);
       const nEstimes = toute.filter((p) => p.unite === unite).length - serie.length;
       const stats = statsPrix(serie);
@@ -3088,6 +3158,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           <span><span class="petit">${T("article.dernier")}</span><b>${h(euros(stats.dernier))}</b></span></div>` : "";
       return `${barre(a?.nom ?? "", `<span class="aide">${h(t("prix.unitaire", { prix: "\u20AC", unite: t(`unite.${unite}`) }))}</span>`)}${etat()}
       <main class="corps">
+        ${ongletsUnite}
         ${stats ? `<div class="box"><div class="graph">${graph}</div>${chiffres}${parMagasin}${nEstimes ? `<p class="petit estimes-exclus">${T(nEstimes === 1 ? "article.estimes_exclus.un" : "article.estimes_exclus.plusieurs", { n: nEstimes })}</p>` : ""}</div>` : ""}
         <div class="box">${lignes}</div>
       </main>
@@ -3649,6 +3720,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
           commentaire: existante.commentaire ?? ""
         });
       }
+      const avant = derniereQuantite(achatsVisibles(), id);
       aller({
         ...vue,
         etape: 3,
@@ -3657,8 +3729,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         nomNouveau: null,
         ligneId: null,
         reprise: null,
-        quantite: "1",
-        unite: a.unite,
+        quantite: avant ? nombreLisible(avant.quantite) : "1",
+        unite: avant?.unite ?? a.unite,
         commentaire: ""
       });
     },
@@ -3765,6 +3837,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     },
     onglet({ id }) {
       aller({ nom: ["achats", "suivi"].includes(id) ? id : "liste" });
+    },
+    uniteSuivi({ id }) {
+      aller({ ...vue, unite: id });
     },
     ongletSuivi({ id }) {
       aller({ ...vue, nom: "suivi", onglet: id });
