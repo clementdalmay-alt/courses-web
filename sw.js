@@ -1,5 +1,5 @@
 // Courses — cache hors ligne : la page et ses icônes. Les données ne passent jamais par ici.
-const CACHE = 'courses-0.19';
+const CACHE = 'courses-0.20';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icone.svg', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {

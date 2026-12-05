@@ -417,6 +417,20 @@ button.barre-h { width: 100%; text-align: left; }
 .apercu-envoi { padding: 14px; font: inherit; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .paire.compacte { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
 .titre-box.court { height: 36px; }
+/* 0.20 : changer l'article d'un achat */
+.article-achat { gap: 10px; min-height: 52px; }
+.article-achat .lab-art { flex: none; color: var(--aide); }
+.article-achat .valeur { text-align: right; font-weight: 600; }
+.article-achat .valeur.change { color: var(--info); }
+.manque-recu { color: var(--hausse); font-weight: 700; white-space: nowrap; }
+.manque-recu svg { vertical-align: -2px; margin-right: 3px; }
+.ajout-oublie { align-self: center; }
+/* 0.20 : retirer en un geste */
+.retirer { flex: none; width: 44px; min-height: 52px; display: grid; place-items: center; color: var(--hausse); }
+.ligne .crayon { width: 44px; }
+.rub-detail { min-height: 44px; font-weight: 700; border-bottom: 1px solid var(--trait); }
+.rub-detail .nom { flex: 1; }
+.article-achat > * { border-top: 0 !important; box-shadow: none !important; }
 </style>
 </head>
 <body>
@@ -605,10 +619,10 @@ button.barre-h { width: 100%; text-align: left; }
     "article.haut": "Plus haut",
     "article.dernier": "Dernier",
     "article.ajouter": "Ajouter \xE0 la liste",
-    "achats.ajouter_recu": "Ajouter un re\xE7u",
+    "achats.ajouter_recu": "Ajouter un achat",
     "achats.recu_seul": "Re\xE7u seul",
     "achats.recu_seul.aide": "Re\xE7u sans article : seul le total du ticket compte dans les d\xE9penses.",
-    "recu.seul.titre": "Ajouter un re\xE7u",
+    "recu.seul.titre": "Ajouter un achat",
     "recu.seul.fini": "Re\xE7u enregistr\xE9",
     "recu.seul.retour": "Retour aux achats",
     "recu.seul.photo": "Photo du re\xE7u, envoy\xE9e d\xE8s que possible",
@@ -976,7 +990,15 @@ button.barre-h { width: 100%; text-align: left; }
     "test.acces_test": "Acc\xE8s : test du service, Drive en \xE9chec",
     "test.achats_hors": "Achats hors r\xE9seau : une seule alerte, \xAB +3 \xBB",
     "test.envoi_liste": "Envoyer la liste : aper\xE7u du texte",
-    "etat.plus": "+{n}"
+    "etat.plus": "+{n}",
+    "achat.article": "Article",
+    "achat.article_change": "Sera enregistr\xE9 en \xAB {apres} \xBB au lieu de \xAB {avant} \xBB",
+    "achat.changer.titre": "Choisir l'article achet\xE9",
+    "test.achat_article": "Achat : citron remplac\xE9 par p\xEAche, \xE0 enregistrer",
+    "detail.ajouter_article": "Ajouter un article oubli\xE9",
+    "erreur.article_manquant": "Choisissez l'article achet\xE9.",
+    "achats.sans_recu": "sans photo",
+    "liste.retirer": "Retirer {article} de la liste"
   };
 
   // src/textes.js
@@ -2322,6 +2344,24 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: { ...foyerTest, achats: foyerTest.achats.map((x) => x.id === "h14" ? { ...x, commentaire: "pack de 8" } : x) },
       ecran: { nom: "detail", recuId: "rc5" }
     },
+    // 0.20 : un achat passé sur un autre article (créé à l'enregistrement) ; l'article d'origine ne bouge pas.
+    {
+      code: "T-ACHAT-ARTICLE-001",
+      texte: "test.achat_article",
+      donnees: foyerTest,
+      ecran: {
+        nom: "achat",
+        achatId: "h14",
+        recuId: "rc5",
+        articleActuel: "a01",
+        articleNouveau: null,
+        nomNouveau: "Lait d'avoine",
+        rubriqueNouvelle: "r1",
+        quantiteAchat: "2",
+        prixAchat: "2,50",
+        commentaireAchat: ""
+      }
+    },
     { code: "T-ACHATS-FILTRES-001", texte: "test.achats_filtres", donnees: foyerTest, filtresAchats: { periode: "mois:2026-10", magasin: "Halle Test" }, ecran: { nom: "achats" } },
     { code: "T-LISTE-RESTANTS-001", texte: "test.liste_restants", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1", "r3"], restants: true } },
     { code: "T-FAQ-REPONSE-001", texte: "test.faq", donnees: foyerTest, ecran: { nom: "faq", ouverte: 5 } },
@@ -2344,9 +2384,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.19";
+  var VERSION = "0.20";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
-  var DATE_VERSION = "29/11/2026";
+  var DATE_VERSION = "05/12/2026";
   var NOM_MAX = 120;
   var racine = document.getElementById("appli");
   function identifiant() {
@@ -2388,6 +2428,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
   appliquerApparence();
   sombreTelephone?.addEventListener?.("change", appliquerApparence);
+  var achatPourChanger = null;
   var ajoutPourValider = null;
   var CLE_RESTANTS = "courses.restants";
   var restantsSeuls = (() => {
@@ -2423,6 +2464,8 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   var articlesAffiches = () => tables().articles.filter((a) => !enAttente("articles", a.id)).map(avecMajuscule);
   var rubriquesTriees = () => rubriquesAlpha(tables().rubriques.filter((r) => !enAttente("rubriques", r.id))).map(avecMajuscule);
   var articlesDe = (rubriqueId) => tables().articles.filter((a) => !a.supprime && a.rubriqueId === rubriqueId).length;
+  var MOINS_ROND = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12h9" stroke="var(--sur-couleur)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var TICKET_ROUGE = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>';
   var PARTAGE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
   function texteListe() {
     const restantes = lignesVisibles().filter((l) => l.etat === "a_acheter");
@@ -2825,6 +2868,7 @@ ${blocs.join("\n\n")}`;
                   </div>
                   <button class="crayon" data-a="modifier" data-id="${h(l.id)}"
                     aria-label="${T("liste.modifier", { article: a.nom, quantite: q })}">${CRAYON}</button>
+                  <button class="retirer" data-a="retirerLigne" data-id="${h(l.id)}" aria-label="${T("liste.retirer", { article: a.nom })}">${MOINS_ROND}</button>
                 </div>`;
           }).join("");
         }).join("");
@@ -2881,7 +2925,7 @@ ${blocs.join("\n\n")}`;
           <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>`;
         }
         const q = vue.recherche ?? "";
-        return `${barre(t("ajout.titre"), etape)}
+        return `${barre(t(achatPourChanger ? "achat.changer.titre" : "ajout.titre"), etape)}
         <main class="corps">
           <label class="champ recherche">${LOUPE}
             <input id="recherche" data-champ="recherche" aria-label="${T("ajout.recherche")}" type="search" enterkeyhint="search" autocomplete="off"
@@ -3046,8 +3090,9 @@ ${blocs.join("\n\n")}`;
           const lignes = cs.map((c) => {
             let resume = c.seul ? t("achats.recu_seul") : nombreArticles(c.achats.length);
             if (c.sansPrix) resume = et(resume, t("achats.sansprix", { n: c.sansPrix }));
-            return `<button class="course" data-a="ouvrirCourse" data-id="${h(c.recu.id)}" data-appui-long="demanderSupprCourse">
-                <span class="txt"><span>${T("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin })}</span><span class="petit">${h(resume)}</span></span>
+            const sansRecu = !c.recu.photoId && !depot.photoEnAttente(c.recu.id);
+            return `<button class="course ${sansRecu ? "sans-recu" : ""}" data-a="ouvrirCourse" data-id="${h(c.recu.id)}" data-appui-long="demanderSupprCourse">
+                <span class="txt"><span>${T("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin })}</span><span class="petit">${h(resume)}${sansRecu ? ` \xB7 <span class="manque-recu">${TICKET_ROUGE}${T("achats.sans_recu")}</span>` : ""}</span></span>
                 ${pastilleIni(c.recu.par)}<span class="tot">${h(euros(c.centimes))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
           }).join("");
           return `${tete}<div class="box">${lignes}</div>`;
@@ -3072,7 +3117,7 @@ ${blocs.join("\n\n")}`;
       const tous = achatsVisibles();
       const c = lesCourses(tous).find((x) => x.recu.id === vue.recuId);
       if (!c) return ecrans.achats();
-      const lignes = [...c.achats].sort((x, y) => parRubriqueEtNom(article(x.articleId), article(y.articleId))).map((a) => {
+      const ligneAchat = (a) => {
         const nom = article(a.articleId)?.nom ?? "";
         const q = quantiteLisible(a.quantite, a.unite);
         const pu = prixUnitaireCentimes(a);
@@ -3094,7 +3139,14 @@ ${blocs.join("\n\n")}`;
           <button class="crayon" data-a="ouvrirAchat" data-id="${h(a.id)}" aria-label="${T("detail.modifier", { article: nom })}">${CRAYON}</button>
           <button class="remettre" data-a="remettre" data-id="${h(a.id)}" aria-label="${T("detail.remettre", { article: nom })}">+</button>
         </div>`;
-      }).join("");
+      };
+      const tri\u00E9s = [...c.achats].sort((x, y) => parRubriqueEtNom(article(x.articleId), article(y.articleId)));
+      const connues = new Set(rubriquesTriees().map((r) => r.id));
+      const lignes = rubriquesTriees().map((r) => {
+        const siens = tri\u00E9s.filter((a) => article(a.articleId)?.rubriqueId === r.id);
+        if (!siens.length) return "";
+        return `<div class="rubrique rub-detail" role="heading" aria-level="2">${ico(r)}<span class="nom">${h(r.nom)}</span><span class="pastille zero">${siens.length}</span></div>${siens.map(ligneAchat).join("")}`;
+      }).join("") + tri\u00E9s.filter((a) => !connues.has(article(a.articleId)?.rubriqueId)).map(ligneAchat).join("");
       const aPhoto = Boolean(c.recu.photoId || depot.photoEnAttente(c.recu.id));
       const totalTicket = enCentimes(c.recu.total);
       let infoTicket = "";
@@ -3112,10 +3164,11 @@ ${blocs.join("\n\n")}`;
       const ligneActions = partiel || remettreTout ? `<div class="actions-detail">${partiel || "<span></span>"}${remettreTout}</div>` : "";
       const parQui = "";
       return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
-      <main class="corps">${parQui}${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `${ligneActions}<div class="box">${lignes}</div>`}${CHAMP_PHOTO}</main>
+      <main class="corps">${parQui}${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `${ligneActions}<div class="box">${lignes}</div>`}
+        <button class="lien-btn ajout-oublie" data-a="ajouterArticleCourse" data-id="${h(c.recu.id)}">${T("detail.ajouter_article")}</button>${CHAMP_PHOTO}</main>
       ${bandeau()}
-      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
-        <button class="btn secondaire etire danger-txt" data-a="demanderSupprCourse" data-id="${h(c.recu.id)}">${T("detail.supprimer_course")}</button></footer>
+      <footer class="bas"><button class="btn secondaire etire danger-txt" data-a="demanderSupprCourse" data-id="${h(c.recu.id)}">${T("detail.supprimer_course")}</button>
+        <button class="btn secondaire" data-a="retour">${T("commun.retour")}</button></footer>
       ${confirmationCourse()}`;
     },
     // Suivi : dépenses par mois, par rubrique, par magasin, et prix des articles. Filtres communs aux 4 onglets.
@@ -3330,10 +3383,14 @@ ${blocs.join("\n\n")}`;
     },
     // Modifier un achat : quantité et prix payé ; supprimer avec « Annuler ».
     achat() {
-      const a = tables().achats.find((x) => x.id === vue.achatId);
+      const a = vue.nouveau ? { articleId: null, unite: vue.uniteNouvelle } : tables().achats.find((x) => x.id === vue.achatId);
       const nom = article(a?.articleId)?.nom ?? "";
-      return `${barre(nom)}${etat()}
+      const choisi = vue.articleNouveau ? article(vue.articleNouveau)?.nom : vue.nomNouveau;
+      return `${barre(vue.nouveau ? t("detail.ajouter_article") : nom)}${etat()}
       <main class="corps">
+        <button class="paire rangee box article-achat" data-a="changerArticleAchat"><span class="lab-art">${T("achat.article")}</span>
+          <span class="valeur ${choisi ? "change" : ""}">${h(choisi ?? nom)}</span><span class="chev" aria-hidden="true">\u203A</span></button>
+        ${choisi && !vue.nouveau ? `<p class="petit estime-info">${T("achat.article_change", { avant: nom, apres: choisi })}</p>` : ""}
         <label class="champ"><span>${h(et(t("ajout.quantite"), t(`unite.${a?.unite ?? "piece"}`)))}</span>
           <input id="quantite-achat" data-champ="quantiteAchat" type="text" inputmode="decimal" autocomplete="off" value="${h(vue.quantiteAchat ?? "")}"></label>
         <label class="champ"><span>${T("achat.prix")}</span>
@@ -3342,7 +3399,7 @@ ${blocs.join("\n\n")}`;
           <input id="commentaire-achat" data-champ="commentaireAchat" type="text" autocomplete="off" autocapitalize="sentences" maxlength="${COMMENTAIRE_MAX}" value="${h(vue.commentaireAchat ?? "")}"></label>
         ${alerteErreur()}
         ${a?.modifiePar ? `<p class="petit">${T("modif.par", { prenom: a.modifiePar, date: dateHeureLisible(a.maj) })}</p>` : ""}
-        <button class="btn secondaire large danger-txt" data-a="supprimerAchat">${T("modif.supprimer")}</button>
+        ${vue.nouveau ? "" : `<button class="btn secondaire large danger-txt" data-a="supprimerAchat">${T("modif.supprimer")}</button>`}
       </main>
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="enregistrerAchat">${T("modif.valider")}</button></footer>`;
@@ -3759,6 +3816,10 @@ ${blocs.join("\n\n")}`;
       nouvelle = ajoutPourValider;
       ajoutPourValider = null;
     }
+    if (achatPourChanger && nouvelle.nom === "liste") {
+      nouvelle = achatPourChanger.nouveau && !achatPourChanger.articleNouveau && !achatPourChanger.nomNouveau ? { nom: "detail", recuId: achatPourChanger.recuId } : achatPourChanger;
+      achatPourChanger = null;
+    }
     vue = nouvelle;
     rendre();
   }
@@ -3871,6 +3932,15 @@ ${blocs.join("\n\n")}`;
     },
     choisirArticle({ id }) {
       const a = article(id);
+      if (achatPourChanger) {
+        const retour = achatPourChanger;
+        achatPourChanger = null;
+        if (retour.nouveau) {
+          const avant2 = derniereQuantite(achatsVisibles(), id);
+          return aller({ ...retour, articleNouveau: id, nomNouveau: null, rubriqueNouvelle: null, uniteNouvelle: avant2?.unite ?? a.unite, quantiteAchat: avant2 ? nombreLisible(avant2.quantite) : retour.quantiteAchat });
+        }
+        return aller({ ...retour, articleNouveau: id === retour.articleActuel ? null : id, nomNouveau: null, rubriqueNouvelle: null });
+      }
       const existante = ligneDeLArticle(lignesVisibles(), id);
       if (existante) {
         return aller({
@@ -3905,6 +3975,11 @@ ${blocs.join("\n\n")}`;
       if (nom.length > NOM_MAX) return montrerErreur("nom_trop_long");
       const connu = doublonArticle(tables().articles.filter((a) => !a.supprime), nom, vue.rubriqueId);
       if (connu) return actions.choisirArticle({ id: connu.id });
+      if (achatPourChanger) {
+        const retour = achatPourChanger;
+        achatPourChanger = null;
+        return aller({ ...retour, articleNouveau: null, nomNouveau: majusculeInitiale(nom), rubriqueNouvelle: vue.rubriqueId });
+      }
       aller({ ...vue, etape: 3, articleId: null, nomNouveau: majusculeInitiale(nom), quantite: "1", unite: "piece", commentaire: "" });
     },
     moins() {
@@ -4021,6 +4096,13 @@ ${blocs.join("\n\n")}`;
         unite: ligne.unite,
         commentaire: ligne.commentaire ?? ""
       });
+    },
+    // 0.20 : retirer un article de la liste en un geste (« − » rouge), avec « Annuler » quelques secondes.
+    retirerLigne({ id }) {
+      const ligne = tables().liste.find((l) => l.id === id);
+      if (!ligne) return;
+      proposerSuppression("liste", ligne.id, t("modif.supprime", { article: article(ligne.articleId)?.nom ?? "" }));
+      rendre();
     },
     supprimer() {
       const ligne = tables().liste.find((l) => l.id === vue.ligneId);
@@ -4297,9 +4379,10 @@ ${blocs.join("\n\n")}`;
     ouvrirAchat({ id }) {
       const a = tables().achats.find((x) => x.id === id);
       if (!a) return;
-      aller({ nom: "achat", achatId: id, recuId: a.recuId, quantiteAchat: nombreLisible(a.quantite), prixAchat: montantSaisie(a.prixPaye), commentaireAchat: a.commentaire ?? "" });
+      aller({ nom: "achat", achatId: id, recuId: a.recuId, articleActuel: a.articleId, articleNouveau: null, nomNouveau: null, rubriqueNouvelle: null, quantiteAchat: nombreLisible(a.quantite), prixAchat: montantSaisie(a.prixPaye), commentaireAchat: a.commentaire ?? "" });
     },
     enregistrerAchat() {
+      if (vue.nouveau) return actions.enregistrerNouvelAchat();
       const a = tables().achats.find((x) => x.id === vue.achatId);
       if (!a) return aller({ nom: "achats" });
       const quantite = lireQuantite(vue.quantiteAchat);
@@ -4308,9 +4391,38 @@ ${blocs.join("\n\n")}`;
       const prixPaye = lireMontant(vue.prixAchat);
       if (Number.isNaN(prixPaye)) return montrerErreur("prix_invalide");
       const commentaire = String(vue.commentaireAchat ?? "").replace(/\s+/g, " ").trim() || null;
-      depot.modifier("achats", { id: a.id, quantite, prixPaye, fiabilite: "main", commentaire });
+      let articleId = vue.articleNouveau ?? a.articleId;
+      if (vue.nomNouveau) articleId = depot.modifier("articles", { id: identifiant(), nom: vue.nomNouveau, rubriqueId: vue.rubriqueNouvelle, unite: a.unite }).id;
+      depot.modifier("achats", { id: a.id, articleId, quantite, prixPaye, fiabilite: "main", commentaire });
       planifierSynchro();
       aller({ nom: "detail", recuId: a.recuId });
+    },
+    ajouterArticleCourse({ id }) {
+      achatPourChanger = { nom: "achat", nouveau: true, recuId: id, achatId: null, articleActuel: null, articleNouveau: null, nomNouveau: null, rubriqueNouvelle: null, uniteNouvelle: "piece", quantiteAchat: "1", prixAchat: "", commentaireAchat: "" };
+      aller({ nom: "ajout", etape: 1 });
+      racine.querySelector("#recherche")?.focus();
+    },
+    enregistrerNouvelAchat() {
+      const recu = tables().recus.find((x) => x.id === vue.recuId);
+      if (!recu) return aller({ nom: "achats" });
+      if (!vue.articleNouveau && !vue.nomNouveau) return montrerErreur("article_manquant");
+      const quantite = lireQuantite(vue.quantiteAchat);
+      const unite = vue.articleNouveau ? vue.uniteNouvelle : vue.uniteNouvelle ?? "piece";
+      const erreurs = controlerLigne({ articleId: vue.articleNouveau ?? "nouveau", quantite, unite });
+      if (erreurs.length) return montrerErreur(erreurs[0]);
+      const prixPaye = lireMontant(vue.prixAchat);
+      if (Number.isNaN(prixPaye)) return montrerErreur("prix_invalide");
+      const commentaire = String(vue.commentaireAchat ?? "").replace(/\s+/g, " ").trim() || null;
+      let articleId = vue.articleNouveau;
+      if (!articleId) articleId = depot.modifier("articles", { id: identifiant(), nom: vue.nomNouveau, rubriqueId: vue.rubriqueNouvelle, unite }).id;
+      depot.modifier("achats", { id: identifiant(), recuId: recu.id, articleId, quantite, unite, prixPaye, date: recu.date, fiabilite: "main", valide: true, commentaire });
+      planifierSynchro();
+      aller({ nom: "detail", recuId: recu.id });
+    },
+    changerArticleAchat() {
+      achatPourChanger = { ...vue };
+      aller({ nom: "ajout", etape: 1 });
+      racine.querySelector("#recherche")?.focus();
     },
     supprimerAchat() {
       const a = tables().achats.find((x) => x.id === vue.achatId);
@@ -4686,6 +4798,7 @@ ${blocs.join("\n\n")}`;
     const { nom, ouvrir, estimer, filtres: f, theme, restants, ...reste } = JSON.parse(JSON.stringify(c.ecran));
     restantsSeuls = Boolean(restants);
     ajoutPourValider = null;
+    achatPourChanger = null;
     filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null, ...f ?? {} };
     filtresAchats = { periode: null, rubriqueId: null, magasin: null, articleId: null, ...c.filtresAchats ?? {} };
     apparence = theme ?? (["auto", "clair", "sombre"].includes(stockage.getItem(CLE_APPARENCE)) ? stockage.getItem(CLE_APPARENCE) : "auto");
