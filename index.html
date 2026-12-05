@@ -431,11 +431,22 @@ button.barre-h { width: 100%; text-align: left; }
 .rub-detail { min-height: 44px; font-weight: 700; border-bottom: 1px solid var(--trait); }
 .rub-detail .nom { flex: 1; }
 .article-achat > * { border-top: 0 !important; box-shadow: none !important; }
-.ico .dessin { width: 1.15em; height: 1.15em; display: block; margin: 0 auto; }
+.ico .dessin { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.2em; } /* 0.22 : reste sur la ligne, même dans un texte simple (Suivi) */
 .liens-detail { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
 .rub-detail { width: 100%; text-align: left; }
 .rub-detail .plus { width: 24px; text-align: center; font-weight: 400; }
 .corps > .partiel { margin-top: -8px; padding: 0 4px; }
+/* 0.22 : habituels, dictée */
+.choix-coche { gap: 12px; text-align: left; width: 100%; }
+.choix-coche .txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.coche-c { flex: none; width: 28px; height: 28px; border: 2px solid var(--texte); border-radius: 8px; display: grid; place-items: center; font-weight: 700; color: var(--sur-couleur); }
+.coche-c.on { background: var(--principal); border-color: var(--principal); }
+.racheter .lab-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.racheter .lab-l .lab { margin: 0; }
+.habituels-b { border-color: var(--principal); color: var(--principal); font-weight: 700; }
+.recherche-l { flex: none; display: flex; gap: 8px; align-items: stretch; }
+.recherche-l .champ { flex: 1; min-width: 0; }
+.recherche-l .micro { flex: none; width: 52px; padding: 0; display: grid; place-items: center; }
 </style>
 </head>
 <body>
@@ -1005,7 +1016,26 @@ button.barre-h { width: 100%; text-align: left; }
     "achats.sans_recu": "sans photo",
     "liste.retirer": "Retirer {article} de la liste",
     "icone.poisson-conserve": "poisson en conserve",
-    "test.rubrique_dessin": "Liste : Poisson avec l'ic\xF4ne dessin\xE9e \xAB poisson en conserve \xBB"
+    "test.rubrique_dessin": "Liste : Poisson avec l'ic\xF4ne dessin\xE9e \xAB poisson en conserve \xBB",
+    "test.suivi_dessin": "Suivi \u203A Rubriques : ic\xF4ne dessin\xE9e sur la m\xEAme ligne que le nom",
+    "valider.estime_ailleurs": "{prix} chez {magasin} (estim\xE9)",
+    "habituels.ouvrir": "Habituels ({n})",
+    "habituels.titre": "Articles habituels",
+    "habituels.aide": "Achet\xE9s souvent et pas dans la liste. D\xE9cochez ce qu'il ne faut pas.",
+    "habituels.fois": "achet\xE9 {n} fois",
+    "habituels.ajouter": "Ajouter ({n})",
+    "habituels.ajoutes": "{n} article(s) ajout\xE9(s) \xE0 la liste",
+    "dictee.ouvrir": "Dicter des articles",
+    "dictee.titre": "Dict\xE9e",
+    "dictee.entendu": "Entendu : \xAB {texte} \xBB",
+    "dictee.inconnu": "\xAB {texte} \xBB : article inconnu, \xE0 ajouter \xE0 la main",
+    "dictee.recommencer": "Redicter",
+    "dictee.ecoute": "Je vous \xE9coute\u2026",
+    "erreur.dictee_indisponible": "La dict\xE9e ne marche pas sur ce t\xE9l\xE9phone.",
+    "erreur.dictee_echec": "Je n'ai pas compris. R\xE9essayez.",
+    "test.ajout_habituels": "Articles habituels \xE0 ajouter",
+    "test.dictee": "Dict\xE9e : 2 litres de lait, 6 croissants, une trottinette",
+    "test.valider_ailleurs": "Valider dans un magasin nouveau : prix estim\xE9s pris ailleurs"
   };
 
   // src/textes.js
@@ -1490,6 +1520,55 @@ button.barre-h { width: 100%; text-align: left; }
   }
   function rubriquesAlpha(rubriques2) {
     return rubriques2.filter((r) => !r.supprime).sort((a, b) => normaliser(a.nom).localeCompare(normaliser(b.nom), "fr"));
+  }
+  function habituels(achats2, liste2, articles2, minimum = 3) {
+    const dansListe = new Set(liste2.filter((l) => !l.supprime && l.etat === "a_acheter").map((l) => l.articleId));
+    const vivants = new Set(articles2.filter((a) => !a.supprime).map((a) => a.id));
+    const jours = /* @__PURE__ */ new Map();
+    for (const a of achats2) {
+      if (a.supprime || !a.date || !vivants.has(a.articleId)) continue;
+      if (!jours.has(a.articleId)) jours.set(a.articleId, /* @__PURE__ */ new Set());
+      jours.get(a.articleId).add(a.date);
+    }
+    return [...jours].filter(([id, j]) => j.size >= minimum && !dansListe.has(id)).map(([articleId, j]) => ({ articleId, fois: j.size })).sort((x, y) => y.fois - x.fois || x.articleId.localeCompare(y.articleId));
+  }
+  var NOMBRES_DITS = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, demi: 0.5, "demi-": 0.5 };
+  var UNITES_DITES = [
+    [/^(litres?|l)$/, "L", 1],
+    [/^(kilos?|kilogrammes?|kg)$/, "kg", 1],
+    [/^(grammes?|g)$/, "kg", 1e-3],
+    [/^(pieces?|paquets?|boites?|bouteilles?|pots?|sachets?|tranches?)$/, "piece", 1]
+  ];
+  var MOTS_VIDES = /* @__PURE__ */ new Set(["de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "et", "aussi", "puis", "avec"]);
+  var racine = (m) => m.length > 3 ? m.replace(/(s|x)$/, "") : m;
+  function lireDictee(texte, articles2) {
+    const vivants = articles2.filter((a) => !a.supprime).map((a) => ({ a, mots: normaliser(a.nom).split(/[^a-z0-9]+/).filter(Boolean).map(racine) }));
+    return String(texte ?? "").split(/\s*(?:,|;|\.|\bet\b|\bpuis\b)\s*/i).map((s) => s.trim()).filter(Boolean).map((dit) => {
+      let mots = normaliser(dit).replace(/(\d),(\d)/g, "$1.$2").split(/[^a-z0-9.]+/).filter(Boolean);
+      let quantite = null;
+      let unite = null;
+      if (mots.length && (/^\d+(\.\d+)?$/.test(mots[0]) || mots[0] in NOMBRES_DITS)) {
+        quantite = /^\d/.test(mots[0]) ? Number(mots[0]) : NOMBRES_DITS[mots[0]];
+        mots = mots.slice(1);
+        if (mots[0] === "et" && mots[1] === "demi") {
+          quantite += 0.5;
+          mots = mots.slice(2);
+        }
+      }
+      const u = mots.length ? UNITES_DITES.find(([re]) => re.test(mots[0])) : null;
+      if (u && quantite !== null) {
+        unite = u[1];
+        quantite = Math.round(quantite * u[2] * 1e3) / 1e3;
+        mots = mots.slice(1);
+      }
+      const cles = mots.filter((m) => !MOTS_VIDES.has(m)).map(racine);
+      let meilleur = null;
+      for (const v of vivants) {
+        const score = cles.filter((c) => v.mots.includes(c)).length;
+        if (score && (!meilleur || score > meilleur.score || score === meilleur.score && v.mots.length < meilleur.v.mots.length)) meilleur = { v, score };
+      }
+      return { dit, articleId: meilleur?.v.a.id ?? null, quantite, unite };
+    });
   }
 
   // src/depot.js
@@ -2091,6 +2170,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     { prenom: "Testeur B", vu: "2026-11-28T18:05:00.000Z" },
     { prenom: "Testeur C", vu: "2026-11-20T08:15:00.000Z" }
   ];
+  var foyerHabituels = (() => {
+    const base = foyerTest.recus.find((r) => r.id === "rc5");
+    const rc9 = { ...base, id: "rc9", date: "2026-09-19", photoId: null, total: null };
+    const copies = foyerTest.achats.filter((a) => a.recuId === "rc5" || a.recuId === "rc6").map((a) => ({ ...a, id: `${a.id}s`, recuId: "rc9", date: rc9.date }));
+    return { ...foyerTest, recus: [...foyerTest.recus, rc9], achats: [...foyerTest.achats, ...copies] };
+  })();
   var MAGASINS_EXEMPLE = [{ id: "m1", nom: "\xC9picerie Test", maj: "2026-11-26T10:00:00.000Z" }];
   var COPIES_EXEMPLE = [
     { id: "c1", date: "2026-11-24T02:12:00.000Z", type: "auto" },
@@ -2263,6 +2348,12 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: foyerTest,
       ecran: { nom: "valider", etape: 1, estimer: true, date: "2026-11-27", magasin: "March\xE9 Test", lignes: ["l01", "l02", "l05", "l08"], prix: {}, totalTicket: "" }
     },
+    {
+      code: "T-VALIDER-AILLEURS-001",
+      texte: "test.valider_ailleurs",
+      donnees: foyerTest,
+      ecran: { nom: "valider", etape: 1, estimer: true, date: "2026-11-27", magasin: "\xC9picerie Neuve", lignes: ["l01", "l02", "l05", "l08"], prix: {}, totalTicket: "" }
+    },
     { code: "T-SUIVI-MAGASINS-001", texte: "test.suivi_magasins", donnees: foyerTest, ecran: { nom: "suivi", onglet: "magasins", moisRef: "2026-11", filtres: { periode: "tout" } } },
     {
       code: "T-SUIVI-FILTRES-001",
@@ -2381,6 +2472,15 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: { ...foyerTest, rubriques: foyerTest.rubriques.map((r) => r.id === "r2" ? { ...r, icone: "svg:poisson-conserve" } : r) },
       ecran: { nom: "liste" }
     },
+    {
+      code: "T-SUIVI-DESSIN-001",
+      texte: "test.suivi_dessin",
+      donnees: { ...foyerTest, rubriques: foyerTest.rubriques.map((r) => r.id === "r1" ? { ...r, icone: "svg:poisson-conserve" } : r) },
+      ecran: { nom: "suivi", onglet: "rubriques", moisRef: "2026-11" }
+    },
+    // 0.22 : moins de saisie.
+    { code: "T-AJOUT-HABITUELS-001", texte: "test.ajout_habituels", donnees: foyerHabituels, ecran: { nom: "habituels", decoches: [] } },
+    { code: "T-DICTEE-LECTURE-001", texte: "test.dictee", donnees: foyerTest, ecran: { nom: "dictee", texte: "2 litres de lait, six croissants, une trottinette", decoches: [] } },
     { code: "T-ACHATS-FILTRES-001", texte: "test.achats_filtres", donnees: foyerTest, filtresAchats: { periode: "mois:2026-10", magasin: "Halle Test" }, ecran: { nom: "achats" } },
     { code: "T-LISTE-RESTANTS-001", texte: "test.liste_restants", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1", "r3"], restants: true } },
     { code: "T-FAQ-REPONSE-001", texte: "test.faq", donnees: foyerTest, ecran: { nom: "faq", ouverte: 5 } },
@@ -2403,11 +2503,11 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.21";
+  var VERSION = "0.22";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "05/12/2026";
   var NOM_MAX = 120;
-  var racine = document.getElementById("appli");
+  var racine2 = document.getElementById("appli");
   function identifiant() {
     if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
@@ -2506,6 +2606,20 @@ ${blocs.join("\n\n")}`;
     "svg:poisson-conserve": '<svg class="dessin" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="7" rx="13" ry="4" fill="#B8C2CC" stroke="#5B6670" stroke-width="1.5"/><path d="M3 7v17c0 2.2 5.8 4 13 4s13-1.8 13-4V7c0 2.2-5.8 4-13 4S3 9.2 3 7z" fill="#D9E1E8" stroke="#5B6670" stroke-width="1.5"/><path d="M3 12.5c0 2.2 5.8 4 13 4s13-1.8 13-4v8c0 2.2-5.8 4-13 4s-13-1.8-13-4z" fill="#2F6FB0"/><path d="M8.5 19.5c2-2.6 5.3-3.6 8.5-2.4 1.4.5 2.6 1.3 3.5 2.4-.9 1.1-2.1 1.9-3.5 2.4-3.2 1.2-6.5.2-8.5-2.4z" fill="#F2A65A"/><path d="M20.5 19.5l3.5-2.6v5.2z" fill="#F2A65A"/><circle cx="11.5" cy="19" r=".9" fill="#1D221F"/><ellipse cx="16" cy="7" rx="7" ry="1.6" fill="none" stroke="#5B6670" stroke-width="1.2"/></svg>'
   };
   var dessinOuEmoji = (i) => DESSINS[i] ?? h(i);
+  var COCHE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var MICRO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var dicteeDisponible = () => typeof window !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var listeHabituels = () => habituels(achatsVisibles(), lignesVisibles(), articlesAffiches());
+  function quantiteProposee(articleId, dit = {}) {
+    const avant = derniereQuantite(achatsVisibles(), articleId);
+    const unite = dit.unite ?? avant?.unite ?? article(articleId)?.unite ?? "piece";
+    const quantite = dit.quantite ?? (avant && avant.unite === unite ? avant.quantite : 1);
+    return { quantite, unite };
+  }
+  function boutonHabituels() {
+    const n = listeHabituels().length;
+    return n ? `<button class="puce habituels-b" data-a="ouvrirHabituels">${T("habituels.ouvrir", { n })}</button>` : "";
+  }
   var ico = (r) => `<span class="ico" aria-hidden="true">${dessinOuEmoji(iconeRubrique(r))}</span>`;
   var filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var filtresAchats = { periode: null, rubriqueId: null, magasin: null, articleId: null };
@@ -2590,9 +2704,10 @@ ${blocs.join("\n\n")}`;
   }
   function racheter() {
     const sugg = aRacheter(achatsVisibles(), lignesVisibles(), tables().articles, aujourdhui());
-    if (!sugg.length) return "";
+    const hab = achatPourChanger ? "" : boutonHabituels();
+    if (!sugg.length) return hab ? `<div class="racheter"><div class="puces">${hab}</div></div>` : "";
     return `<div class="racheter"><div class="lab">${T("ajout.racheter")}</div>
-    <div class="puces">${sugg.map((s) => `<button class="puce" data-a="choisirArticle" data-id="${h(s.articleId)}" aria-label="${T("ajout.racheter.aria", { article: article(s.articleId)?.nom ?? "", jours: s.depuis })}">${h(article(s.articleId)?.nom ?? "")}</button>`).join("")}</div></div>`;
+    <div class="puces">${hab}${sugg.map((s) => `<button class="puce" data-a="choisirArticle" data-id="${h(s.articleId)}" aria-label="${T("ajout.racheter.aria", { article: article(s.articleId)?.nom ?? "", jours: s.depuis })}">${h(article(s.articleId)?.nom ?? "")}</button>`).join("")}</div></div>`;
   }
   function changerMagasin(ancien, nouveau) {
     for (const r of tables().recus.filter((x) => !x.supprime && normaliser(String(x.magasin ?? "").trim()) === normaliser(ancien))) {
@@ -2697,6 +2812,7 @@ ${blocs.join("\n\n")}`;
   function indicValider(ligne) {
     if (estIntact(ligne.id)) {
       const e = vue.estimes[ligne.id];
+      if (e.magasin) return { texte: t("valider.estime_ailleurs", { prix: prixUnitaireLisible(e.unitaire, ligne.unite), magasin: e.magasin }), estime: true };
       return { texte: t("valider.estime", { prix: prixUnitaireLisible(e.unitaire, ligne.unite), date: jourCourt(e.date) }), estime: true };
     }
     if (lireMontant(vue.prix?.[ligne.id]) !== null) return { texte: "", estime: false };
@@ -2914,6 +3030,46 @@ ${blocs.join("\n\n")}`;
       <footer class="bas"><button class="btn principal" data-a="ajouter">${T("liste.ajouter")}</button>${valider}</footer>
       ${nav("liste")}`;
     },
+    // 0.22 : articles habituels, cochés d'office ; on décoche ce qu'on ne veut pas, puis « Ajouter ».
+    habituels() {
+      const h_ = listeHabituels();
+      const decoches = new Set(vue.decoches ?? []);
+      const n = h_.filter((x) => !decoches.has(x.articleId)).length;
+      return `${barre(t("habituels.titre"))}${etat()}
+      <main class="corps"><p class="petit centre">${T("habituels.aide")}</p>
+        <div class="box">${h_.map((x) => {
+        const a = article(x.articleId);
+        const coche = !decoches.has(x.articleId);
+        const q = quantiteProposee(x.articleId);
+        return `<button class="paire choix-coche" data-a="basculerChoix" data-id="${h(x.articleId)}" role="checkbox" aria-checked="${coche}">
+              <span class="coche-c ${coche ? "on" : ""}" aria-hidden="true">${coche ? COCHE : ""}</span>
+              <span class="txt"><span>${h(a?.nom ?? "")}</span><span class="petit">${h(quantiteLisible(q.quantite, q.unite))} \xB7 ${T("habituels.fois", { n: x.fois })}</span></span></button>`;
+      }).join("")}</div>${alerteErreur()}</main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="ajouterChoix" ${n ? "" : "disabled"}>${T("habituels.ajouter", { n })}</button></footer>`;
+    },
+    // 0.22 : dictée. Ce qui a été compris, avant d'ajouter ; les morceaux non reconnus sont montrés à part.
+    dictee() {
+      const lus = lireDictee(vue.texte, articlesAffiches());
+      const decoches = new Set(vue.decoches ?? []);
+      const connus = lus.filter((x) => x.articleId);
+      const n = connus.filter((x) => !decoches.has(x.articleId)).length;
+      return `${barre(t("dictee.titre"))}${etat()}
+      <main class="corps"><p class="petit centre">${T("dictee.entendu", { texte: vue.texte ?? "" })}</p>
+        ${connus.length ? `<div class="box">${connus.map((x) => {
+        const coche = !decoches.has(x.articleId);
+        const q = quantiteProposee(x.articleId, x);
+        return `<button class="paire choix-coche" data-a="basculerChoix" data-id="${h(x.articleId)}" role="checkbox" aria-checked="${coche}">
+              <span class="coche-c ${coche ? "on" : ""}" aria-hidden="true">${coche ? COCHE : ""}</span>
+              <span class="txt"><span>${h(article(x.articleId)?.nom ?? "")}</span><span class="petit">${h(quantiteLisible(q.quantite, q.unite))}</span></span></button>`;
+      }).join("")}</div>` : ""}
+        ${lus.filter((x) => !x.articleId).map((x) => `<p class="petit manque">${T("dictee.inconnu", { texte: x.dit })}</p>`).join("")}
+        ${alerteErreur()}</main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="dicter">${T("dictee.recommencer")}</button>
+        <button class="btn principal" data-a="ajouterChoix" ${n ? "" : "disabled"}>${T("habituels.ajouter", { n })}</button></footer>`;
+    },
     // Envoyer la liste (0.19, idée 18) : aperçu du texte, puis le partage du téléphone. Ni prix ni prénom.
     envoi() {
       return `${barre(t("envoi.titre"))}${etat()}
@@ -2951,9 +3107,9 @@ ${blocs.join("\n\n")}`;
         const q = vue.recherche ?? "";
         return `${barre(t(achatPourChanger ? "achat.changer.titre" : "ajout.titre"), etape)}
         <main class="corps">
-          <label class="champ recherche">${LOUPE}
+          <div class="recherche-l"><label class="champ recherche">${LOUPE}
             <input id="recherche" data-champ="recherche" aria-label="${T("ajout.recherche")}" type="search" enterkeyhint="search" autocomplete="off"
-              placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>
+              placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>${!achatPourChanger && dicteeDisponible() ? `<button class="btn secondaire micro" data-a="dicter" aria-label="${T("dictee.ouvrir")}">${MICRO}</button>` : ""}</div>
           <div id="resultats" ${q.trim() ? "" : "hidden"}>${resultatsRecherche(q)}</div>
           <div class="grille-zone" id="grille-rubriques" ${q.trim() ? "hidden" : ""}>${racheter()}<div class="grille">${cartes}${nouvelle}</div></div>
         </main>
@@ -3776,8 +3932,8 @@ ${blocs.join("\n\n")}`;
   var AVEC_SAISIE = /* @__PURE__ */ new Set(["ajout", "magasin", "nouveauCode", "editRubrique", "editArticle", "valider", "achat", "recu", "connexion", "qui", "codes", "deconnexion", "restaurer"]);
   function rendre() {
     if (!depot.config && !depot.exemple && !["connexion", "qui", "codes"].includes(vue.nom)) vue = { nom: "connexion" };
-    racine.dataset.ecran = vue.nom + (vue.etape ?? "");
-    racine.innerHTML = ecrans[vue.nom]();
+    racine2.dataset.ecran = vue.nom + (vue.etape ?? "");
+    racine2.innerHTML = ecrans[vue.nom]();
     if (tuto) ajouterTuto();
     document.title = t("app.nom");
   }
@@ -3798,11 +3954,11 @@ ${blocs.join("\n\n")}`;
       <div class="tuto-bas">${n > 1 ? `<button class="btn secondaire" data-a="tutoRetour">${T("commun.retour")}</button>` : ""}
         <button class="btn principal" data-a="tutoSuivant">${T(n === total ? "tuto.terminer" : "tuto.suivant")}</button></div>
     </div>`;
-    const cible = racine.querySelector(etape.cible);
-    racine.appendChild(voile);
+    const cible = racine2.querySelector(etape.cible);
+    racine2.appendChild(voile);
     const zone = voile.querySelector(".tuto-cible");
     const bulle = voile.querySelector(".tuto-bulle");
-    const boite = racine.getBoundingClientRect();
+    const boite = racine2.getBoundingClientRect();
     if (cible) {
       const r = cible.getBoundingClientRect();
       Object.assign(zone.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
@@ -3854,7 +4010,7 @@ ${blocs.join("\n\n")}`;
   }
   function montrerErreur(code) {
     erreurEcran = erreurTexte(code);
-    const zone = racine.querySelector(".erreur");
+    const zone = racine2.querySelector(".erreur");
     if (zone) {
       zone.textContent = t(erreurEcran);
       zone.hidden = false;
@@ -3947,7 +4103,7 @@ ${blocs.join("\n\n")}`;
       aller(vue.depuisReglages ? { nom: "rubriques" } : { nom: "ajout", etape: 1 });
     },
     choisirIcone({ id }) {
-      const champ = racine.querySelector("#nouvelle-rubrique");
+      const champ = racine2.querySelector("#nouvelle-rubrique");
       aller({ ...vue, saisieRubrique: champ ? champ.value : vue.saisieRubrique, iconeRubrique: vue.iconeRubrique === id ? null : id });
     },
     creerRubriqueDepuisRecherche() {
@@ -4080,6 +4236,49 @@ ${blocs.join("\n\n")}`;
           rendre();
         }
       }
+    },
+    ouvrirHabituels() {
+      aller({ nom: "habituels", decoches: [] });
+    },
+    basculerChoix({ id }) {
+      const d = new Set(vue.decoches ?? []);
+      if (d.has(id)) d.delete(id);
+      else d.add(id);
+      aller({ ...vue, decoches: [...d] });
+    },
+    ajouterChoix() {
+      const decoches = new Set(vue.decoches ?? []);
+      const choix = vue.nom === "dictee" ? lireDictee(vue.texte, articlesAffiches()).filter((x) => x.articleId && !decoches.has(x.articleId)) : listeHabituels().filter((x) => !decoches.has(x.articleId)).map((x) => ({ articleId: x.articleId }));
+      const vus = /* @__PURE__ */ new Set();
+      let n = 0;
+      for (const x of choix) {
+        if (vus.has(x.articleId)) continue;
+        vus.add(x.articleId);
+        const q = quantiteProposee(x.articleId, x);
+        const existante = lignesVisibles().find((l) => l.articleId === x.articleId);
+        if (existante) depot.modifier("liste", { id: existante.id, quantite: q.quantite, unite: q.unite, etat: "a_acheter" });
+        else depot.modifier("liste", { id: identifiant(), articleId: x.articleId, quantite: q.quantite, unite: q.unite, etat: "a_acheter" });
+        rubriquesOuvertes.add(article(x.articleId)?.rubriqueId);
+        n += 1;
+      }
+      planifierSynchro();
+      annoncer(t("habituels.ajoutes", { n }));
+      aller({ nom: "liste" });
+    },
+    dicter() {
+      const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Reco) return montrerErreur("dictee_indisponible");
+      const reco = new Reco();
+      reco.lang = "fr-FR";
+      reco.interimResults = false;
+      reco.maxAlternatives = 1;
+      annoncer(t("dictee.ecoute"));
+      rendre();
+      reco.onresult = (e) => aller({ nom: "dictee", texte: e.results[0][0].transcript, decoches: [] });
+      reco.onerror = (e) => {
+        if (e.error !== "aborted" && e.error !== "no-speech") montrerErreur("dictee_echec");
+      };
+      reco.start();
     },
     voirAlertes() {
       alertesOuvertes = !alertesOuvertes;
@@ -4297,7 +4496,12 @@ ${blocs.join("\n\n")}`;
         if (!l) continue;
         const libre = !String(prix[id] ?? "").trim() || estIntact(id);
         if (!libre) continue;
-        const e = prixEstime(achatsVisibles(), recusVisibles(), { articleId: l.articleId, quantite: qteValider(l), unite: l.unite, magasin });
+        let e = prixEstime(achatsVisibles(), recusVisibles(), { articleId: l.articleId, quantite: qteValider(l), unite: l.unite, magasin });
+        if (!e) {
+          const ailleurs = dernierPrixAilleurs(achatsVisibles(), recusVisibles(), { articleId: l.articleId, unite: l.unite, magasin });
+          const q = Number(qteValider(l));
+          if (ailleurs && q > 0) e = { centimes: Math.round(ailleurs.unitaire * q), unitaire: ailleurs.unitaire, date: ailleurs.date, magasin: ailleurs.magasin };
+        }
         if (e) {
           const saisie = montantSaisie(e.centimes / 100);
           prix[id] = saisie;
@@ -4313,13 +4517,13 @@ ${blocs.join("\n\n")}`;
       const qteIllisible = lignes.find((l) => String(vue.qte?.[l.id] ?? "").trim() && !(lireQuantite(vue.qte[l.id]) > 0));
       if (qteIllisible) {
         montrerErreur("quantite_invalide");
-        racine.querySelector(`[data-qte="${CSS.escape(qteIllisible.id)}"]`)?.focus();
+        racine2.querySelector(`[data-qte="${CSS.escape(qteIllisible.id)}"]`)?.focus();
         return;
       }
       const illisible = lignes.find((l) => Number.isNaN(prix.get(l.id)));
       if (illisible) {
         montrerErreur("prix_invalide");
-        racine.querySelector(`[data-prix="${CSS.escape(illisible.id)}"]`)?.focus();
+        racine2.querySelector(`[data-prix="${CSS.escape(illisible.id)}"]`)?.focus();
         return;
       }
       if (!lignes.length) return aller({ nom: "liste" });
@@ -4357,7 +4561,7 @@ ${blocs.join("\n\n")}`;
     },
     demanderSupprCourse({ id }) {
       aller({ ...vue, confirmer: id });
-      racine.querySelector('[data-a="annulerSupprCourse"]')?.focus();
+      racine2.querySelector('[data-a="annulerSupprCourse"]')?.focus();
     },
     annulerSupprCourse() {
       aller({ ...vue, confirmer: null });
@@ -4369,7 +4573,7 @@ ${blocs.join("\n\n")}`;
       aller({ nom: "achats" });
     },
     prendrePhoto() {
-      racine.querySelector("#photo-fichier")?.click();
+      racine2.querySelector("#photo-fichier")?.click();
     },
     retirerPhoto() {
       aller({ ...vue, photo: null });
@@ -4442,7 +4646,7 @@ ${blocs.join("\n\n")}`;
     ajouterArticleCourse({ id }) {
       achatPourChanger = { nom: "achat", nouveau: true, recuId: id, achatId: null, articleActuel: null, articleNouveau: null, nomNouveau: null, rubriqueNouvelle: null, uniteNouvelle: "piece", quantiteAchat: "1", prixAchat: "", commentaireAchat: "" };
       aller({ nom: "ajout", etape: 1 });
-      racine.querySelector("#recherche")?.focus();
+      racine2.querySelector("#recherche")?.focus();
     },
     enregistrerNouvelAchat() {
       const recu = tables().recus.find((x) => x.id === vue.recuId);
@@ -4464,7 +4668,7 @@ ${blocs.join("\n\n")}`;
     changerArticleAchat() {
       achatPourChanger = { ...vue };
       aller({ nom: "ajout", etape: 1 });
-      racine.querySelector("#recherche")?.focus();
+      racine2.querySelector("#recherche")?.focus();
     },
     supprimerAchat() {
       const a = tables().achats.find((x) => x.id === vue.achatId);
@@ -4504,6 +4708,7 @@ ${blocs.join("\n\n")}`;
       if (vue.nom === "changerCode") return actions.ouvrirAcces();
       if (vue.nom === "acces") return aller({ nom: "sauvegarde" });
       if (vue.nom === "envoi") return aller({ nom: "liste" });
+      if (vue.nom === "habituels" || vue.nom === "dictee") return aller({ nom: "ajout", etape: 1 });
       if (vue.nom === "nouveauCode") return aller({ nom: "nouveauCode" });
       if (vue.nom === "faq") return aller({ nom: "reglages" });
       if (vue.nom === "editRubrique") return aller({ nom: "rubriques" });
@@ -4538,7 +4743,7 @@ ${blocs.join("\n\n")}`;
     },
     ouvrirNote({ id }) {
       aller({ ...vue, notesOuvertes: [...vue.notesOuvertes ?? [], id] });
-      racine.querySelector(`[data-note="${CSS.escape(id)}"]`)?.focus();
+      racine2.querySelector(`[data-note="${CSS.escape(id)}"]`)?.focus();
     },
     editerRubrique({ id }) {
       const r = rubrique(id);
@@ -4559,7 +4764,7 @@ ${blocs.join("\n\n")}`;
     editerArticle({ id }) {
       const a = article(id);
       if (!a) return;
-      const champ = racine.querySelector("#nom-rubrique");
+      const champ = racine2.querySelector("#nom-rubrique");
       const retour = { ...vue, ...champ ? { saisieRubrique: champ.value } : {} };
       aller({ nom: "editArticle", articleId: id, saisieArticle: a.nom, rubriqueChoisie: a.rubriqueId, retourEdition: retour });
     },
@@ -4815,7 +5020,7 @@ ${blocs.join("\n\n")}`;
       aller({ ...vue, photoAffichee: photosLues.get(r.photoId) });
     } else aller({ ...vue, echec: reponse.erreur === "reseau" ? "reseau" : "introuvable" });
   }
-  racine.addEventListener("change", async (e) => {
+  racine2.addEventListener("change", async (e) => {
     if (e.target.id !== "photo-fichier" || !e.target.files?.[0]) return;
     let photo;
     try {
@@ -4859,7 +5064,7 @@ ${blocs.join("\n\n")}`;
     }
     aller({ nom, ...reste });
   }
-  racine.addEventListener("click", (e) => {
+  racine2.addEventListener("click", (e) => {
     const cible = e.target.closest("[data-a]");
     if (!cible || cible.disabled) return;
     const action = actions[cible.dataset.a];
@@ -4869,7 +5074,7 @@ ${blocs.join("\n\n")}`;
   });
   var appuiLong = null;
   var ignorerClic = false;
-  racine.addEventListener("pointerdown", (e) => {
+  racine2.addEventListener("pointerdown", (e) => {
     ignorerClic = false;
     const cible = e.target.closest("[data-appui-long]");
     if (!cible) return;
@@ -4888,25 +5093,25 @@ ${blocs.join("\n\n")}`;
     if (appuiLong) clearTimeout(appuiLong.minuterie);
     appuiLong = null;
   };
-  racine.addEventListener("pointerup", finAppui);
-  racine.addEventListener("pointercancel", finAppui);
-  racine.addEventListener("pointermove", (e) => {
+  racine2.addEventListener("pointerup", finAppui);
+  racine2.addEventListener("pointercancel", finAppui);
+  racine2.addEventListener("pointermove", (e) => {
     if (appuiLong && Math.hypot(e.clientX - appuiLong.depart.x, e.clientY - appuiLong.depart.y) > 10) finAppui();
   });
-  racine.addEventListener("contextmenu", (e) => {
+  racine2.addEventListener("contextmenu", (e) => {
     if (e.target.closest("[data-appui-long]")) e.preventDefault();
   });
-  racine.addEventListener("click", (e) => {
+  racine2.addEventListener("click", (e) => {
     if (!ignorerClic) return;
     ignorerClic = false;
     e.stopImmediatePropagation();
     e.preventDefault();
   }, true);
-  racine.addEventListener("input", (e) => {
+  racine2.addEventListener("input", (e) => {
     const champ = e.target.dataset?.champ;
     if (champ) vue[champ] = e.target.value;
     if (champ === "date" && vue.nom === "valider") {
-      const zone = racine.querySelector("[data-date-ancienne]");
+      const zone = racine2.querySelector("[data-date-ancienne]");
       const auj = aujourdhui();
       const jours = vue.date && vue.date <= auj ? joursEntre(vue.date, auj) : 0;
       if (zone) {
@@ -4919,12 +5124,12 @@ ${blocs.join("\n\n")}`;
     if (note && vue.nom === "valider") vue.notes = { ...vue.notes ?? {}, [note]: e.target.value };
     if (champ === "saisie" && vue.nom === "ajout" && vue.etape === 2) {
       const q = normaliser(e.target.value);
-      for (const b of racine.querySelectorAll(".choix-l[data-nom]")) b.hidden = Boolean(q) && !b.dataset.nom.includes(q);
+      for (const b of racine2.querySelectorAll(".choix-l[data-nom]")) b.hidden = Boolean(q) && !b.dataset.nom.includes(q);
     }
     if (champ === "recherche") {
       const q = e.target.value;
-      const zone = racine.querySelector("#resultats");
-      const grille = racine.querySelector("#grille-rubriques");
+      const zone = racine2.querySelector("#resultats");
+      const grille = racine2.querySelector("#grille-rubriques");
       if (zone) {
         zone.innerHTML = resultatsRecherche(q);
         zone.hidden = !q.trim();
@@ -4935,7 +5140,7 @@ ${blocs.join("\n\n")}`;
     if (qte && vue.nom === "valider") {
       vue.qte = { ...vue.qte ?? {}, [qte]: e.target.value };
       const ligne = tables().liste.find((l) => l.id === qte);
-      const champPrix = racine.querySelector(`[data-prix="${CSS.escape(qte)}"]`);
+      const champPrix = racine2.querySelector(`[data-prix="${CSS.escape(qte)}"]`);
       if (ligne && estIntact(qte) && champPrix) {
         const est = vue.estimes[qte];
         const saisie = montantSaisie(Math.round(est.unitaire * qteValider(ligne)) / 100);
@@ -4950,15 +5155,16 @@ ${blocs.join("\n\n")}`;
     const prix = e.target.dataset?.prix;
     if (prix && vue.prix) {
       vue.prix[prix] = e.target.value;
+      if (vue.estimes?.[prix]) delete vue.estimes[prix];
       const ligne = tables().liste.find((l) => l.id === prix);
-      const zone = racine.querySelector(`[data-info="${CSS.escape(prix)}"]`);
+      const zone = racine2.querySelector(`[data-info="${CSS.escape(prix)}"]`);
       if (ligne && zone) {
         const info = infoValider(ligne);
         zone.textContent = info.texte;
         zone.hidden = !info.texte;
         zone.classList.toggle("manque", info.manque);
       }
-      const indicZone = racine.querySelector(`[data-indic="${CSS.escape(prix)}"]`);
+      const indicZone = racine2.querySelector(`[data-indic="${CSS.escape(prix)}"]`);
       if (ligne && indicZone) {
         const indic = indicValider(ligne);
         indicZone.textContent = indic.texte;
@@ -4966,13 +5172,13 @@ ${blocs.join("\n\n")}`;
         indicZone.classList.toggle("estime-info", indic.estime);
         e.target.classList.toggle("estime", estIntact(prix));
       }
-      const total = racine.querySelector("[data-total]");
+      const total = racine2.querySelector("[data-total]");
       if (total) total.textContent = euros(totalValider());
-      const zoneEcart = racine.querySelector("[data-ecart]");
+      const zoneEcart = racine2.querySelector("[data-ecart]");
       if (zoneEcart) zoneEcart.innerHTML = ecartTicket();
     }
   });
-  racine.addEventListener("change", (e) => {
+  racine2.addEventListener("change", (e) => {
     const choix = e.target.dataset?.choix;
     if (choix) vue[choix] = e.target.value;
     const champ = e.target.dataset?.filtre;
@@ -4985,7 +5191,7 @@ ${blocs.join("\n\n")}`;
     if (champ === "rubriqueId" && vue.f.articleId && article(vue.f.articleId)?.rubriqueId !== vue.f.rubriqueId && vue.f.rubriqueId) vue.f.articleId = null;
     if (champ === "rubriqueId") rendre();
   });
-  racine.addEventListener("keydown", (e) => {
+  racine2.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
     e.preventDefault();
     const suite = {
