@@ -431,6 +431,11 @@ button.barre-h { width: 100%; text-align: left; }
 .rub-detail { min-height: 44px; font-weight: 700; border-bottom: 1px solid var(--trait); }
 .rub-detail .nom { flex: 1; }
 .article-achat > * { border-top: 0 !important; box-shadow: none !important; }
+.ico .dessin { width: 1.15em; height: 1.15em; display: block; margin: 0 auto; }
+.liens-detail { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
+.rub-detail { width: 100%; text-align: left; }
+.rub-detail .plus { width: 24px; text-align: center; font-weight: 400; }
+.corps > .partiel { margin-top: -8px; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -998,7 +1003,9 @@ button.barre-h { width: 100%; text-align: left; }
     "detail.ajouter_article": "Ajouter un article oubli\xE9",
     "erreur.article_manquant": "Choisissez l'article achet\xE9.",
     "achats.sans_recu": "sans photo",
-    "liste.retirer": "Retirer {article} de la liste"
+    "liste.retirer": "Retirer {article} de la liste",
+    "icone.poisson-conserve": "poisson en conserve",
+    "test.rubrique_dessin": "Liste : Poisson avec l'ic\xF4ne dessin\xE9e \xAB poisson en conserve \xBB"
   };
 
   // src/textes.js
@@ -1444,7 +1451,12 @@ button.barre-h { width: 100%; text-align: left; }
     }
     return liste2.sort((x, y) => x.unitaire - y.unitaire || x.magasin.localeCompare(y.magasin, "fr"));
   }
-  var ICONES_RUBRIQUE = ["\u{1F6D2}", "\u{1F9CA}", "\u{1F964}", "\u{1F955}", "\u{1F34E}", "\u{1FAD8}", "\u{1F95B}", "\u{1F957}", "\u{1F956}", "\u{1F377}", "\u{1F9FC}", "\u{1F9FB}", "\u{1F43E}", "\u{1F476}", "\u{1F48A}"];
+  var ICONES_RUBRIQUE = ["\u{1F6D2}", "\u{1F9CA}", "\u{1F964}", "\u{1F955}", "\u{1F34E}", "\u{1FAD8}", "\u{1F95B}", "\u{1F957}", "\u{1F956}", "\u{1F377}", "\u{1F9FC}", "\u{1F9FB}", "\u{1F43E}", "\u{1F476}", "\u{1F48A}", "svg:poisson-conserve"];
+  var ICONES_DESSINEES = { "svg:poisson-conserve": "\u{1F96B}" };
+  function iconeTexte(r) {
+    const i = iconeRubrique(r);
+    return ICONES_DESSINEES[i] ?? i;
+  }
   var ICONES_PAR_NOM = {
     cremerie: "\u{1F9C0}",
     poisson: "\u{1F41F}",
@@ -2362,6 +2374,13 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         commentaireAchat: ""
       }
     },
+    // 0.21 : icône dessinée « poisson en conserve » sur une rubrique.
+    {
+      code: "T-RUBRIQUE-DESSIN-001",
+      texte: "test.rubrique_dessin",
+      donnees: { ...foyerTest, rubriques: foyerTest.rubriques.map((r) => r.id === "r2" ? { ...r, icone: "svg:poisson-conserve" } : r) },
+      ecran: { nom: "liste" }
+    },
     { code: "T-ACHATS-FILTRES-001", texte: "test.achats_filtres", donnees: foyerTest, filtresAchats: { periode: "mois:2026-10", magasin: "Halle Test" }, ecran: { nom: "achats" } },
     { code: "T-LISTE-RESTANTS-001", texte: "test.liste_restants", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1", "r3"], restants: true } },
     { code: "T-FAQ-REPONSE-001", texte: "test.faq", donnees: foyerTest, ecran: { nom: "faq", ouverte: 5 } },
@@ -2384,7 +2403,7 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.20";
+  var VERSION = "0.21";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
   var DATE_VERSION = "05/12/2026";
   var NOM_MAX = 120;
@@ -2476,18 +2495,23 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
         const base = t("envoi.ligne", { article: article(l.articleId)?.nom ?? "", quantite: quantiteLisible(l.quantite, l.unite) });
         return l.commentaire ? `${base} (${l.commentaire})` : base;
       });
-      return `${iconeRubrique(r)} ${r.nom}
+      return `${iconeTexte(r)} ${r.nom}
 ${lignes.join("\n")}`;
     }).filter(Boolean);
     return `${t("envoi.entete")}
 
 ${blocs.join("\n\n")}`;
   }
-  var ico = (r) => `<span class="ico" aria-hidden="true">${h(iconeRubrique(r))}</span>`;
+  var DESSINS = {
+    "svg:poisson-conserve": '<svg class="dessin" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="7" rx="13" ry="4" fill="#B8C2CC" stroke="#5B6670" stroke-width="1.5"/><path d="M3 7v17c0 2.2 5.8 4 13 4s13-1.8 13-4V7c0 2.2-5.8 4-13 4S3 9.2 3 7z" fill="#D9E1E8" stroke="#5B6670" stroke-width="1.5"/><path d="M3 12.5c0 2.2 5.8 4 13 4s13-1.8 13-4v8c0 2.2-5.8 4-13 4s-13-1.8-13-4z" fill="#2F6FB0"/><path d="M8.5 19.5c2-2.6 5.3-3.6 8.5-2.4 1.4.5 2.6 1.3 3.5 2.4-.9 1.1-2.1 1.9-3.5 2.4-3.2 1.2-6.5.2-8.5-2.4z" fill="#F2A65A"/><path d="M20.5 19.5l3.5-2.6v5.2z" fill="#F2A65A"/><circle cx="11.5" cy="19" r=".9" fill="#1D221F"/><ellipse cx="16" cy="7" rx="7" ry="1.6" fill="none" stroke="#5B6670" stroke-width="1.2"/></svg>'
+  };
+  var dessinOuEmoji = (i) => DESSINS[i] ?? h(i);
+  var ico = (r) => `<span class="ico" aria-hidden="true">${dessinOuEmoji(iconeRubrique(r))}</span>`;
   var filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var filtresAchats = { periode: null, rubriqueId: null, magasin: null, articleId: null };
   var rubriquesOuvertes = /* @__PURE__ */ new Set();
   var alertesOuvertes = false;
+  var detailFermees = /* @__PURE__ */ new Set();
   var moisBascules = /* @__PURE__ */ new Set();
   var prixFermees = /* @__PURE__ */ new Set();
   var FAQ = [
@@ -2908,7 +2932,7 @@ ${blocs.join("\n\n")}`;
               maxlength="${RUBRIQUE_MAX + 10}" value="${h(vue.saisieRubrique ?? "")}"></label>
           <div><div class="lab" id="icone-titre">${T("rubrique.nouvelle.icone")}</div>
             <div class="icones" role="radiogroup" aria-labelledby="icone-titre">${ICONES_RUBRIQUE.map(
-          (i) => `<button class="icone-choix ${vue.iconeRubrique === i ? "on" : ""}" data-a="choisirIcone" data-id="${i}" role="radio" aria-checked="${vue.iconeRubrique === i}" aria-label="${T("rubrique.nouvelle.icone_choix", { icone: i })}"><span class="ico">${i}</span></button>`
+          (i) => `<button class="icone-choix ${vue.iconeRubrique === i ? "on" : ""}" data-a="choisirIcone" data-id="${i}" role="radio" aria-checked="${vue.iconeRubrique === i}" aria-label="${T("rubrique.nouvelle.icone_choix", { icone: DESSINS[i] ? t(`icone.${i.slice(4)}`) : i })}"><span class="ico">${dessinOuEmoji(i)}</span></button>`
         ).join("")}</div></div>
           ${alerteErreur()}
         </main>
@@ -3145,7 +3169,9 @@ ${blocs.join("\n\n")}`;
       const lignes = rubriquesTriees().map((r) => {
         const siens = tri\u00E9s.filter((a) => article(a.articleId)?.rubriqueId === r.id);
         if (!siens.length) return "";
-        return `<div class="rubrique rub-detail" role="heading" aria-level="2">${ico(r)}<span class="nom">${h(r.nom)}</span><span class="pastille zero">${siens.length}</span></div>${siens.map(ligneAchat).join("")}`;
+        const ouvert = !detailFermees.has(r.id);
+        return `<button class="rubrique rub-detail" data-a="plierDetail" data-id="${h(r.id)}" aria-expanded="${ouvert}"
+              aria-label="${T(ouvert ? "liste.rubrique.fermer" : "liste.rubrique.ouvrir", { rubrique: r.nom })}">${ico(r)}<span class="nom">${h(r.nom)}</span><span class="pastille zero">${siens.length}</span><span class="plus" aria-hidden="true">${ouvert ? "\u2212" : "+"}</span></button>${ouvert ? siens.map(ligneAchat).join("") : ""}`;
       }).join("") + tri\u00E9s.filter((a) => !connues.has(article(a.articleId)?.rubriqueId)).map(ligneAchat).join("");
       const aPhoto = Boolean(c.recu.photoId || depot.photoEnAttente(c.recu.id));
       const totalTicket = enCentimes(c.recu.total);
@@ -3161,7 +3187,10 @@ ${blocs.join("\n\n")}`;
       const manquants = c.achats.filter((a) => prixUnitaireCentimes(a) === null).length;
       const partiel = manquants ? `<p class="petit manque partiel">${T(manquants === 1 ? "detail.partiel.un" : "detail.partiel.plusieurs", { n: manquants })}</p>` : "";
       const remettreTout = c.achats.length ? `<button class="lien-btn" data-a="remettreCourse">${T("detail.remettre_tout_court")}</button>` : "";
-      const ligneActions = partiel || remettreTout ? `<div class="actions-detail">${partiel || "<span></span>"}${remettreTout}</div>` : "";
+      const rubsCourse = rubriquesTriees().filter((r) => c.achats.some((a) => article(a.articleId)?.rubriqueId === r.id)).map((r) => r.id);
+      const toutFerme = rubsCourse.length > 0 && rubsCourse.every((id) => detailFermees.has(id));
+      const plierTout = rubsCourse.length > 1 ? `<button class="lien-btn" data-a="${toutFerme ? "detailToutDeplier" : "detailToutReplier"}">${T(toutFerme ? "liste.tout_deplier" : "liste.tout_replier")}</button>` : "";
+      const ligneActions = (plierTout || remettreTout ? `<div class="actions-detail">${plierTout || "<span></span>"}${remettreTout}</div>` : "") + partiel;
       const parQui = "";
       return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
       <main class="corps">${parQui}${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `${ligneActions}<div class="box">${lignes}</div>`}
@@ -3293,7 +3322,7 @@ ${blocs.join("\n\n")}`;
       <button class="paire rangee choix-periode" data-a="ouvrirPeriode" aria-labelledby="periode-lab periode-val">
         <span id="periode-val">${h(choisie === "tout" ? t("suivi.periode.toutes") : periodeSuivi(ref, choisie).libelle)}</span>${CHEVRON_BAS}</button></div>`;
       const options = (liste2, choisi, tous) => `<option value="">${h(tous)}</option>${liste2.map(([v, nom]) => `<option value="${h(v)}" ${v === choisi ? "selected" : ""}>${h(nom)}</option>`).join("")}`;
-      const rubriques2 = rubriquesTriees().map((r) => [r.id, `${iconeRubrique(r)} ${r.nom}`]);
+      const rubriques2 = rubriquesTriees().map((r) => [r.id, `${iconeTexte(r)} ${r.nom}`]);
       const magasins = magasinsConnus(recusVisibles()).map((m) => [m, m]);
       const arts = articlesAffiches().filter((a) => !a.supprime && (!f.rubriqueId || a.rubriqueId === f.rubriqueId) && tables().achats.some((x) => x.articleId === a.id)).sort(parNom).map((a) => [a.id, a.nom]);
       const choix = (cle, champ, liste2, tous) => `<label class="champ"><span>${T(cle)}</span>
@@ -3535,7 +3564,7 @@ ${blocs.join("\n\n")}`;
           <input id="nom-rubrique" data-champ="saisieRubrique" type="text" autocomplete="off" autocapitalize="sentences" maxlength="${RUBRIQUE_MAX + 10}" value="${h(vue.saisieRubrique ?? "")}"></label>
         <div><div class="lab" id="icone-titre">${T("rubrique.nouvelle.icone")}</div>
           <div class="icones" role="radiogroup" aria-labelledby="icone-titre">${ICONES_RUBRIQUE.map(
-        (i) => `<button class="icone-choix ${vue.iconeRubrique === i ? "on" : ""}" data-a="choisirIcone" data-id="${i}" role="radio" aria-checked="${vue.iconeRubrique === i}" aria-label="${T("rubrique.nouvelle.icone_choix", { icone: i })}"><span class="ico">${i}</span></button>`
+        (i) => `<button class="icone-choix ${vue.iconeRubrique === i ? "on" : ""}" data-a="choisirIcone" data-id="${i}" role="radio" aria-checked="${vue.iconeRubrique === i}" aria-label="${T("rubrique.nouvelle.icone_choix", { icone: DESSINS[i] ? t(`icone.${i.slice(4)}`) : i })}"><span class="ico">${dessinOuEmoji(i)}</span></button>`
       ).join("")}</div></div>
         ${alerteErreur()}
         ${arts ? `<h2 class="titre-sec">${T("rubrique.articles")}</h2><div class="box">${arts}</div>` : ""}
@@ -3545,7 +3574,7 @@ ${blocs.join("\n\n")}`;
     },
     // Un article : corriger son nom, le changer de rubrique ; tout son historique suit (même identifiant).
     editArticle() {
-      const options = rubriquesTriees().map((r) => `<option value="${h(r.id)}" ${r.id === vue.rubriqueChoisie ? "selected" : ""}>${h(`${iconeRubrique(r)} ${r.nom}`)}</option>`).join("");
+      const options = rubriquesTriees().map((r) => `<option value="${h(r.id)}" ${r.id === vue.rubriqueChoisie ? "selected" : ""}>${h(`${iconeTexte(r)} ${r.nom}`)}</option>`).join("");
       return `${barre(t("article.modifier"))}${etat()}
       <main class="corps">
         <label class="champ"><span>${T("article.nom")}</span>
@@ -4054,6 +4083,19 @@ ${blocs.join("\n\n")}`;
     },
     voirAlertes() {
       alertesOuvertes = !alertesOuvertes;
+      rendre();
+    },
+    plierDetail({ id }) {
+      if (detailFermees.has(id)) detailFermees.delete(id);
+      else detailFermees.add(id);
+      rendre();
+    },
+    detailToutReplier() {
+      for (const r of rubriquesTriees()) detailFermees.add(r.id);
+      rendre();
+    },
+    detailToutDeplier() {
+      detailFermees.clear();
       rendre();
     },
     plierMois({ id }) {
@@ -4799,6 +4841,7 @@ ${blocs.join("\n\n")}`;
     restantsSeuls = Boolean(restants);
     ajoutPourValider = null;
     achatPourChanger = null;
+    detailFermees.clear();
     filtres = { periode: null, rubriqueId: null, magasin: null, articleId: null, ...f ?? {} };
     filtresAchats = { periode: null, rubriqueId: null, magasin: null, articleId: null, ...c.filtresAchats ?? {} };
     apparence = theme ?? (["auto", "clair", "sombre"].includes(stockage.getItem(CLE_APPARENCE)) ? stockage.getItem(CLE_APPARENCE) : "auto");
