@@ -454,6 +454,16 @@ button.barre-h { width: 100%; text-align: left; }
 .comparer-l { gap: 10px; }
 .comparer-l .txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .comparer-l .valeur { font-weight: 700; white-space: nowrap; }
+/* 0.24 : ticket lu */
+.lecture-b { min-height: 52px; color: var(--info); font-weight: 700; }
+.ligne-lue { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px; border-top: 1px solid var(--trait); }
+.ligne-lue:first-child { border-top: 0; }
+.ligne-lue .coche-b { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.ligne-lue .coche-b:disabled .coche-c { opacity: .35; }
+.ligne-lue .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; min-height: 44px; justify-content: center; }
+.ligne-lue .txt .manque { color: var(--decision); font-weight: 700; }
+.ligne-lue .v { flex: none; font-weight: 700; }
+.ligne-lue.ecartee .txt > span:first-child { color: var(--aide); }
 </style>
 </head>
 <body>
@@ -1064,7 +1074,22 @@ button.barre-h { width: 100%; text-align: left; }
     "bilan.achete": "- {article} ({n} fois)",
     "test.comparer_magasins": "Liste : o\xF9 l'acheter le moins cher",
     "test.bilan_mois": "Bilan de novembre \xE0 envoyer",
-    "test.valider_hausse": "Valider : prix plus de 10 % au-dessus du dernier"
+    "test.valider_hausse": "Valider : prix plus de 10 % au-dessus du dernier",
+    "lecture.a_verifier_court": "ticket lu \xE0 v\xE9rifier",
+    "lecture.a_verifier": "Ticket lu : {n} ligne(s) \xE0 v\xE9rifier",
+    "lecture.titre": "Ticket lu",
+    "lecture.aide": "Cochez ce qui est juste. Touchez un nom pour choisir un autre article.",
+    "lecture.sans_prix": "sans prix",
+    "lecture.prendre": "Prendre \xAB {libelle} \xBB",
+    "lecture.choisir": "Choisir l'article",
+    "lecture.lu": "lu : \xAB {libelle} \xBB",
+    "lecture.total": "Total lu : {montant} (sera not\xE9 sur le re\xE7u)",
+    "lecture.total_deja": "Total lu : {montant} (le re\xE7u a d\xE9j\xE0 un total)",
+    "lecture.rien": "Plus rien \xE0 v\xE9rifier.",
+    "lecture.valider": "Valider ({n})",
+    "lecture.validees": "{n} ligne(s) ajout\xE9e(s) \xE0 la course",
+    "test.lecture_ticket": "Ticket lu : 3 lignes \xE0 v\xE9rifier, une inconnue",
+    "test.lecture_achats": "Achats : course du 28/11, \xAB ticket lu \xE0 v\xE9rifier \xBB"
   };
 
   // src/textes.js
@@ -1668,9 +1693,30 @@ button.barre-h { width: 100%; text-align: left; }
       magasins: [...parMagasin].map(([magasin, centimes]) => ({ magasin, centimes })).sort((x, y) => y.centimes - x.centimes)
     };
   }
+  function lecturesAVerifier(lectures, recuId) {
+    return lectures.filter((l) => !l.supprime && l.recuId === recuId && l.etat === "a_verifier" && l.type !== "total").sort((x, y) => (Number(x.ordre) || 0) - (Number(y.ordre) || 0));
+  }
+  function totalLu(lectures, recuId) {
+    const t2 = lectures.find((l) => !l.supprime && l.recuId === recuId && l.type === "total" && l.etat === "a_verifier");
+    return t2 && Number(t2.prixPaye) > 0 ? Number(t2.prixPaye) : null;
+  }
+  function recusALire(lectures) {
+    return new Set(lectures.filter((l) => !l.supprime && l.etat === "a_verifier").map((l) => l.recuId));
+  }
+  function articlePropose(ligne, articles2) {
+    if (ligne.articleId && articles2.some((a) => a.id === ligne.articleId && !a.supprime)) return ligne.articleId;
+    const [lu] = lireDictee(String(ligne.libelle ?? "").replace(/[,.;]/g, " "), articles2);
+    return lu?.articleId ?? null;
+  }
+  function effetLecture(achats2, recuId, articleId) {
+    const deja = achats2.filter((a) => !a.supprime && a.recuId === recuId && a.articleId === articleId);
+    if (!deja.length) return { action: "creer" };
+    const sansPrix = deja.find((a) => a.prixPaye === null || a.prixPaye === void 0 || a.prixPaye === "");
+    return sansPrix ? { action: "completer", achatId: sansPrix.id } : { action: "rien" };
+  }
 
   // src/depot.js
-  var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages", "magasins"];
+  var TABLES = ["rubriques", "articles", "liste", "recus", "achats", "reglages", "magasins", "lectures"];
   var CLE = "courses.v1";
   var CLE_PHOTOS = "courses.photos.v1";
   var RUBRIQUES_DEPART = [
@@ -1758,7 +1804,7 @@ button.barre-h { width: 100%; text-align: left; }
       }
       if (!avant && table === "liste") apres.ajoutePar = etat2.config?.prenom ?? "";
       if (!avant && table === "recus") apres.par = etat2.config?.prenom ?? "";
-      if (["rubriques", "articles", "recus", "achats", "magasins"].includes(table)) apres.modifiePar = etat2.config?.prenom ?? "";
+      if (["rubriques", "articles", "recus", "achats", "magasins", "lectures"].includes(table)) apres.modifiePar = etat2.config?.prenom ?? "";
       if (i >= 0) lignes[i] = apres;
       else lignes.push(apres);
       sauver();
@@ -2274,6 +2320,20 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
     const copies = foyerTest.achats.filter((a) => a.recuId === "rc5" || a.recuId === "rc6").map((a) => ({ ...a, id: `${a.id}s`, recuId: "rc9", date: rc9.date }));
     return { ...foyerTest, recus: [...foyerTest.recus, rc9], achats: [...foyerTest.achats, ...copies] };
   })();
+  var foyerLecture = (() => {
+    const rc10 = { id: "rc10", date: "2026-11-28", magasin: "March\xE9 Test", total: null, photoId: "photo-test", supprime: false, maj: "2026-11-28T10:00:00.000Z", par: "Testeur A" };
+    const l = (id, ordre, type, libelle, articleId, quantite, unite, prixPaye) => ({ id, recuId: "rc10", ordre, type, libelle, articleId, quantite, unite, prixPaye, etat: "a_verifier", supprime: false, maj: "2026-11-28T21:00:00.000Z" });
+    return {
+      ...foyerTest,
+      recus: [...foyerTest.recus, rc10],
+      lectures: [
+        l("L1", 1, "ligne", "LAIT DEMI ECREME 1L", "a01", 2, "L", 2.4),
+        l("L2", 2, "ligne", "TROTTINETTE PLIABLE", null, 1, "piece", 9.99),
+        l("L3", 3, "ligne", "CROISSANT X4", null, 4, "piece", 4.8),
+        l("LT", 4, "total", "TOTAL", null, null, null, 17.19)
+      ]
+    };
+  })();
   var MAGASINS_EXEMPLE = [{ id: "m1", nom: "\xC9picerie Test", maj: "2026-11-26T10:00:00.000Z" }];
   var COPIES_EXEMPLE = [
     { id: "c1", date: "2026-11-24T02:12:00.000Z", type: "auto" },
@@ -2588,6 +2648,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
       donnees: foyerTest,
       ecran: { nom: "valider", etape: 2, date: "2026-11-27", magasin: "March\xE9 Test", lignes: ["l02", "l01"], prix: { l02: "12,00" } }
     },
+    // 0.24 : ticket lu, à vérifier.
+    { code: "T-LECTURE-TICKET-001", texte: "test.lecture_ticket", donnees: foyerLecture, ecran: { nom: "lecture", recuId: "rc10", choix: {}, noms: {}, decoches: [] } },
+    { code: "T-LECTURE-ACHATS-001", texte: "test.lecture_achats", donnees: foyerLecture, ecran: { nom: "achats" } },
     { code: "T-ACHATS-FILTRES-001", texte: "test.achats_filtres", donnees: foyerTest, filtresAchats: { periode: "mois:2026-10", magasin: "Halle Test" }, ecran: { nom: "achats" } },
     { code: "T-LISTE-RESTANTS-001", texte: "test.liste_restants", donnees: foyerTest, ecran: { nom: "liste", ouvrir: ["r1", "r3"], restants: true } },
     { code: "T-FAQ-REPONSE-001", texte: "test.faq", donnees: foyerTest, ecran: { nom: "faq", ouverte: 5 } },
@@ -2610,9 +2673,9 @@ ${lignesTicket.map(([l, p], i) => `<text x="66" y="${148 + i * 26}">${l}</text><
   }
 
   // src/app.js
-  var VERSION = "0.23";
+  var VERSION = "0.24";
   var ADRESSE = "https://script.google.com/macros/s/AKfycbxvy-pgzVTgeFUBtUOdZQ_UMEUSfz3pmGc3pO3RKU0f8suBUziySg-s_YpaEqSJK4Qq/exec";
-  var DATE_VERSION = "05/12/2026";
+  var DATE_VERSION = "06/12/2026";
   var NOM_MAX = 120;
   var racine2 = document.getElementById("appli");
   function identifiant() {
@@ -2871,7 +2934,7 @@ ${blocs.join("\n\n")}`;
     <span class="aide version-haut">${T("entete.version", { version: VERSION })}</span>
     <button class="icone" data-a="reglages" aria-label="${T("liste.reglages")}${alerte ? ` \xB7 ${T("reglages.alerte_copie")}` : ""}">${ROUAGE}${alerte ? '<span class="pastille-alerte" aria-hidden="true"></span>' : ""}</button>`;
   }
-  var PASSERELLE_ATTENDUE = 14;
+  var PASSERELLE_ATTENDUE = 15;
   var passerelleAncienne = () => estAdmin() && depot.versionPasserelle !== null && depot.versionPasserelle < PASSERELLE_ATTENDUE;
   function alertes() {
     const liste2 = [];
@@ -3233,6 +3296,36 @@ ${blocs.join("\n\n")}`;
       <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
         <button class="btn principal" data-a="envoyerBilan">${T("envoi.envoyer")}</button></footer>`;
     },
+    // 0.24 (lot 4 bis) : vérifier ce que la lecture du ticket a trouvé, ligne par ligne, puis valider.
+    lecture() {
+      const recu = tables().recus.find((x) => x.id === vue.recuId);
+      const lues = lecturesAVerifier(tables().lectures ?? [], vue.recuId);
+      const decoches = new Set(vue.decoches ?? []);
+      const choisi = (l) => vue.choix?.[l.id] ?? articlePropose(l, articlesAffiches());
+      const nomChoisi = (l) => vue.noms?.[l.id]?.nom ?? (choisi(l) ? article(choisi(l))?.nom : null);
+      const pris = lues.filter((l) => nomChoisi(l) && !decoches.has(l.id));
+      const tl = totalLu(tables().lectures ?? [], vue.recuId);
+      const lignes = lues.map((l) => {
+        const nom = nomChoisi(l);
+        const coche = Boolean(nom) && !decoches.has(l.id);
+        const prix = Number(l.prixPaye) > 0 ? euros(Math.round(Number(l.prixPaye) * 100)) : t("lecture.sans_prix");
+        const q = Number(l.quantite) > 0 ? quantiteLisible(Number(l.quantite), l.unite ?? article(choisi(l))?.unite ?? "piece") : "";
+        return `<div class="ligne-lue ${coche ? "" : "ecartee"}">
+          <button class="coche-b" data-a="basculerChoix" data-id="${h(l.id)}" role="checkbox" aria-checked="${coche}" ${nom ? "" : "disabled"}
+            aria-label="${T("lecture.prendre", { libelle: l.libelle ?? "" })}"><span class="coche-c ${coche ? "on" : ""}" aria-hidden="true">${coche ? COCHE : ""}</span></button>
+          <button class="txt" data-a="choisirArticleLecture" data-id="${h(l.id)}">
+            <span class="${nom ? "" : "manque"}">${h(nom ?? t("lecture.choisir"))}</span>
+            <span class="petit">${T("lecture.lu", { libelle: l.libelle ?? "" })}${q ? ` \xB7 ${h(q)}` : ""}</span></button>
+          <span class="v">${h(prix)}</span></div>`;
+      }).join("");
+      const totalTxt = tl !== null ? `<p class="petit">${T(recu?.total ? "lecture.total_deja" : "lecture.total", { montant: euros(Math.round(tl * 100)) })}</p>` : "";
+      return `${barre(t("lecture.titre"))}${etat()}
+      <main class="corps"><p class="petit centre">${T("lecture.aide")}</p>
+        <div class="box">${lignes || `<p class="petit centre">${T("lecture.rien")}</p>`}</div>${totalTxt}${alerteErreur()}</main>
+      ${bandeau()}
+      <footer class="bas"><button class="btn secondaire" data-a="retour">${T("commun.retour")}</button>
+        <button class="btn principal" data-a="validerLecture">${T("lecture.valider", { n: pris.length })}</button></footer>`;
+    },
     // Envoyer la liste (0.19, idée 18) : aperçu du texte, puis le partage du téléphone. Ni prix ni prénom.
     envoi() {
       return `${barre(t("envoi.titre"))}${etat()}
@@ -3272,7 +3365,7 @@ ${blocs.join("\n\n")}`;
         <main class="corps">
           <div class="recherche-l"><label class="champ recherche">${LOUPE}
             <input id="recherche" data-champ="recherche" aria-label="${T("ajout.recherche")}" type="search" enterkeyhint="search" autocomplete="off"
-              placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>${!achatPourChanger && dicteeDisponible() ? `<button class="btn secondaire micro" data-a="dicter" aria-label="${T("dictee.ouvrir")}">${MICRO}</button>` : ""}</div>
+              placeholder="${T("ajout.recherche")}" maxlength="${NOM_MAX}" value="${h(q)}"></label>${dicteeDisponible() ? `<button class="btn secondaire micro" data-a="dicter" aria-label="${T("dictee.ouvrir")}">${MICRO}</button>` : ""}</div>
           <div id="resultats" ${q.trim() ? "" : "hidden"}>${resultatsRecherche(q)}</div>
           <div class="grille-zone" id="grille-rubriques" ${q.trim() ? "hidden" : ""}>${racheter()}<div class="grille">${cartes}${nouvelle}</div></div>
         </main>
@@ -3288,9 +3381,9 @@ ${blocs.join("\n\n")}`;
         ).join("")}</div>` : `<p class="aide centre">${T("ajout.aucun")}</p>`;
         return `${barre(rubrique(vue.rubriqueId)?.nom ?? t("ajout.titre"), etape)}
         <main class="corps">
-          <label class="champ recherche">${LOUPE}<span class="lisible-ecran">${T("ajout.nouvel")}</span>
+          <div class="recherche-l"><label class="champ recherche">${LOUPE}<span class="lisible-ecran">${T("ajout.nouvel")}</span>
             <input id="nouvel" data-champ="saisie" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"
-              placeholder="${T("ajout.nouvel.aide")}" aria-label="${T("ajout.nouvel")}" maxlength="${NOM_MAX + 20}" value="${h(vue.saisie ?? "")}"></label>
+              placeholder="${T("ajout.nouvel.aide")}" aria-label="${T("ajout.nouvel")}" maxlength="${NOM_MAX + 20}" value="${h(vue.saisie ?? "")}"></label>${dicteeDisponible() ? `<button class="btn secondaire micro" data-a="dicter" aria-label="${T("dictee.ouvrir")}">${MICRO}</button>` : ""}</div>
           ${alerteErreur()}
           ${liste2}
         </main>
@@ -3424,6 +3517,7 @@ ${blocs.join("\n\n")}`;
           if (!mois.length || mois[mois.length - 1].cle !== cle) mois.push({ cle, courses: [] });
           mois[mois.length - 1].courses.push(c);
         }
+        const aLire = recusALire(tables().lectures ?? []);
         corps = mois.map(({ cle, courses: cs }, i) => {
           const total = cs.reduce((s, c) => s + c.centimes, 0);
           const ouvert = (filtreActif || i === 0) !== moisBascules.has(cle);
@@ -3434,6 +3528,7 @@ ${blocs.join("\n\n")}`;
             let resume = c.seul ? t("achats.recu_seul") : nombreArticles(c.achats.length);
             if (c.sansPrix) resume = et(resume, t("achats.sansprix", { n: c.sansPrix }));
             const sansRecu = !c.recu.photoId && !depot.photoEnAttente(c.recu.id);
+            if (aLire.has(c.recu.id)) resume = et(resume, t("lecture.a_verifier_court"));
             return `<button class="course ${sansRecu ? "sans-recu" : ""}" data-a="ouvrirCourse" data-id="${h(c.recu.id)}" data-appui-long="demanderSupprCourse">
                 <span class="txt"><span>${T("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin })}</span><span class="petit">${h(resume)}${sansRecu ? ` \xB7 <span class="manque-recu">${TICKET_ROUGE}${T("achats.sans_recu")}</span>` : ""}</span></span>
                 ${pastilleIni(c.recu.par)}<span class="tot">${h(euros(c.centimes))}</span><span class="chev" aria-hidden="true">\u203A</span></button>`;
@@ -3510,7 +3605,8 @@ ${blocs.join("\n\n")}`;
       const toutFerme = rubsCourse.length > 0 && rubsCourse.every((id) => detailFermees.has(id));
       const plierTout = rubsCourse.length > 1 ? `<button class="lien-btn" data-a="${toutFerme ? "detailToutDeplier" : "detailToutReplier"}">${T(toutFerme ? "liste.tout_deplier" : "liste.tout_replier")}</button>` : "";
       const ligneActions = (plierTout || remettreTout ? `<div class="actions-detail">${plierTout || "<span></span>"}${remettreTout}</div>` : "") + partiel;
-      const parQui = "";
+      const nLues = lecturesAVerifier(tables().lectures ?? [], c.recu.id).length;
+      const parQui = nLues ? `<button class="paire rangee box lecture-b" data-a="ouvrirLecture" data-id="${h(c.recu.id)}"><span>${T("lecture.a_verifier", { n: nLues })}</span><span class="chev" aria-hidden="true">\u203A</span></button>` : "";
       return `${barre(t("achats.course", { date: jourCourse(c.recu.date), magasin: c.recu.magasin }), `<span class="aide">${h(euros(c.centimes))}</span>`)}${etat()}
       <main class="corps">${parQui}${ligneRecu}${c.seul ? `<p class="petit centre">${T("achats.recu_seul.aide")}</p>` : `${ligneActions}<div class="box">${lignes}</div>`}
         <button class="lien-btn ajout-oublie" data-a="ajouterArticleCourse" data-id="${h(c.recu.id)}">${T("detail.ajouter_article")}</button>${CHAMP_PHOTO}</main>
@@ -4172,7 +4268,7 @@ ${blocs.join("\n\n")}`;
       ajoutPourValider = null;
     }
     if (achatPourChanger && nouvelle.nom === "liste") {
-      nouvelle = achatPourChanger.nouveau && !achatPourChanger.articleNouveau && !achatPourChanger.nomNouveau ? { nom: "detail", recuId: achatPourChanger.recuId } : achatPourChanger;
+      nouvelle = achatPourChanger.nouveau && !achatPourChanger.articleNouveau && !achatPourChanger.nomNouveau ? { nom: "detail", recuId: achatPourChanger.recuId } : { ...achatPourChanger, lectureCible: null };
       achatPourChanger = null;
     }
     vue = nouvelle;
@@ -4287,6 +4383,14 @@ ${blocs.join("\n\n")}`;
     },
     choisirArticle({ id }) {
       const a = article(id);
+      if (achatPourChanger?.lectureCible) {
+        const retour = achatPourChanger;
+        achatPourChanger = null;
+        const cible = retour.lectureCible;
+        const noms = { ...retour.noms ?? {} };
+        delete noms[cible];
+        return aller({ ...retour, lectureCible: null, choix: { ...retour.choix ?? {}, [cible]: id }, noms, decoches: (retour.decoches ?? []).filter((x) => x !== cible) });
+      }
       if (achatPourChanger) {
         const retour = achatPourChanger;
         achatPourChanger = null;
@@ -4330,6 +4434,14 @@ ${blocs.join("\n\n")}`;
       if (nom.length > NOM_MAX) return montrerErreur("nom_trop_long");
       const connu = doublonArticle(tables().articles.filter((a) => !a.supprime), nom, vue.rubriqueId);
       if (connu) return actions.choisirArticle({ id: connu.id });
+      if (achatPourChanger?.lectureCible) {
+        const retour = achatPourChanger;
+        achatPourChanger = null;
+        const cible = retour.lectureCible;
+        const choix = { ...retour.choix ?? {} };
+        delete choix[cible];
+        return aller({ ...retour, lectureCible: null, choix, noms: { ...retour.noms ?? {}, [cible]: { nom: majusculeInitiale(nom), rubriqueId: vue.rubriqueId } }, decoches: (retour.decoches ?? []).filter((x) => x !== cible) });
+      }
       if (achatPourChanger) {
         const retour = achatPourChanger;
         achatPourChanger = null;
@@ -4407,6 +4519,56 @@ ${blocs.join("\n\n")}`;
         }
       }
     },
+    ouvrirLecture({ id }) {
+      aller({ nom: "lecture", recuId: id, choix: {}, noms: {}, decoches: [] });
+    },
+    choisirArticleLecture({ id }) {
+      achatPourChanger = { ...vue, lectureCible: id };
+      aller({ nom: "ajout", etape: 1 });
+      racine2.querySelector("#recherche")?.focus();
+    },
+    validerLecture() {
+      const recu = tables().recus.find((x) => x.id === vue.recuId);
+      if (!recu) return aller({ nom: "achats" });
+      const lectures = tables().lectures ?? [];
+      const lues = lecturesAVerifier(lectures, recu.id);
+      const decoches = new Set(vue.decoches ?? []);
+      const crees = {};
+      let n = 0;
+      for (const l of lues) {
+        let articleId = vue.choix?.[l.id] ?? null;
+        const nouveau = vue.noms?.[l.id];
+        if (!articleId && !nouveau) articleId = articlePropose(l, articlesAffiches());
+        if (!articleId && !nouveau || decoches.has(l.id)) {
+          depot.modifier("lectures", { id: l.id, etat: "ecarte" });
+          continue;
+        }
+        if (!articleId) {
+          const cle = normaliser(nouveau.nom);
+          crees[cle] ?? (crees[cle] = depot.modifier("articles", { id: identifiant(), nom: nouveau.nom, rubriqueId: nouveau.rubriqueId, unite: l.unite ?? "piece" }).id);
+          articleId = crees[cle];
+        }
+        const unite = l.unite ?? article(articleId)?.unite ?? "piece";
+        const quantite = Number(l.quantite) > 0 ? Number(l.quantite) : 1;
+        const prixPaye = Number(l.prixPaye) > 0 ? Number(l.prixPaye) : null;
+        const effet = effetLecture(achatsVisibles(), recu.id, articleId);
+        if (effet.action === "creer") {
+          depot.modifier("achats", { id: identifiant(), recuId: recu.id, articleId, quantite, unite, prixPaye, date: recu.date, fiabilite: "lu", valide: true, commentaire: null });
+        } else if (effet.action === "completer" && prixPaye !== null) {
+          depot.modifier("achats", { id: effet.achatId, prixPaye, fiabilite: "lu" });
+        }
+        depot.modifier("lectures", { id: l.id, etat: "pris", articleId });
+        n += 1;
+      }
+      const tl = lectures.find((l) => !l.supprime && l.recuId === recu.id && l.type === "total" && l.etat === "a_verifier");
+      if (tl) {
+        if (!recu.total && Number(tl.prixPaye) > 0) depot.modifier("recus", { id: recu.id, total: Number(tl.prixPaye) });
+        depot.modifier("lectures", { id: tl.id, etat: "pris" });
+      }
+      planifierSynchro();
+      annoncer(t("lecture.validees", { n }));
+      aller({ nom: "detail", recuId: recu.id });
+    },
     ouvrirComparer() {
       aller({ nom: "comparer" });
     },
@@ -4467,7 +4629,16 @@ ${blocs.join("\n\n")}`;
       reco.maxAlternatives = 1;
       annoncer(t("dictee.ecoute"));
       rendre();
-      reco.onresult = (e) => aller({ nom: "dictee", texte: e.results[0][0].transcript, decoches: [] });
+      reco.onresult = (e) => {
+        const texte = e.results[0][0].transcript;
+        const champ = racine2.querySelector("#recherche");
+        if (achatPourChanger && champ) {
+          champ.value = texte;
+          champ.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+        aller({ nom: "dictee", texte, decoches: [] });
+      };
       reco.onerror = (e) => {
         if (e.error !== "aborted" && e.error !== "no-speech") montrerErreur("dictee_echec");
       };
@@ -4901,6 +5072,7 @@ ${blocs.join("\n\n")}`;
       if (vue.nom === "changerCode") return actions.ouvrirAcces();
       if (vue.nom === "acces") return aller({ nom: "sauvegarde" });
       if (vue.nom === "envoi" || vue.nom === "comparer") return aller({ nom: "liste" });
+      if (vue.nom === "lecture") return aller({ nom: "detail", recuId: vue.recuId });
       if (vue.nom === "bilan") return aller(vue.retourSuivi ?? { nom: "suivi", onglet: "mois" });
       if (vue.nom === "habituels" || vue.nom === "dictee") return aller({ nom: "ajout", etape: 1 });
       if (vue.nom === "nouveauCode") return aller({ nom: "nouveauCode" });
